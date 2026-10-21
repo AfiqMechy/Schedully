@@ -19964,17 +19964,17 @@ body.dark-mode #floating-add-course-circle-island,
   top: auto !important;
   right: auto !important;
   transform: translateX(-50%);
-  width: 292px !important;
+  width: 326px !important;
   max-width: calc(100vw - 16px) !important;
-  max-height: min(82vh, 500px) !important;
+  max-height: min(84vh, 540px) !important;
   overflow-y: auto !important;
   overscroll-behavior: contain !important;
   background: rgba(255, 255, 255, 0.98) !important;
   backdrop-filter: blur(28px) saturate(180%) !important;
   -webkit-backdrop-filter: blur(28px) saturate(180%) !important;
   border: 1px solid rgba(226, 232, 240, 0.9) !important;
-  border-radius: 20px !important;
-  padding: 10px 10px 10px 7px !important;
+  border-radius: 22px !important;
+  padding: 12px 14px !important;
   box-shadow: 0 16px 45px rgba(0, 0, 0, 0.22), 0 4px 12px rgba(0, 0, 0, 0.08) !important;
   z-index: 99999 !important;
   transform-origin: bottom center !important;
@@ -20117,6 +20117,186 @@ body.dark-mode .floating-course-rail-step-btn.rail-action-btn:hover svg,
     opacity: 1;
     transform: translateX(-50%) translateY(0) scale(1);
   }
+}
+
+/* ── Modern Circular Day Touch Chips (Option A) ── */
+.floating-day-chip-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  -webkit-user-select: none;
+  position: relative;
+  cursor: pointer;
+}
+
+.floating-day-chip-pill {
+  width: 32px;
+  height: 32px;
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: #64748B;
+  background: transparent;
+  border: 1.5px solid transparent;
+  transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.floating-day-chip-label:hover .floating-day-chip-pill {
+  background: rgba(0, 0, 0, 0.05);
+  color: #1E293B;
+  transform: scale(1.08);
+}
+
+body.dark-mode .floating-day-chip-label:hover .floating-day-chip-pill,
+.theme-dark .floating-day-chip-label:hover .floating-day-chip-pill,
+.dark .floating-day-chip-label:hover .floating-day-chip-pill {
+  background: rgba(255, 255, 255, 0.08);
+  color: #F1F5F9;
+}
+
+.floating-day-chip-label input:checked + .floating-day-chip-pill {
+  background: var(--m3-sys-color-primary, #2563EB) !important;
+  color: var(--m3-sys-color-on-primary, #FFFFFF) !important;
+  border-color: var(--m3-sys-color-primary, #2563EB) !important;
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--m3-sys-color-primary, #2563EB) 40%, transparent) !important;
+  transform: scale(1.06);
+}
+
+body.dark-mode .floating-day-chip-label input:checked + .floating-day-chip-pill,
+.theme-dark .floating-day-chip-label input:checked + .floating-day-chip-pill,
+.dark .floating-day-chip-label input:checked + .floating-day-chip-pill {
+  background: var(--m3-sys-color-primary, #3B82F6) !important;
+  border-color: var(--m3-sys-color-primary, #3B82F6) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45) !important;
+}
+
+body.theme-style-glass .floating-day-chip-label input:checked + .floating-day-chip-pill {
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--m3-sys-color-primary, #2563EB) 50%, transparent), inset 0 1px 1px rgba(255, 255, 255, 0.4) !important;
+}
+
+/* ── Wizard Time Select Input Formatting & Custom Arrow ── */
+#floating-add-course-card #floating-wizard-time-range-group {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 10px !important;
+  align-items: flex-start !important;
+}
+
+#floating-add-course-card #row-floating-wizard-start-time,
+#floating-add-course-card #row-floating-wizard-end-time {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
+#floating-add-course-card #row-floating-wizard-start-time .opt-label,
+#floating-add-course-card #row-floating-wizard-end-time .opt-label {
+  display: block !important;
+  margin-bottom: 4px !important;
+}
+
+#floating-add-course-card select.m3-input-time {
+  padding: 6px 10px !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  line-height: 1.3 !important;
+  border-radius: 12px !important;
+  letter-spacing: -0.01em !important;
+  cursor: pointer !important;
+  border: 1px solid rgba(226, 232, 240, 0.9) !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2364748B' stroke-width='2.2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 8px center !important;
+  background-size: 12px 12px !important;
+  padding-right: 24px !important;
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  appearance: none !important;
+}
+
+body.dark-mode #floating-add-course-card select.m3-input-time,
+.theme-dark #floating-add-course-card select.m3-input-time,
+.dark #floating-add-course-card select.m3-input-time {
+  border-color: rgba(255, 255, 255, 0.15) !important;
+  background-color: rgba(30, 41, 59, 0.75) !important;
+  color: #F8FAFC !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2394A3B8' stroke-width='2.2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E") !important;
+}
+
+/* Step 1 One-Time Config Info Callout Pill */
+.floating-wizard-info-callout {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--m3-sys-color-primary, #2563EB) 8%, rgba(241, 245, 249, 0.9));
+  border: 1px solid color-mix(in srgb, var(--m3-sys-color-primary, #2563EB) 22%, rgba(226, 232, 240, 0.8));
+  margin-bottom: 10px;
+  transition: all 0.2s ease;
+}
+
+body.dark-mode .floating-wizard-info-callout,
+.theme-dark .floating-wizard-info-callout,
+.dark .floating-wizard-info-callout {
+  background: color-mix(in srgb, var(--m3-sys-color-primary, #3B82F6) 12%, rgba(15, 23, 42, 0.7));
+  border-color: color-mix(in srgb, var(--m3-sys-color-primary, #3B82F6) 30%, rgba(255, 255, 255, 0.1));
+}
+
+.floating-wizard-info-icon-circle {
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: var(--m3-sys-color-primary, #2563EB);
+  color: #FFFFFF;
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--m3-sys-color-primary, #2563EB) 35%, transparent);
+}
+
+body.dark-mode .floating-wizard-info-icon-circle,
+.theme-dark .floating-wizard-info-icon-circle,
+.dark .floating-wizard-info-icon-circle {
+  background: var(--m3-sys-color-primary, #3B82F6);
+}
+
+.floating-wizard-info-text {
+  font-size: 10px;
+  line-height: 1.35;
+  font-weight: 600;
+  color: #334155;
+  flex: 1;
+}
+
+body.dark-mode .floating-wizard-info-text,
+.theme-dark .floating-wizard-info-text,
+.dark .floating-wizard-info-text {
+  color: #E2E8F0;
+}
+
+/* ── Wizard Step 1 & Step 3 Pill Toggle Button Typography & Padding ── */
+#floating-add-course-card .pill-toggle-group .pill-btn {
+  font-size: 10px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.02em !important;
+  padding: 4px 6px !important;
+}
+
+/* Quick Reset Pill Header Button */
+.floating-card-reset-pill-btn {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  line-height: 1;
 }
 
 /* Step Indicator Tabs Bar */
@@ -22811,11 +22991,11 @@ body.theme-style-glass.theme-dark .slider-mode-toast-pill {
 
 @media (max-width: 480px) {
   #floating-add-course-card {
-    width: min(294px, calc(100vw - 14px)) !important;
+    width: min(326px, calc(100vw - 14px)) !important;
     max-width: calc(100vw - 14px) !important;
     bottom: max(72px, calc(env(safe-area-inset-bottom, 0px) + 70px)) !important;
-    padding: 8px 8px 8px 6px !important;
-    border-radius: 18px !important;
+    padding: 11px 12px !important;
+    border-radius: 20px !important;
   }
   .floating-wizard-left-rail {
     width: 26px !important;

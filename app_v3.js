@@ -3131,11 +3131,13 @@ class SchedullyApp {
       if (rowFloatingPreset) rowFloatingPreset.style.display = isPeriod ? 'flex' : 'none';
 
       // Wizard Step 1 rows
+      const rowWizardTimeRange = document.getElementById('floating-wizard-time-range-group');
       const rowWizardStart = document.getElementById('row-floating-wizard-start-time');
       const rowWizardEnd = document.getElementById('row-floating-wizard-end-time');
       const rowWizardClock = document.getElementById('row-floating-wizard-clock-type');
       const rowWizardPeriods = document.getElementById('row-floating-wizard-total-periods');
       const rowWizardPreset = document.getElementById('row-floating-wizard-period-preset');
+      if (rowWizardTimeRange) rowWizardTimeRange.style.display = isPeriod ? 'none' : 'grid';
       if (rowWizardStart) rowWizardStart.style.display = isPeriod ? 'none' : 'flex';
       if (rowWizardEnd) rowWizardEnd.style.display = isPeriod ? 'none' : 'flex';
       if (rowWizardClock) rowWizardClock.style.display = isPeriod ? 'none' : 'flex';
@@ -9356,11 +9358,13 @@ class SchedullyApp {
       });
 
       // Wizard Step 1 Row visibilities (Time vs Period)
+      const rowWizardTimeRange = document.getElementById('floating-wizard-time-range-group');
       const rowWizardStart = document.getElementById('row-floating-wizard-start-time');
       const rowWizardEnd = document.getElementById('row-floating-wizard-end-time');
       const rowWizardClock = document.getElementById('row-floating-wizard-clock-type');
       const rowWizardPeriods = document.getElementById('row-floating-wizard-total-periods');
       const rowWizardPreset = document.getElementById('row-floating-wizard-period-preset');
+      if (rowWizardTimeRange) rowWizardTimeRange.style.display = isPeriod ? 'none' : 'grid';
       if (rowWizardStart) rowWizardStart.style.display = isPeriod ? 'none' : 'flex';
       if (rowWizardEnd) rowWizardEnd.style.display = isPeriod ? 'none' : 'flex';
       if (rowWizardClock) rowWizardClock.style.display = isPeriod ? 'none' : 'flex';

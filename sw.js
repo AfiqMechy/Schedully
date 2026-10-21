@@ -1,4 +1,4 @@
-const CACHE_NAME = 'schedully-cache-v791';
+const CACHE_NAME = 'schedully-cache-v796';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
