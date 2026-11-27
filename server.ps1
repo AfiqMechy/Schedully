@@ -38,6 +38,8 @@ $mimeTypes = @{
     ".woff" = "font/woff"
     ".woff2"= "font/woff2"
     ".ttf"  = "font/ttf"
+    ".mp4"  = "video/mp4"
+    ".webm" = "video/webm"
 }
 
 while ($listener.IsListening) {
@@ -61,12 +63,32 @@ while ($listener.IsListening) {
             
             $response.ContentType = $contentType
             $response.Headers.Add("Access-Control-Allow-Origin", "*")
+            $response.Headers.Add("Accept-Ranges", "bytes")
             $response.Headers.Add("Cache-Control", "no-cache, no-store, must-revalidate")
             
             $bytes = [System.IO.File]::ReadAllBytes($filePath)
-            $response.ContentLength64 = $bytes.Length
-            $response.OutputStream.Write($bytes, 0, $bytes.Length)
-            $response.StatusCode = 200
+            $totalLen = $bytes.Length
+            $rangeHeader = $request.Headers["Range"]
+
+            if ($rangeHeader -and $rangeHeader -match "bytes=(\d+)-(\d*)") {
+                $start = [int64]$matches[1]
+                $end = if ($matches[2]) { [int64]$matches[2] } else { $totalLen - 1 }
+                if ($end -ge $totalLen) { $end = $totalLen - 1 }
+                if ($start -le $end -and $start -lt $totalLen) {
+                    $chunkLen = [int]($end - $start + 1)
+                    $response.StatusCode = 206
+                    $response.Headers.Add("Content-Range", "bytes $start-$end/$totalLen")
+                    $response.ContentLength64 = $chunkLen
+                    $response.OutputStream.Write($bytes, [int]$start, $chunkLen)
+                } else {
+                    $response.StatusCode = 416
+                    $response.Headers.Add("Content-Range", "bytes */$totalLen")
+                }
+            } else {
+                $response.ContentLength64 = $totalLen
+                $response.OutputStream.Write($bytes, 0, $totalLen)
+                $response.StatusCode = 200
+            }
         } else {
             $response.StatusCode = 404
             $errBytes = [System.Text.Encoding]::UTF8.GetBytes("404 Not Found")

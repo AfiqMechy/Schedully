@@ -2493,7 +2493,149 @@ const DICT = {
   tipMinimizePip: ['Minimize Preview', 'プレビューを最小化', 'Kecilkan Pratonton', 'Minimalkan Pratinjau', 'प्रीव्यू छोटा करें', '미리보기 최소화', '收起小窗预览', '收合小窗預覽', 'Réduire l’aperçu', 'Minimizar vista previa', 'ย่อหน้าต่างพรีวิว', 'تصغير المعاينة'],
   tipExpandPip: ['Expand Live Lockscreen Preview', 'ライブプレビューを展開', 'Besarkan Pratonton Skrin Kunci', 'Perbesar Pratinjau Layar Kunci', 'लाइव प्रीव्यू बड़ा करें', '실시간 잠금화면 미리보기 열기', '展开实时锁屏小窗', '展開即時鎖屏小窗', 'Agrandir l’aperçu en direct', 'Ampliar vista previa en vivo', 'ขยายหน้าต่างพรีวิวหน้าจอล็อก', 'توسيع معاينة شاشة القفل'],
   tipResetCourseForm: ['Reset Course Form', '入力フォームをクリア', 'Set Semula Borang Kursus', 'Bersihkan Formulir', 'कोर्स फ़ॉर्म रीसेट करें', '수업 입력 폼 초기화', '重置课程表单', '重設課程表單', 'Réinitialiser le formulaire', 'Limpiar formulario', 'ล้างข้อมูลแบบฟอร์ม', 'إعادة ضبط النموذج'],
-  tipDeleteCourse: ['Delete Course', 'この講義を削除', 'Padam Kursus', 'Hapus Mata Kuliah', 'कोर्स हटाएं', '수업 삭제', '删除该课程', '刪除該課程', 'Supprimer le cours', 'Eliminar curso', 'ลบวิชานี้', 'حذف المقرر']
+  tipDeleteCourse: ['Delete Course', 'この講義を削除', 'Padam Kursus', 'Hapus Mata Kuliah', 'कोर्स हटाएं', '수업 삭제', '删除该课程', '刪除該課程', 'Supprimer le cours', 'Eliminar curso', 'ลบวิชานี้', 'حذف المقرر'],
+
+  // App Tutorial Video Player & Sidebar Trigger
+  tutorialBtn: [
+    'Watch Tutorial', '使い方動画を見る', 'Tonton Tutorial', 'Tonton Tutorial',
+    'ट्यूटोरियल देखें', '사용법 영상 보기', '观看使用教程', '觀看使用教學',
+    'Voir le tutoriel', 'Ver Tutorial', 'ดูวิดีโอสอนใช้งาน', 'شاهد فيديو الشرح'
+  ],
+  tutorialBtnSub: [
+    'Quick visual app walkthrough', '1分でわかる操作ガイド動画', 'Panduan video penggunaan pantas', 'Panduan video penggunaan singkat',
+    'त्वरित विज़ुअल ऐप गाइड', '1분 핵심 사용법 영상 가이드', '快速可视化应用操作指南', '快速視覺化應用操作指南',
+    'Guide vidéo rapide de l’application', 'Guía en video rápida de la app', 'วิดีโอแนะนำวิธีใช้งานแบบเข้าใจง่าย', 'دليل فيديو سريع لاستخدام التطبيق'
+  ],
+  tutorialBadge: [
+    'App Tutorial', '使い方ガイド', 'Tutorial Aplikasi', 'Tutorial Aplikasi',
+    'ऐप ट्यूटोरियल', '앱 튜토리얼', '使用教程', '使用教學',
+    'Tutoriel App', 'Tutorial de la App', 'สอนใช้งานแอป', 'شرح التطبيق'
+  ],
+  tutorialModalTitle: [
+    'How to Use Schedully', 'Schedully の使い方・ナビゲーション', 'Cara Menggunakan Schedully', 'Cara Menggunakan Schedully',
+    'Schedully का उपयोग कैसे करें', 'Schedully 사용 및 탐색 가이드', '如何使用与导览 Schedully', '如何使用與導覽 Schedully',
+    'Comment utiliser Schedully', 'Cómo usar Schedully', 'วิธีใช้งานและนำทาง Schedully', 'كيفية استخدام Schedully'
+  ],
+  tutorialLaunchLiveTour: [
+    'Interactive Live Tour', 'ライブ操作ツアーを開始', 'Jelajah Interaktif', 'Tur Interaktif Langsung',
+    'इंटरैक्टिव लाइव टूर', '인터랙티브 투어 시작', '开启实时互动导览', '開啟即時互動導覽',
+    'Visite interactive', 'Tour interactivo en vivo', 'เริ่มทัวร์แนะนำแบบโต้ตอบ', 'بدء الجولة التفاعلية'
+  ],
+  tutorialPlay: [
+    'Play', '再生', 'Main', 'Putar',
+    'चलाएं', '재생', '播放', '播放',
+    'Lecture', 'Reproducir', 'เล่น', 'تشغيل'
+  ],
+  tutorialPause: [
+    'Pause', '一時停止', 'Jeda', 'Jeda',
+    'रोकें', '일시정지', '暂停', '暫停',
+    'Pause', 'Pausar', 'หยุดชั่วคราว', 'إيقاف مؤقت'
+  ],
+  tutorialReplay: [
+    'Replay', 'もう一度見る', 'Ulang', 'Putar Ulang',
+    'फिर से चलाएं', '다시 보기', '重播', '重播',
+    'Rejouer', 'Repetir', 'เล่นซ้ำ', 'إعادة التشغيل'
+  ],
+  tutCh1Short: ['1. Navigate', '1. 画面構成', '1. Navigasi', '1. Navigasi', '1. नेविगेशन', '1. 화면 탐색', '1. 界面导航', '1. 介面導覽', '1. Navigation', '1. Navegar', '1. การนำทาง', '1. التنقل'],
+  tutCh1Title: [
+    'Workspace & Top Navigation Bar', 'ワークスペースと上部ナビゲーション', 'Ruang Kerja & Bar Navigasi Atas', 'Ruang Kerja & Navigasi Atas',
+    'वर्कस्पेस और शीर्ष नेविगेशन बार', '작업 공간 및 상단 내비게이션 바', '工作区与顶部快捷导航栏', '工作區與頂部快速導覽列',
+    'Espace de travail & Barre supérieure', 'Espacio de trabajo y Barra superior', 'พื้นที่ทำงานและแถบนำทางด้านบน', 'مساحة العمل وشريط التنقل العلوي'
+  ],
+  tutCh1Sub: [
+    'Use Top-Left for Menu & 12 Languages, Top-Center to Import or Export, and Top-Right for Cloud Login & Course List.',
+    '左上からメニューと12言語切替、中央からインポート・出力、右上からログインと授業リストを開けます。',
+    'Guna Kiri-Atas untuk Menu & 12 Bahasa, Tengah-Atas untuk Import/Eksport, dan Kanan-Atas untuk Log Masuk & Senarai Jadual.',
+    'Gunakan Kiri-Atas untuk Menu & 12 Bahasa, Tengah-Atas untuk Impor/Ekspor, dan Kanan-Atas untuk Login & Daftar Jadwal.',
+    'ऊपर बाएं से मेनू व 12 भाषाएं, बीच से आयात/निर्यात, और दाएं से क्लाउड लॉगिन व कोर्स सूची खोलें।',
+    '좌측 상단에서 메뉴·12개 언어 전환, 중앙에서 가져오기/내보내기, 우측 상단에서 로그인 및 수업 목록을 엽니다.',
+    '左上角打开菜单与 12 种语言切换，顶部中央一键导入/导出，右上角管理云端同步与课程清单。',
+    '左上角開啟選單與 12 種語言切換，頂部中央一鍵匯入/匯出，右上角管理雲端同步與課程清單。',
+    'En haut à gauche : Menu et 12 langues ; au centre : Importer/Exporter ; à droite : Connexion Cloud et Liste des cours.',
+    'Arriba a la izquierda: Menú y 12 idiomas; al centro: Importar/Exportar; a la derecha: Cuenta en la nube y Lista de clases.',
+    'มุมซ้ายบนสำหรับเมนูและเปลี่ยน 12 ภาษา ตรงกลางสำหรับนำเข้า/ส่งออก และมุมขวาบนสำหรับล็อกอินและรายการวิชา',
+    'أعلى اليسار للقائمة و12 لغة، المنتصف للاستيراد والتصدير، وأعلى اليمين لتسجيل الدخول وقائمة المقررات.'
+  ],
+  tutCh2Short: ['2. Add & Import', '2. 追加・インポート', '2. Tambah & Import', '2. Tambah & Impor', '2. जोड़ें व आयात', '2. 추가 및 가져오기', '2. 添加与导入', '2. 新增與匯入', '2. Ajout & Import', '2. Añadir e Importar', '2. เพิ่มและนำเข้า', '2. إضافة واستيراد'],
+  tutCh2Title: [
+    'Add & Import Courses (AI OCR)', '「＋」講義追加・インポート・AI読取', 'Tambah & Import Kursus (AI OCR)', 'Tambah & Impor Kuliah (AI OCR)',
+    'कोर्स जोड़ें व आयात करें (AI OCR)', '수업 추가 및 가져오기 (AI OCR)', '添加与导入课程 (AI 识图)', '新增與匯入課程 (AI 識圖)',
+    'Ajouter & Importer des cours (IA)', 'Añadir e Importar clases (IA)', 'เพิ่มและนำเข้ารายวิชา (AI OCR)', 'إضافة واستيراد المقررات (AI)'
+  ],
+  tutCh2Sub: [
+    'Tap the bottom "+" button to set days/hours and add courses, or click Import → Schedule to extract from a screenshot, CSV, or .ics!',
+    '下部の「＋」ボタンから曜日・時間と科目を追加、または「インポート」からスクショ画像・CSV・.icsを一括読み取り！',
+    'Tekan butang "+" di bawah untuk tambah kursus secara mudah, atau klik Import → Jadual untuk imbas tangkapan skrin, CSV atau .ics!',
+    'Ketuk tombol "+" di bawah untuk menambah mata kuliah, atau klik Impor → Jadwal untuk ekstrak otomatis dari screenshot, CSV, atau .ics!',
+    'नीचे "+" बटन दबाकर दिन/समय चुनें और कोर्स जोड़ें, या Import → Schedule से स्क्रीनशॉट, CSV या .ics तुरंत स्कैन करें!',
+    '하단 "+" 버튼으로 요일·시간과 수업을 추가하거나, 상단 가져오기에서 스크린샷·CSV·.ics 파일을 자동 추출하세요!',
+    '点击底部“+”按钮轻松设置天数并添加课程，或点击顶部“导入 → 课表”从截图、CSV 或 .ics 自动提取！',
+    '點擊底部「+」按鈕輕鬆設定天數並新增課程，或點擊頂部「匯入 → 課表」從截圖、CSV 或 .ics 自動擷取！',
+    'Appuyez sur « + » en bas pour créer un cours, ou sur Importer → Horaire pour scanner une capture d’écran, CSV ou .ics !',
+    '¡Pulsa el botón "+" abajo para agregar clases, o usa Importar → Horario para extraer desde una captura, CSV o .ics!',
+    'แตะปุ่ม "+" ด้านล่างเพื่อเพิ่มวิชาเรียน หรือกด นำเข้า → ตารางเรียน เพื่อดึงข้อมูลจากภาพถ่ายหน้าจอ CSV หรือ .ics ทันที!',
+    'اضغط زر "+" بالأسفل لإضافة مقرر، أو اختر استيراد ← الجدول لاستخراج جدولك تلقائياً من لقطة شاشة أو CSV أو .ics!'
+  ],
+  tutCh3Short: ['3. Theme', '3. テーマ', '3. Tema', '3. Tema', '3. थीम', '3. 테마 꾸미기', '3. 主题美化', '3. 主題美化', '3. Thèmes', '3. Diseño', '3. แต่งธีม', '3. التصميم'],
+  tutCh3Title: [
+    'Customize Palettes, Wallpaper & Fonts', '配色パレット・壁紙抽出・フォント設定', 'Sesuaikan Palet, Kertas Dinding & Fon', 'Kustomisasi Palet, Wallpaper & Font',
+    'पैलेट, वॉलपेपर और फ़ॉन्ट कस्टमाइज़ करें', '컬러 팔레트, 배경화면 및 폰트 커스텀', '定制主题配色、壁纸与字体特效', '自訂主題配色、桌布與字型特效',
+    'Palettes, Fond d’écran & Polices', 'Paletas, Fondo de pantalla y Fuentes', 'ปรับแต่งโทนสี วอลเปเปอร์ และฟอนต์', 'تخصيص الألوان والخلفية والخطوط'
+  ],
+  tutCh3Sub: [
+    'Open the bottom-left Palette icon for 25+ curated themes, upload custom photo wallpapers with auto-extracted colors, and adjust side sliders!',
+    '左下のパレットから25種以上のテーマ選択や写真壁紙の自動色抽出が可能。左右スライダーで余白・角丸・透明度・ぼかしも自在に調整！',
+    'Buka ikon Palet kiri-bawah untuk 25+ tema, muat naik foto kertas dinding dengan warna pintar, dan laraskan peluncur sisi!',
+    'Buka ikon Palet kiri-bawah untuk 25+ tema estetis, unggah foto wallpaper, serta atur ukuran, sudut, dan transparansi lewat slider samping!',
+    '25+ थीम के लिए नीचे-बाएं पैलेट आइकन खोलें, फोटो वॉलपेपर अपलोड करें और साइड स्लाइडर्स से ब्लर, कॉर्नर व फ़ॉन्ट आकार बदलें!',
+    '좌측 하단 팔레트 아이콘으로 25+ 테마와 사진 배경화면을 적용하고, 양옆 슬라이더로 크기·투명도·블러·모서리 둥글기를 조절하세요!',
+    '点击左下角调色盘体验 25+ 精选主题与自定义照片壁纸自动取色，滑动两侧滑块精细调节圆角、透明度、字号与模糊度！',
+    '點擊左下角調色盤體驗 25+ 精選主題與自訂照片桌布自動取色，滑動兩側滑桿精細調節圓角、透明度、字級與模糊度！',
+    'Ouvrez la Palette en bas à gauche pour 25+ thèmes, importez une photo de fond et ajustez la taille, le flou et l’opacité !',
+    '¡Abre el icono de Paleta abajo a la izquierda para 25+ temas, sube tu foto de fondo y ajusta bordes, opacidad y desenfoque!',
+    'แตะไอคอนจานสีมุมซ้ายล่างเพื่อเลือกกว่า 25 ธีม อัปโหลดรูปวอลเปเปอร์ดูดสีอัตโนมัติ และเลื่อนแถบข้างเพื่อปรับความเบลอและมุมโค้ง!',
+    'افتح أيقونة الألوان أسفل اليسار لاختيار أكثر من 25 سمة، وارفع صورة خلفية مع ضبط الشفافية والتمويه والزوايا عبر الأشرطة الجانبية!'
+  ],
+  tutCh4Short: ['4. Devices', '4. 端末切替', '4. Peranti', '4. Perangkat', '4. डिवाइस', '4. 기기 전환', '4. 设备预览', '4. 裝置預覽', '4. Appareils', '4. Modelos', '4. อุปกรณ์', '4. الأجهزة'],
+  tutCh4Title: [
+    'Switch Device Mockups & Edit Inline', '端末プレビュー切替＆カードの直接編集', 'Tukar Model Peranti & Sunting Terus', 'Ganti Model Perangkat & Edit Langsung',
+    'डिवाइस मॉकअप बदलें और सीधे एडिट करें', '기기 목업 전환 및 시간표 직접 편집', '多设备预览切换与拖拽微调', '多裝置預覽切換與拖曳微調',
+    'Aperçus d’appareils & Édition directe', 'Modelos de dispositivo y Edición directa', 'สลับโหมดอุปกรณ์และแก้ไขบนตารางทันที', 'تبديل نماذج الأجهزة والتعديل المباشر'
+  ],
+  tutCh4Sub: [
+    'Tap Canvas Controls to switch between Phone, Tablet, Watch, and Paper, pick exact screen aspect ratios, and drag or tap any course card to edit!',
+    'キャンバス設定からスマホ・タブレット・ウォッチ・印刷用紙を切り替え、画面比率も最適化。講義カードのドラッグ移動や直接タップ編集にも対応！',
+    'Tukar antara Telefon, Tablet, Jam Pintar & Kertas, pilih nisbah skrin tepat, serta seret atau ketik mana-mana kad kursus untuk menyunting!',
+    'Beralih antara Ponsel, Tablet, Jam Pintar & Kertas, pilih rasio layar presisi, dan seret atau ketuk kartu kuliah untuk mengedit langsung!',
+    'फ़ोन, टैबलेट, वॉच और पेपर मोड में बदलें, सटीक स्क्रीन अनुपात चुनें, और किसी भी कोर्स कार्ड को ड्रैग या टैप करके तुरंत एडिट करें!',
+    '캔버스 설정에서 폰·태블릿·워치·종이 모드로 전환하고 기기 화면 비율을 맞추세요. 시간표 카드를 드래그해 옮기거나 탭해 바로 편집할 수 있습니다!',
+    '在手机、平板、智能手表和打印纸张间一键切换，匹配精准屏幕比例，还可在课表上直接拖拽移动或点击编辑任意课程卡片！',
+    '在手機、平板、智慧手錶和列印紙張間一鍵切換，符合精準螢幕比例，還可在課表上直接拖曳移動或點擊編輯任意課程卡片！',
+    'Passez du Téléphone à la Tablette, Montre ou Papier, choisissez le ratio exact et glissez-déposez vos cours directement !',
+    '¡Cambia entre Teléfono, Tableta, Reloj y Papel, elige la proporción exacta y arrastra o toca cualquier clase para editarla!',
+    'สลับมุมมองโทรศัพท์ แท็บเล็ต นาฬิกา และกระดาษ เลือกสัดส่วนหน้าจอตรงรุ่น และลากย้ายหรือแตะการ์ดวิชาเพื่อแก้ไขได้ทันที!',
+    'بدّل بين الهاتف واللوحي والساعة والورق، واختر أبعاد شاشتك بدقة، واسحب أي بطاقة مقرر أو اضغط عليها لتعديلها فوراً!'
+  ],
+  tutCh5Short: ['5. Export', '5. 保存・同期', '5. Eksport', '5. Ekspor', '5. निर्यात', '5. 4K 저장', '5. 导出同步', '5. 匯出同步', '5. Exporter', '5. Exportar', '5. ส่งออก', '5. التصدير'],
+  tutCh5Title: [
+    'Export 4K Wallpaper, PDF, Calendar & Cloud', '4K高画質壁紙・PDF・カレンダー出力＆同期', 'Eksport Kertas Dinding 4K, PDF & Kalendar', 'Ekspor Wallpaper 4K, PDF, Kalender & Cloud',
+    '4K वॉलपेपर, PDF, कैलेंडर निर्यात और क्लाउड', '4K 배경화면, PDF, 캘린더 저장 및 동기화', '导出 4K 锁屏壁纸、PDF、日历与云同步', '匯出 4K 鎖屏桌布、PDF、日曆與雲端同步',
+    'Export 4K, PDF, Calendrier & Sync Cloud', 'Exportar Fondo 4K, PDF, Calendario y Nube', 'ส่งออกวอลเปเปอร์ 4K, PDF, ปฏิทิน และซิงค์', 'تصدير خلفية 4K وPDF والتقويم والمزامنة'
+  ],
+  tutCh5Sub: [
+    'Click Export to save a crystal-clear 4K PNG lockscreen wallpaper, sync to Google/Apple Calendar (.ics), export PDF/CSV, or sign in to sync across devices!',
+    '上部の「エクスポート」から超高精細4Kロック画面PNG、Google/Appleカレンダー(.ics)、PDF・CSVを保存。Googleログインでクラウド同期も完備！',
+    'Klik Eksport untuk muat turun kertas dinding PNG 4K yang tajam, segerak ke Google/Apple Calendar (.ics), simpan PDF/CSV, atau log masuk untuk awan!',
+    'Klik Ekspor untuk mengunduh wallpaper layar kunci 4K PNG super tajam, sinkron ke Google/Apple Calendar (.ics), simpan PDF/CSV, atau login Google!',
+    'क्रिस्टल-क्लियर 4K PNG वॉलपेपर डाउनलोड करने, Google/Apple कैलेंडर (.ics), PDF या CSV सेव करने के लिए Export पर क्लिक करें!',
+    '상단 내보내기를 눌러 초고화질 4K 잠금화면 PNG, Google/Apple 캘린더(.ics), PDF·CSV로 저장하고 Google 계정으로 안전하게 클라우드 동기화하세요!',
+    '点击顶部“导出”即可下载超清 4K 锁屏壁纸 PNG、同步至苹果/谷歌日历 (.ics)、生成打印级 PDF/CSV，登录账号更可多端实时同步！',
+    '點擊頂部「匯出」即可下載超清 4K 鎖定畫面桌布 PNG、同步至蘋果/Google 日曆 (.ics)、產生列印級 PDF/CSV，登入帳號更可多端即時同步！',
+    'Cliquez sur Exporter pour enregistrer votre fond d’écran PNG 4K, synchroniser Google/Apple Agenda (.ics), créer un PDF ou sauvegarder dans le cloud !',
+    '¡Haz clic en Exportar para guardar tu fondo de bloqueo 4K PNG, sincronizar con Google/Apple Calendar (.ics), crear PDF/CSV o guardar en la nube!',
+    'กดปุ่ม ส่งออก เพื่อบันทึกภาพวอลเปเปอร์หน้าจอล็อก 4K PNG คมชัดสูง ซิงค์เข้าปฏิทิน (.ics) บันทึก PDF/CSV หรือล็อกอินเพื่อซิงค์ข้อมูลบนคลาวด์!',
+    'اضغط تصدير لحفظ خلفية شاشة قفل بدقة 4K فائقة الوضوح، أو المزامنة مع تقويم Google/Apple (.ics) وحفظ PDF/CSV والمزامنة السحابية!'
+  ]
 };
 
 // Build translations object
@@ -2894,9 +3036,12 @@ window.SchedullyI18n = {
       if (typeof app.updateCanvasScreenRatio === 'function') app.updateCanvasScreenRatio();
     }
 
-    // 11. Re-render active Tour Step if Interactive Tour is open
+    // 11. Re-render active Tour Step or Tutorial Video Modal if open
     if (window.schedullyTour && window.isTourActive && typeof window.schedullyTour.renderStep === 'function') {
       window.schedullyTour.renderStep();
+    }
+    if (app && typeof app.refreshTutorialModalLocale === 'function') {
+      app.refreshTutorialModalLocale();
     }
 
     // 12. Re-sync Liquid Glass Segmented Slider thumbs for new localized text widths

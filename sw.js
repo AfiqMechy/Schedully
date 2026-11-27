@@ -1,14 +1,14 @@
-const CACHE_NAME = 'schedully-cache-v800';
+const CACHE_NAME = 'schedully-cache-v806';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
-  '/styles.css?v=20261127_v800',
-  '/app_v3.js?v=20261127_v800',
+  '/styles.css?v=20261127_v806',
+  '/app_v3.js?v=20261127_v806',
   '/firebase-config.js?v=20260923_v721',
-  '/ocr_parser.js?v=20261127_v800',
-  '/ics_csv_parser_v3.js?v=20261127_v800',
-  '/timetable_engine.js?v=20261127_v800',
-  '/i18n.js?v=20261127_v800',
+  '/ocr_parser.js?v=20261127_v806',
+  '/ics_csv_parser_v3.js?v=20261127_v806',
+  '/timetable_engine.js?v=20261127_v806',
+  '/i18n.js?v=20261127_v806',
   '/manifest.json?v=20260906_v444',
   '/logo-transparent.png',
   '/icon-192.png',
@@ -47,6 +47,7 @@ self.addEventListener('message', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  if (event.request.headers.has('range')) return;
 
   const url = new URL(event.request.url);
 

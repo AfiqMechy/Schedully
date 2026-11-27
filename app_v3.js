@@ -4326,6 +4326,257 @@ class SchedullyApp {
     }
   }
 
+  setupTutorialModal() {
+    const modal = document.getElementById('tutorial-video-modal');
+    const video = document.getElementById('tutorial-video-player');
+    if (!modal || !video) return;
+
+    const triggers = document.querySelectorAll('.btn-open-tutorial-trigger, #btn-open-tutorial-sidebar');
+    const btnClose = document.getElementById('btn-close-tutorial-modal');
+    const stageWrap = document.getElementById('tutorial-video-stage-wrap');
+    const centerOverlay = document.getElementById('tutorial-center-play-overlay');
+    const iconOverlayPlay = document.getElementById('tutorial-overlay-icon-play');
+    const iconOverlayReplay = document.getElementById('tutorial-overlay-icon-replay');
+    const scrubberTrack = document.getElementById('tutorial-scrubber-track');
+    const scrubberFill = document.getElementById('tutorial-scrubber-fill');
+    const chapterPills = document.querySelectorAll('#tutorial-chapters-bar .tutorial-chapter-pill');
+    const btnPlayPause = document.getElementById('btn-tutorial-play-pause');
+    const iconPause = document.getElementById('icon-tut-pause');
+    const iconPlay = document.getElementById('icon-tut-play');
+    const lblPlayPause = document.getElementById('lbl-tutorial-play-pause');
+    const timeDisplay = document.getElementById('tutorial-time-display');
+    const btnSpeed = document.getElementById('btn-tutorial-speed');
+    const btnFullscreen = document.getElementById('btn-tutorial-fullscreen');
+    const capStepPill = document.getElementById('tutorial-caption-step-pill');
+    const capTitle = document.getElementById('tutorial-caption-title');
+    const capSub = document.getElementById('tutorial-caption-sub');
+
+    const FALLBACK_DURATION = 45;
+    const SCENE_DURATION = 9;
+    const SPEEDS = [1, 1.5, 2];
+    let speedIdx = 0;
+    let rafId = null;
+    let lastCaptionIdx = -1;
+
+    const getDuration = () => {
+      const d = video.duration;
+      return (Number.isFinite(d) && d > 1 && d < 600) ? d : FALLBACK_DURATION;
+    };
+
+    const formatSec = (sec) => {
+      const s = Math.max(0, Math.floor(sec || 0));
+      const m = Math.floor(s / 60);
+      const rem = s % 60;
+      return `${m}:${rem < 10 ? '0' : ''}${rem}`;
+    };
+
+    const updateCaptionsAndChapters = (curSec, force = false) => {
+      const sceneIdx = Math.min(4, Math.max(0, Math.floor((curSec || 0) / SCENE_DURATION)));
+      if (force || sceneIdx !== lastCaptionIdx) {
+        lastCaptionIdx = sceneIdx;
+        const chNum = sceneIdx + 1;
+        if (capStepPill) capStepPill.textContent = `${chNum} / 5`;
+        if (capTitle) capTitle.textContent = _t(`tutCh${chNum}Title`, '');
+        if (capSub) capSub.textContent = _t(`tutCh${chNum}Sub`, '');
+        chapterPills.forEach((pill, i) => pill.classList.toggle('active', i === sceneIdx));
+      }
+    };
+
+    const syncControlsUI = (forceLocale = false) => {
+      const dur = getDuration();
+      const cur = Math.min(dur, Math.max(0, video.currentTime || 0));
+      const pct = dur > 0 ? Math.max(0, Math.min(100, (cur / dur) * 100)) : 0;
+
+      if (scrubberFill) scrubberFill.style.width = `${pct}%`;
+      if (timeDisplay) timeDisplay.textContent = `${formatSec(cur)} / ${formatSec(dur)}`;
+      updateCaptionsAndChapters(cur, forceLocale);
+
+      const isEnded = video.ended || (cur >= dur - 0.12 && video.paused && cur > 1);
+      const isPlaying = !video.paused && !isEnded;
+
+      if (isPlaying) {
+        iconPause?.classList.remove('hidden');
+        iconPlay?.classList.add('hidden');
+        if (lblPlayPause) {
+          lblPlayPause.setAttribute('data-i18n', 'tutorialPause');
+          lblPlayPause.textContent = _t('tutorialPause', 'Pause');
+        }
+        if (centerOverlay) centerOverlay.style.opacity = '0';
+      } else {
+        iconPause?.classList.add('hidden');
+        iconPlay?.classList.remove('hidden');
+        const key = isEnded ? 'tutorialReplay' : 'tutorialPlay';
+        const fb = isEnded ? 'Replay' : 'Play';
+        if (lblPlayPause) {
+          lblPlayPause.setAttribute('data-i18n', key);
+          lblPlayPause.textContent = _t(key, fb);
+        }
+        if (centerOverlay) centerOverlay.style.opacity = '1';
+        if (isEnded) {
+          iconOverlayPlay?.classList.add('hidden');
+          iconOverlayReplay?.classList.remove('hidden');
+        } else {
+          iconOverlayPlay?.classList.remove('hidden');
+          iconOverlayReplay?.classList.add('hidden');
+        }
+      }
+    };
+
+    const startProgressLoop = () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      const step = () => {
+        if (modal.classList.contains('hidden')) return;
+        syncControlsUI(false);
+        if (!video.paused && !video.ended) {
+          rafId = requestAnimationFrame(step);
+        }
+      };
+      rafId = requestAnimationFrame(step);
+    };
+
+    const playVideo = () => {
+      const dur = getDuration();
+      if (video.ended || video.currentTime >= dur - 0.15) {
+        video.currentTime = 0;
+      }
+      video.playbackRate = SPEEDS[speedIdx];
+      const p = video.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(() => syncControlsUI(false));
+      }
+      startProgressLoop();
+    };
+
+    const pauseVideo = () => {
+      video.pause();
+      if (rafId) cancelAnimationFrame(rafId);
+      syncControlsUI(false);
+    };
+
+    const togglePlay = () => {
+      if (window.soundFX) window.soundFX.play('click');
+      if (video.paused || video.ended) playVideo();
+      else pauseVideo();
+    };
+
+    const openModal = () => {
+      lastCaptionIdx = -1;
+      modal.classList.remove('hidden');
+      modal.style.display = 'flex';
+      window.SchedullyI18n?.applyTranslations();
+      video.currentTime = 0;
+      video.playbackRate = SPEEDS[speedIdx];
+      syncControlsUI(true);
+      playVideo();
+    };
+
+    const closeModal = () => {
+      pauseVideo();
+      modal.classList.add('hidden');
+      modal.style.display = 'none';
+    };
+
+    this.openTutorialModal = openModal;
+    this.refreshTutorialModalLocale = () => {
+      if (modal.classList.contains('hidden')) return;
+      syncControlsUI(true);
+    };
+
+    ['play', 'playing'].forEach((ev) => video.addEventListener(ev, () => {
+      syncControlsUI(false);
+      startProgressLoop();
+    }));
+    ['pause', 'ended', 'loadedmetadata', 'seeked', 'timeupdate'].forEach((ev) => {
+      video.addEventListener(ev, () => syncControlsUI(false));
+    });
+
+    triggers.forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (window.soundFX) window.soundFX.play('toggle');
+        openModal();
+      });
+    });
+
+    btnClose?.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      closeModal();
+    });
+
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+
+    stageWrap?.addEventListener('click', (e) => {
+      e.preventDefault();
+      togglePlay();
+    });
+
+    btnPlayPause?.addEventListener('click', (e) => {
+      e.preventDefault();
+      togglePlay();
+    });
+
+    btnSpeed?.addEventListener('click', (e) => {
+      e.preventDefault();
+      speedIdx = (speedIdx + 1) % SPEEDS.length;
+      video.playbackRate = SPEEDS[speedIdx];
+      btnSpeed.textContent = `${SPEEDS[speedIdx]}x`;
+      if (window.soundFX) window.soundFX.play('click');
+    });
+
+    btnFullscreen?.addEventListener('click', (e) => {
+      e.preventDefault();
+      if (video.requestFullscreen) video.requestFullscreen();
+      else if (video.webkitEnterFullscreen) video.webkitEnterFullscreen();
+    });
+
+    chapterPills.forEach((pill) => {
+      pill.addEventListener('click', (e) => {
+        e.preventDefault();
+        const idx = parseInt(pill.getAttribute('data-chapter') || '0', 10);
+        const targetSec = Math.max(0, Math.min(getDuration() - 0.2, idx * SCENE_DURATION));
+        video.currentTime = targetSec;
+        syncControlsUI(true);
+        if (video.paused) playVideo();
+      });
+    });
+
+    if (scrubberTrack) {
+      let isScrubbing = false;
+      const seekFromEvent = (ev) => {
+        const rect = scrubberTrack.getBoundingClientRect();
+        if (!rect.width) return;
+        const clientX = ev.touches ? ev.touches[0].clientX : ev.clientX;
+        const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+        video.currentTime = ratio * getDuration();
+        syncControlsUI(true);
+      };
+      scrubberTrack.addEventListener('pointerdown', (ev) => {
+        isScrubbing = true;
+        seekFromEvent(ev);
+      });
+      window.addEventListener('pointermove', (ev) => {
+        if (isScrubbing) seekFromEvent(ev);
+      });
+      window.addEventListener('pointerup', () => {
+        isScrubbing = false;
+      });
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (modal.classList.contains('hidden')) return;
+      if (e.key === 'Escape') {
+        closeModal();
+      } else if (e.key === ' ' && document.activeElement?.tagName !== 'BUTTON') {
+        e.preventDefault();
+        togglePlay();
+      }
+    });
+  }
+
   setupMobilePip() {
     const pipWidget = document.getElementById('mobile-pip-container');
     const pipBubble = document.getElementById('mobile-pip-bubble');
@@ -4732,6 +4983,7 @@ class SchedullyApp {
     this.setupFirebaseIntegration();
     this.setupLanguageModal();
     this.setupCoffeeModal();
+    this.setupTutorialModal();
     this.setupMobilePip();
     this.setupWallpaperEngine();
     this.setupFontFamilyEngine();
@@ -16582,7 +16834,7 @@ const GLASS_CARD_SELECTOR =
   '#bottom-floating-pill-bar, #bottom-floating-pill-bar button, #header-desktop-bar, #header-desktop-bar button, ' +
   '#btn-expand-left-floating, #btn-expand-right-floating, #btn-mobile-export-toggle, #btn-schedule-settings-toggle, #btn-clear-all, ' +
   '.btn-adaptive-auth, .btn-globe-language, .btn-coffee-support, .pill-btn, .capsule-btn, .dock-icon-circle, .lang-option-pill, ' +
-  '.btn-studio-launch, .btn-studio-import, .modal-card, .language-modal-card, .coffee-modal-card, .ocr-lang-card, #tour-popover-card';
+  '.btn-studio-launch, .btn-studio-import, .modal-card, .language-modal-card, .coffee-modal-card, .tutorial-modal-card, .ocr-lang-card, #tour-popover-card';
 
 function updateGlassSheen(clientX, clientY, targetEl) {
   // Fast path: completely bypass in Default Style (solid surfaces, no glare)
