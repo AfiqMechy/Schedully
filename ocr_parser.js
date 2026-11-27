@@ -13,12 +13,13 @@ class OCRTimetableParser {
    * Universal Cloud Vision API Scanning (Supports Gemini 2.0/2.5/3.7 Flash & Fallbacks)
    */
   async scanWithCloudAPI(file, provider, apiKey, onProgress = () => {}) {
+    const _t = (k, fb) => (typeof window !== 'undefined' && window.SchedullyI18n) ? window.SchedullyI18n.t(k, fb) : fb;
     const statusMessages = [
-      "Reading timetable image...",
-      "Mapping matrix grid and time columns...",
-      "Extracting course names, codes, rooms & slots...",
-      "Cross-referencing schedule blocks...",
-      "Finalizing timetable..."
+      _t('ocrStep1', "Reading timetable image..."),
+      _t('ocrStep2', "Mapping matrix grid and time columns..."),
+      _t('ocrStep3', "Extracting course names, codes, rooms & slots..."),
+      _t('ocrStep4', "Cross-referencing schedule blocks..."),
+      _t('ocrStep5', "Finalizing timetable...")
     ];
     let msgIdx = 0;
     onProgress(statusMessages[0]);

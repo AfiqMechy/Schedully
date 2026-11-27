@@ -25,9 +25,9 @@
 
   --m3-header-custom-bg: transparent;
   --m3-font-custom-color: inherit;
-  --app-ui-font: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-  --clock-font: 'Google Sans', 'Product Sans', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', sans-serif;
-  --timetable-font-family: 'Google Sans', 'Product Sans', 'Inter', sans-serif;
+  --app-ui-font: 'Inter', 'Noto Sans JP', 'Noto Sans KR', 'Noto Sans SC', 'Noto Sans TC', 'Noto Sans Devanagari', 'Noto Sans Thai', 'Noto Sans Arabic', -apple-system, BlinkMacSystemFont, sans-serif;
+  --clock-font: 'Google Sans', 'Product Sans', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Noto Sans JP', 'Noto Sans KR', 'Noto Sans SC', 'Noto Sans TC', 'Noto Sans Devanagari', 'Noto Sans Thai', 'Noto Sans Arabic', sans-serif;
+  --timetable-font-family: 'Google Sans', 'Product Sans', 'Inter', 'Noto Sans JP', 'Noto Sans KR', 'Noto Sans SC', 'Noto Sans TC', 'Noto Sans Devanagari', 'Noto Sans Thai', 'Noto Sans Arabic', sans-serif;
 
   --m3-shape-full: 9999px;
   --m3-shape-xl: 24px;
@@ -23019,4 +23019,65 @@ body.theme-style-glass.theme-dark .slider-mode-toast-pill {
     width: 20px !important;
     height: 20px !important;
   }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   MULTI-LANGUAGE TYPOGRAPHY, GLOBE BADGE & RTL LAYOUT SAFETY
+   ═══════════════════════════════════════════════════════════════ */
+#active-lang-code-badge.lang-corner-badge {
+  position: absolute;
+  top: -4px;
+  right: -6px;
+  min-width: 19px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 9999px;
+  background: var(--m3-sys-color-primary, #2563EB);
+  color: #FFFFFF;
+  font-size: 8px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: 0.03em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid #FFFFFF;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+  pointer-events: none;
+  z-index: 6;
+}
+
+body.dark-mode #active-lang-code-badge.lang-corner-badge,
+.theme-dark #active-lang-code-badge.lang-corner-badge,
+html.dark #active-lang-code-badge.lang-corner-badge {
+  border-color: #0F172A;
+}
+
+/* Preserve physical left/right workspace & slider geometry in RTL mode while allowing natural RTL reading inside cards & modals */
+html[dir="rtl"] body.rtl-lang {
+  direction: ltr;
+}
+
+body.rtl-lang #left-sidebar .flex-1,
+body.rtl-lang #language-modal .language-modal-card,
+body.rtl-lang #ocr-language-choice-modal .ocr-lang-card,
+body.rtl-lang #coffee-modal .coffee-modal-card,
+body.rtl-lang #occ-modal .modal-card,
+body.rtl-lang #tour-popover-card,
+body.rtl-lang #clash-alert .alert-info,
+body.rtl-lang #empty-state-wrapper,
+body.rtl-lang #export-progress-modal > div,
+body.rtl-lang #ocr-parsing-toast-banner {
+  direction: rtl;
+}
+
+/* Keep segmented sliding pill groups LTR so offsetLeft glass-thumb math stays 100% pixel-accurate */
+body.rtl-lang .pill-toggle-group,
+body.rtl-lang .capsule-group,
+body.rtl-lang .time-display-mode-container,
+body.rtl-lang .ocr-segment-bar,
+body.rtl-lang #support-payment-tabs,
+body.rtl-lang #canvas-scroll-area,
+body.rtl-lang #canvas-scaler-container {
+  direction: ltr;
 }

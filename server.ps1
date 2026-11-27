@@ -1,6 +1,6 @@
 param(
-    [int]$Port = 5000,
-    [string]$Directory = "C:\Users\afiqh\.gemini\antigravity\scratch\Schedully-main"
+    [int]$Port = 5175,
+    [string]$Directory = $PSScriptRoot
 )
 
 $listener = New-Object System.Net.HttpListener

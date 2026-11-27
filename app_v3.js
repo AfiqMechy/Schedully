@@ -3,6 +3,11 @@
  * Includes Matcha Green, Mocha Brown Palettes + Auto-Contrast Lockscreen Clock Fix
  */
 
+const _t = (key, paramsOrFallback = '', maybeParams = null) =>
+  (typeof window !== 'undefined' && window.SchedullyI18n)
+    ? window.SchedullyI18n.t(key, paramsOrFallback, maybeParams)
+    : (typeof paramsOrFallback === 'string' && paramsOrFallback ? paramsOrFallback : key);
+
 const THEME_PALETTES = {
   light: {
     indigo: {
@@ -718,7 +723,7 @@ class SchedullyApp {
     if (this.phoneCanvas) {
       if (device === 'tablet') {
         this.phoneCanvas.className = `m3-phone-canvas canvas-tablet${wallpaperClass}`;
-        if (this.stageDeviceLabel) this.stageDeviceLabel.innerText = 'LIVE TABLET LOCKSCREEN PREVIEW';
+        if (this.stageDeviceLabel) this.stageDeviceLabel.innerText = _t('liveTabletPreview', 'LIVE TABLET LOCKSCREEN PREVIEW');
         if (this.stageTitleBar) this.stageTitleBar.style.maxWidth = '920px';
         if (wrapper) {
           wrapper.classList.add('tablet-mode');
@@ -729,7 +734,7 @@ class SchedullyApp {
         if (watchPanel) watchPanel.style.display = 'none';
       } else if (device === 'watch') {
         this.phoneCanvas.className = `m3-phone-canvas canvas-watch${wallpaperClass}`;
-        if (this.stageDeviceLabel) this.stageDeviceLabel.innerText = 'LIVE SMARTWATCH PREVIEW (1:1 / 410×502)';
+        if (this.stageDeviceLabel) this.stageDeviceLabel.innerText = _t('liveWatchPreview', 'LIVE SMARTWATCH PREVIEW (1:1 / 410×502)');
         if (this.stageTitleBar) this.stageTitleBar.style.maxWidth = '330px';
         if (wrapper) {
           wrapper.classList.add('watch-mode');
@@ -740,7 +745,7 @@ class SchedullyApp {
         if (watchPanel) watchPanel.style.display = 'block';
       } else if (device === 'paper') {
         this.phoneCanvas.className = `m3-phone-canvas canvas-paper${wallpaperClass}`;
-        if (this.stageDeviceLabel) this.stageDeviceLabel.innerText = 'LIVE PAPER PREVIEW';
+        if (this.stageDeviceLabel) this.stageDeviceLabel.innerText = _t('livePaperPreview', 'LIVE PAPER PREVIEW');
         if (this.stageTitleBar) this.stageTitleBar.style.maxWidth = '720px';
         if (wrapper) {
           wrapper.classList.add('paper-mode');
@@ -751,7 +756,7 @@ class SchedullyApp {
         if (watchPanel) watchPanel.style.display = 'none';
       } else {
         this.phoneCanvas.className = `m3-phone-canvas canvas-phone${wallpaperClass}`;
-        if (this.stageDeviceLabel) this.stageDeviceLabel.innerText = 'LIVE PHONE LOCKSCREEN PREVIEW';
+        if (this.stageDeviceLabel) this.stageDeviceLabel.innerText = _t('livePhonePreview', 'LIVE PHONE LOCKSCREEN PREVIEW');
         if (this.stageTitleBar) this.stageTitleBar.style.maxWidth = '380px';
         if (wrapper) {
           wrapper.classList.remove('tablet-mode', 'paper-mode', 'watch-mode', 'story-mode', 'watch-shape-band', 'watch-shape-capsule', 'watch-shape-round');
@@ -1673,15 +1678,15 @@ class SchedullyApp {
       if (iconVis) iconVis.classList.toggle('hidden', !isVisible);
       if (iconHid) iconHid.classList.toggle('hidden', isVisible);
       btnToggleVis.setAttribute('title', isTitle
-        ? (this.showTitle ? 'Hide Title' : 'Show Title')
-        : (this.showTrademark ? 'Hide Trademark' : 'Show Trademark')
+        ? (this.showTitle ? _t('hideTitle', 'Hide Title') : _t('showTitle', 'Show Title'))
+        : (this.showTrademark ? _t('hideTrademark', 'Hide Trademark') : _t('showTrademark', 'Show Trademark'))
       );
     }
     
     // 3. Sync stage input value, placeholder, and disabled state
     if (this.inputTitleStage) {
-      this.inputTitleStage.value = isTitle ? (this.timetableTitleText || 'Untitled') : (this.trademarkText || 'Schedully • Student Edition');
-      this.inputTitleStage.placeholder = isTitle ? 'Timetable Title' : 'Trademark Text';
+      this.inputTitleStage.value = isTitle ? (this.timetableTitleText || _t('untitled', 'Untitled')) : (this.trademarkText || 'Schedully • Student Edition');
+      this.inputTitleStage.placeholder = isTitle ? _t('timetableTitlePlaceholder', 'Timetable Title') : _t('trademarkPlaceholder', 'Trademark Text');
       this.inputTitleStage.classList.toggle('title-disabled', !isVisible);
       this.inputTitleStage.disabled = !isVisible;
     }
@@ -2095,7 +2100,7 @@ class SchedullyApp {
           ratioBtn.style.filter = 'grayscale(1)';
         }
         if (ratioPopover) ratioPopover.classList.add('hidden');
-        if (badge) badge.innerText = 'N/A (Paper)';
+        if (badge) badge.innerText = _t('naPaper', 'N/A (Paper)');
         return;
       } else {
         if (ratioBtn) {
@@ -2112,7 +2117,7 @@ class SchedullyApp {
 
       if (isWatch) {
         // ⌚ SMARTWATCH & SMART BAND RATIOS (Generic non-branded presets)
-        let badgeLabel = 'Squircle (4:5)';
+        let badgeLabel = `${_t('squircle', 'Squircle')} (4:5)`;
         const straps = document.querySelectorAll('.watch-strap');
         straps.forEach(s => s.classList.remove('strap-band', 'strap-capsule', 'strap-round', 'strap-squircle'));
         phoneCanvas.classList.remove('watch-shape-band', 'watch-shape-capsule', 'watch-shape-round');
@@ -2123,20 +2128,20 @@ class SchedullyApp {
           phoneCanvas.classList.add('watch-shape-band');
           if (mainWrapper) mainWrapper.classList.add('watch-shape-band');
           straps.forEach(s => s.classList.add('strap-band'));
-          badgeLabel = 'Smart Band (1:1.9)';
+          badgeLabel = `${_t('smartBand', 'Smart Band')} (1:1.9)`;
         } else if (ratio === 'ios' || ratio === 'capsule') {
           phoneCanvas.classList.add('watch-shape-capsule');
           if (mainWrapper) mainWrapper.classList.add('watch-shape-capsule');
           straps.forEach(s => s.classList.add('strap-capsule'));
-          badgeLabel = 'Pill Capsule (1:2.5)';
+          badgeLabel = `${_t('pillCapsule', 'Pill Capsule')} (1:2.5)`;
         } else if (ratio === 'standard' || ratio === 'round') {
           phoneCanvas.classList.add('watch-shape-round');
           if (mainWrapper) mainWrapper.classList.add('watch-shape-round');
           straps.forEach(s => s.classList.add('strap-round'));
-          badgeLabel = 'Round (1:1)';
+          badgeLabel = `${_t('round', 'Round')} (1:1)`;
         } else {
           straps.forEach(s => s.classList.add('strap-squircle'));
-          badgeLabel = 'Squircle (4:5)';
+          badgeLabel = `${_t('squircle', 'Squircle')} (4:5)`;
         }
 
         if (badge) badge.innerText = badgeLabel;
@@ -2152,13 +2157,13 @@ class SchedullyApp {
           const btnRoundTitle = toggles.querySelector('.ratio-card-btn[data-ratio="standard"] .ratio-card-title');
           const btnRoundSub = toggles.querySelector('.ratio-card-btn[data-ratio="standard"] .ratio-card-sub');
 
-          if (btnAutoTitle) btnAutoTitle.innerText = 'Squircle';
+          if (btnAutoTitle) btnAutoTitle.innerText = _t('squircle', 'Squircle');
           if (btnAutoSub) btnAutoSub.innerText = '4:5';
-          if (btnBandTitle) btnBandTitle.innerText = 'Smart Band';
+          if (btnBandTitle) btnBandTitle.innerText = _t('smartBand', 'Smart Band');
           if (btnBandSub) btnBandSub.innerText = '1:1.9';
-          if (btnCapsuleTitle) btnCapsuleTitle.innerText = 'Pill Capsule';
+          if (btnCapsuleTitle) btnCapsuleTitle.innerText = _t('pillCapsule', 'Pill Capsule');
           if (btnCapsuleSub) btnCapsuleSub.innerText = '1:2.5';
-          if (btnRoundTitle) btnRoundTitle.innerText = 'Round';
+          if (btnRoundTitle) btnRoundTitle.innerText = _t('round', 'Round');
           if (btnRoundSub) btnRoundSub.innerText = '1:1';
         }
       } else if (isTablet) {
@@ -2170,14 +2175,14 @@ class SchedullyApp {
         if (ratio === 'auto') {
           if (devScreen && devScreen.aspect <= 1.45) {
             targetTabletH = Math.round(920 / devScreen.aspect);
-            badgeLabel = `Auto (${devScreen.ratioFormatted} Screen)`;
+            badgeLabel = `${_t('auto', 'Auto')} (${devScreen.ratioFormatted})`;
           } else if (this.wallpaperAspect && this.wallpaperAspect >= 0.5 && this.wallpaperAspect <= 0.85) {
             targetTabletH = Math.round(920 * this.wallpaperAspect);
             targetTabletH = Math.max(518, Math.min(690, targetTabletH));
-            badgeLabel = `Auto (${(16 / (1 / this.wallpaperAspect)).toFixed(1)}:10 Photo)`;
+            badgeLabel = `${_t('auto', 'Auto')} (${(16 / (1 / this.wallpaperAspect)).toFixed(1)}:10)`;
           } else {
             targetTabletH = 690;
-            badgeLabel = 'Auto (4:3)';
+            badgeLabel = `${_t('auto', 'Auto')} (4:3)`;
           }
         } else if (ratio === 'android' || ratio === 'xiaomi') {
           targetTabletH = 575; // 16:10 ratio for Xiaomi Pad / Galaxy Tab
@@ -2187,7 +2192,7 @@ class SchedullyApp {
           badgeLabel = 'iPad (4:3)';
         } else if (ratio === 'standard') {
           targetTabletH = 518; // 16:9 widescreen
-          badgeLabel = '16:9 Widescreen';
+          badgeLabel = _t('widescreen169', '16:9 Widescreen');
         }
 
         document.documentElement.style.setProperty('--tablet-canvas-width', `${targetTabletW}px`);
@@ -2204,30 +2209,30 @@ class SchedullyApp {
           const btnIos = toggles.querySelector('.ratio-card-btn[data-ratio="ios"] .ratio-card-sub');
           const btnStdTitle = toggles.querySelector('.ratio-card-btn[data-ratio="standard"] .ratio-card-title');
           const btnStd = toggles.querySelector('.ratio-card-btn[data-ratio="standard"] .ratio-card-sub');
-          if (btnAutoTitle) btnAutoTitle.innerText = 'Auto';
-          if (btnAutoSub) btnAutoSub.innerText = 'Match';
+          if (btnAutoTitle) btnAutoTitle.innerText = _t('auto', 'Auto');
+          if (btnAutoSub) btnAutoSub.innerText = _t('match', 'Match');
           if (btnAndroidTitle) btnAndroidTitle.innerText = 'Android';
           if (btnAndroid) btnAndroid.innerText = '16:10';
           if (btnIosTitle) btnIosTitle.innerText = 'iPad';
           if (btnIos) btnIos.innerText = '4:3';
-          if (btnStdTitle) btnStdTitle.innerText = 'Classic';
+          if (btnStdTitle) btnStdTitle.innerText = _t('classic', 'Classic');
           if (btnStd) btnStd.innerText = '16:9';
         }
       } else {
         // 📱 SMARTPHONE MODE RATIOS (Sleek Authentic Phone Chassis Preview)
         let targetHeight = 770; // Authentic sleek smartphone proportion
-        let badgeLabel = 'Auto (Match)';
+        let badgeLabel = _t('autoMatch', 'Auto (Match)');
 
         if (ratio === 'auto') {
           if (devScreen && devScreen.aspect > 1.4) {
             targetHeight = Math.round(380 * devScreen.aspect);
-            badgeLabel = `Auto (${devScreen.ratioFormatted || 'Screen'})`;
+            badgeLabel = devScreen.ratioFormatted ? `${_t('auto', 'Auto')} (${devScreen.ratioFormatted})` : _t('autoMatch', 'Auto (Match)');
           } else if (this.wallpaperAspect && this.wallpaperAspect > 1.2) {
             targetHeight = Math.round(380 * this.wallpaperAspect);
-            badgeLabel = `Auto (${(this.wallpaperAspect * 9).toFixed(1)}:9 Photo)`;
+            badgeLabel = `${_t('auto', 'Auto')} (${(this.wallpaperAspect * 9).toFixed(1)}:9)`;
           } else {
             targetHeight = 844; // Exact 20:9
-            badgeLabel = 'Auto (20:9)';
+            badgeLabel = `${_t('auto', 'Auto')} (20:9)`;
           }
         } else if (ratio === 'android' || ratio === 'xiaomi') {
           targetHeight = 844; // Exact 20:9 flagship chassis preview
@@ -2237,7 +2242,7 @@ class SchedullyApp {
           badgeLabel = 'iOS (19.5:9)';
         } else if (ratio === 'standard') {
           targetHeight = 760; // Exact 18:9 Classic chassis preview
-          badgeLabel = '18:9 Classic';
+          badgeLabel = `18:9 ${_t('classic', 'Classic')}`;
         }
 
         document.documentElement.style.setProperty('--phone-canvas-height', `${targetHeight}px`);
@@ -2253,13 +2258,13 @@ class SchedullyApp {
           const btnIos = toggles.querySelector('.ratio-card-btn[data-ratio="ios"] .ratio-card-sub');
           const btnStdTitle = toggles.querySelector('.ratio-card-btn[data-ratio="standard"] .ratio-card-title');
           const btnStd = toggles.querySelector('.ratio-card-btn[data-ratio="standard"] .ratio-card-sub');
-          if (btnAutoTitle) btnAutoTitle.innerText = 'Auto';
-          if (btnAutoSub) btnAutoSub.innerText = 'Match';
+          if (btnAutoTitle) btnAutoTitle.innerText = _t('auto', 'Auto');
+          if (btnAutoSub) btnAutoSub.innerText = _t('match', 'Match');
           if (btnAndroidTitle) btnAndroidTitle.innerText = 'Android';
           if (btnAndroid) btnAndroid.innerText = '20:9';
           if (btnIosTitle) btnIosTitle.innerText = 'iOS';
           if (btnIos) btnIos.innerText = '19.5:9';
-          if (btnStdTitle) btnStdTitle.innerText = 'Classic';
+          if (btnStdTitle) btnStdTitle.innerText = _t('classic', 'Classic');
           if (btnStd) btnStd.innerText = '18:9';
         }
       }
@@ -2446,7 +2451,7 @@ class SchedullyApp {
       this.syncTitleBarModeUI();
     }
     if (!skipToast && typeof showToast === 'function') {
-      showToast('Theme & course colors resynced!', 'info');
+      showToast(_t('toastColorsResynced', 'Theme & course colors resynced!'), 'info');
     }
     this._stagePending(true);
   }
@@ -2965,7 +2970,7 @@ class SchedullyApp {
                 <svg class="w-3.5 h-3.5 shrink-0 font-header-icon-custom" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
                 </svg>
-                <span>Uploaded Custom Font</span>
+                <span data-i18n="uploadedCustomFont">${_t('uploadedCustomFont', 'Uploaded Custom Font')}</span>
               `;
               scrollContainer.appendChild(customHeader);
 
@@ -2978,7 +2983,7 @@ class SchedullyApp {
               customItem.innerHTML = `
                 <div class="font-option-info">
                   <span class="font-option-title">${cleanName}</span>
-                  <span class="font-option-desc">Custom Uploaded Font</span>
+                  <span class="font-option-desc" data-i18n="customFontSub">${_t('customFontSub', 'Custom Uploaded Font')}</span>
                 </div>
                 <span class="font-check-icon">✓</span>
               `;
@@ -2995,7 +3000,7 @@ class SchedullyApp {
         await this.applyFontFamily('custom', fontName);
       } catch (err) {
         console.error("Font loading error:", err);
-        alert("Could not load font. Please ensure the file is a valid .ttf, .otf, or .woff2 font file.");
+        alert(_t('alertFontLoadError', "Could not load font. Please ensure the file is a valid .ttf, .otf, or .woff2 font file."));
       }
     };
 
@@ -3861,7 +3866,7 @@ class SchedullyApp {
           }
         } catch (err) {}
       } else if (typeof showToast === 'function') {
-        showToast('EyeDropper not supported in this browser', 'info');
+        showToast(_t('toastEyedropperUnsupported', 'EyeDropper not supported in this browser'), 'info');
       }
     });
 
@@ -4067,7 +4072,7 @@ class SchedullyApp {
       // Case B: Floating Palette Grid Surface
       if (trigger.closest('#floating-grid-surface-picker') || trigger.closest('#grid-surface-picker')) {
         this.openUniversalColorPicker({
-          title: 'Grid Surface Colour',
+          title: _t('gridSurfaceColor', 'Grid Surface Colour'),
           initialColor: this.customSurfaceColor || '#454846',
           onColorChange: (colorVal) => {
             document.querySelectorAll('#floating-grid-surface-picker .floating-color-swatch-btn, #grid-surface-picker .color-swatch-btn').forEach(b => b.classList.remove('active'));
@@ -4084,7 +4089,7 @@ class SchedullyApp {
       // Case C: Floating Palette Background
       if (trigger.closest('#floating-bg-color-picker') || trigger.closest('#bg-color-picker')) {
         this.openUniversalColorPicker({
-          title: 'Background Colour',
+          title: _t('bgColor', 'Background Colour'),
           initialColor: this.customBgColor || '#454846',
           onColorChange: (colorVal) => {
             document.querySelectorAll('#floating-bg-color-picker .floating-color-swatch-btn, #bg-color-picker .color-swatch-btn').forEach(b => b.classList.remove('active'));
@@ -4102,7 +4107,7 @@ class SchedullyApp {
       // Case D: Floating Palette Header
       if (trigger.closest('#floating-header-color-picker') || trigger.closest('#header-color-picker')) {
         this.openUniversalColorPicker({
-          title: 'Header Colour',
+          title: _t('headerColor', 'Header Colour'),
           initialColor: this.customHeaderColor || '#454846',
           onColorChange: (colorVal) => {
             document.querySelectorAll('#floating-header-color-picker .floating-color-swatch-btn, #header-color-picker .color-swatch-btn').forEach(b => b.classList.remove('active'));
@@ -4119,7 +4124,7 @@ class SchedullyApp {
       // Case E: Floating Palette Trademark
       if (trigger.closest('#floating-trademark-color-picker')) {
         this.openUniversalColorPicker({
-          title: 'Trademark Colour',
+          title: _t('trademarkColor', 'Trademark Colour'),
           initialColor: this.customTrademarkColor || '#454846',
           onColorChange: (colorVal) => {
             document.querySelectorAll('#floating-trademark-color-picker .floating-color-swatch-btn').forEach(b => b.classList.remove('active'));
@@ -4136,7 +4141,7 @@ class SchedullyApp {
       // Case F: Floating Palette Font
       if (trigger.closest('#floating-font-color-picker') || trigger.closest('#font-color-picker')) {
         this.openUniversalColorPicker({
-          title: 'Font Colour',
+          title: _t('fontColor', 'Font Colour'),
           initialColor: this.customFontColor || '#18202C',
           onColorChange: (colorVal) => {
             document.querySelectorAll('#floating-font-color-picker .floating-color-swatch-btn, #font-color-picker .color-swatch-btn').forEach(b => b.classList.remove('active'));
@@ -4189,7 +4194,7 @@ class SchedullyApp {
   }
 
   setupLanguageModal() {
-    const btnOpen = document.getElementById('btn-open-language-modal');
+    const triggerBtns = document.querySelectorAll('.btn-open-language-trigger, #btn-open-language-modal, #btn-open-language-floating');
     const modal = document.getElementById('language-modal');
     const btnClose = document.getElementById('btn-close-language-modal');
 
@@ -4206,11 +4211,13 @@ class SchedullyApp {
       modal.style.display = 'none';
     };
 
-    if (btnOpen && modal) {
-      btnOpen.addEventListener('click', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        openModal();
+    if (modal) {
+      triggerBtns.forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          openModal();
+        });
       });
 
       if (btnClose) {
@@ -5719,7 +5726,7 @@ class SchedullyApp {
       this.renderAll();
       this._stagePending(true);
       if (typeof showToast === 'function') {
-        showToast('Course colors randomized!', 'info');
+        showToast(_t('toastCourseColorsRandomized', 'Course colors randomized!'), 'info');
       }
     });
 
@@ -7020,81 +7027,71 @@ class SchedullyApp {
           val: val,
           label: `${Math.round(val * 100)}%`,
           step: 0.05,
-          modeTag: 'ZOOM',
-          fullTitle: 'Canvas Zoom',
-          desc: 'Slide to zoom canvas in/out',
+          modeTag: _t('modeZoomTag', 'ZOOM'),
+          fullTitle: _t('sliderZoomTitle', 'Canvas Zoom'),
+          desc: _t('sliderZoomDesc', 'Slide to zoom canvas in/out'),
           iconSvg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>',
-          ariaLabel: 'Canvas Zoom'
+          ariaLabel: _t('sliderZoomTitle', 'Canvas Zoom')
         };
       } else if (toolId === 'radius') {
         let val = 18;
-        let modeTag = 'RADIUS';
-        let fullTitle = 'Corner Radius';
-        let desc = 'Slide to adjust corner roundness';
+        let modeTag = _t('modeRadiusTag', 'RADIUS');
+        let fullTitle = _t('sliderRadiusBothTitle', 'Corner Radius: Both');
+        let desc = _t('sliderRadiusDesc', 'Slide to adjust corner roundness');
         if (activeRadiusScope === 'cards') {
           val = this.cardCornerRadiusVal !== undefined ? this.cardCornerRadiusVal : 6;
-          modeTag = 'CARD R';
-          fullTitle = 'Corner Radius: Cards';
-          desc = 'Slide to adjust course card roundness';
+          modeTag = _t('modeCardRTag', 'CARD R');
+          fullTitle = _t('sliderRadiusCardsTitle', 'Corner Radius: Cards');
         } else if (activeRadiusScope === 'table') {
           val = this.tableCornerRadiusVal !== undefined ? this.tableCornerRadiusVal : 18;
-          modeTag = 'TABLE R';
-          fullTitle = 'Corner Radius: Timetable';
-          desc = 'Slide to adjust timetable frame roundness';
+          modeTag = _t('modeTableRTag', 'TABLE R');
+          fullTitle = _t('sliderRadiusTableTitle', 'Corner Radius: Timetable');
         } else {
           val = this.tableCornerRadiusVal !== undefined ? this.tableCornerRadiusVal : 18;
-          modeTag = 'RADIUS';
-          fullTitle = 'Corner Radius: Both';
-          desc = 'Slide to adjust timetable & card roundness';
         }
         return {
           min: 0,
           max: 28,
           val: val,
-          label: val === 0 ? 'Sharp' : `${val}px`,
+          label: val === 0 ? _t('sharp', 'Sharp') : `${val}px`,
           step: 1,
           modeTag,
           fullTitle,
           desc,
           iconSvg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="6"/></svg>',
-          ariaLabel: 'Corner Radius'
+          ariaLabel: fullTitle
         };
       } else if (toolId === 'font') {
         let val = 1.0;
         let min = 0.4, max = 1.6;
-        let modeTag = 'FONT ALL';
-        let fullTitle = 'Font Scale: All Elements';
-        let desc = 'Slide to adjust all font sizes';
+        let modeTag = _t('modeFontAllTag', 'FONT ALL');
+        let fullTitle = _t('sliderFontAllTitle', 'Font Scale: All Elements');
+        let desc = _t('sliderFontDesc', 'Slide to adjust font size');
         if (activeFontScope === 'all') {
           val = this.fontScaleAll !== undefined ? this.fontScaleAll : (this.gridFontScale || 1.0);
           min = 0.4; max = 1.6;
-          modeTag = 'FONT ALL';
-          fullTitle = 'Font Scale: All Elements';
-          desc = 'Slide to adjust all timetable font sizes';
+          modeTag = _t('modeFontAllTag', 'FONT ALL');
+          fullTitle = _t('sliderFontAllTitle', 'Font Scale: All Elements');
         } else if (activeFontScope === 'cards') {
           val = this.fontScaleCards !== undefined ? this.fontScaleCards : 1.0;
           min = 0.4; max = 1.6;
-          modeTag = 'CARD FONT';
-          fullTitle = 'Font Scale: Course Cards';
-          desc = 'Slide to adjust course card font sizes';
+          modeTag = _t('modeCardFontTag', 'CARD FONT');
+          fullTitle = _t('sliderFontCardsTitle', 'Font Scale: Course Cards');
         } else if (activeFontScope === 'header') {
           val = this.fontScaleHeader !== undefined ? this.fontScaleHeader : 1.0;
           min = 0.5; max = 1.8;
-          modeTag = 'HDR FONT';
-          fullTitle = 'Font Scale: Headers & Time';
-          desc = 'Slide to adjust day & time header font sizes';
+          modeTag = _t('modeHdrFontTag', 'HDR FONT');
+          fullTitle = _t('sliderFontHdrTitle', 'Font Scale: Headers & Time');
         } else if (activeFontScope === 'title') {
           val = this.fontScaleTitle !== undefined ? this.fontScaleTitle : 1.0;
           min = 0.5; max = 2.0;
-          modeTag = 'TTL FONT';
-          fullTitle = 'Font Scale: Title Bar';
-          desc = 'Slide to adjust timetable title font size';
+          modeTag = _t('modeTtlFontTag', 'TTL FONT');
+          fullTitle = _t('sliderFontTtlTitle', 'Font Scale: Title Bar');
         } else if (activeFontScope === 'trademark') {
           val = this.fontScaleTrademark !== undefined ? this.fontScaleTrademark : 1.0;
           min = 0.5; max = 2.0;
-          modeTag = 'TM FONT';
-          fullTitle = 'Font Scale: Trademark';
-          desc = 'Slide to adjust signature & trademark font size';
+          modeTag = _t('modeTmFontTag', 'TM FONT');
+          fullTitle = _t('sliderFontTmTitle', 'Font Scale: Trademark');
         }
         return {
           min,
@@ -7106,94 +7103,88 @@ class SchedullyApp {
           fullTitle,
           desc,
           iconSvg: '<span class="text-[12px] font-black leading-none tracking-tight">Aa</span>',
-          ariaLabel: 'Font Scale'
+          ariaLabel: fullTitle
         };
       } else if (toolId === 'layout') {
         if (activeLayoutSubMode === 'width') {
           const val = this.gridWidthVal != null ? this.gridWidthVal : 100;
           return {
             min: 50, max: 130, val: val, label: `${val}%`, step: 2,
-            modeTag: 'WIDTH',
-            fullTitle: 'Timetable Width',
-            desc: 'Slide to adjust timetable width (↔)',
+            modeTag: _t('modeWidthTag', 'WIDTH'),
+            fullTitle: _t('sliderWidthTitle', 'Timetable Width'),
+            desc: _t('sliderWidthDesc', 'Slide to adjust timetable width (↔)'),
             iconSvg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12H3M7 8l-4 4 4 4M17 8l4 4-4 4"/></svg>',
-            ariaLabel: 'Timetable Width'
+            ariaLabel: _t('sliderWidthTitle', 'Timetable Width')
           };
         } else if (activeLayoutSubMode === 'height') {
           const val = this.gridHeightVal != null ? this.gridHeightVal : 49;
           return {
             min: 20, max: 140, val: val, label: `${val}px`, step: 2,
-            modeTag: 'HEIGHT',
-            fullTitle: 'Timetable Height',
-            desc: 'Slide to adjust row height (↕)',
+            modeTag: _t('modeHeightTag', 'HEIGHT'),
+            fullTitle: _t('sliderHeightTitle', 'Timetable Height'),
+            desc: _t('sliderHeightDesc', 'Slide to adjust row height (↕)'),
             iconSvg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/></svg>',
-            ariaLabel: 'Timetable Height'
+            ariaLabel: _t('sliderHeightTitle', 'Timetable Height')
           };
         } else if (activeLayoutSubMode === 'posx') {
           const val = this.gridXPosVal != null ? this.gridXPosVal : 0;
           const sign = val > 0 ? '+' : '';
           return {
             min: -150, max: 150, val: val, label: `${sign}${val}px`, step: 4,
-            modeTag: 'POS X',
-            fullTitle: 'Timetable X-Position',
-            desc: 'Slide to offset timetable left/right (⬌)',
+            modeTag: _t('modePosXTag', 'POS X'),
+            fullTitle: _t('sliderPosXTitle', 'Timetable X-Position'),
+            desc: _t('sliderPosXDesc', 'Slide to offset timetable left/right (⬌)'),
             iconSvg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h20M5 8l-3 4 3 4M19 8l3 4-3 4"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg>',
-            ariaLabel: 'Timetable X-Position'
+            ariaLabel: _t('sliderPosXTitle', 'Timetable X-Position')
           };
         } else if (activeLayoutSubMode === 'posy') {
           const val = this.gridYPosVal != null ? this.gridYPosVal : 0;
           const sign = val > 0 ? '+' : '';
           return {
             min: -300, max: 950, val: val, label: `${sign}${val}px`, step: 4,
-            modeTag: 'POS Y',
-            fullTitle: 'Timetable Y-Position',
-            desc: 'Slide to offset timetable up/down (⬍)',
+            modeTag: _t('modePosYTag', 'POS Y'),
+            fullTitle: _t('sliderPosYTitle', 'Timetable Y-Position'),
+            desc: _t('sliderPosYDesc', 'Slide to offset timetable up/down (⬍)'),
             iconSvg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M8 5l4-3 4 3M8 19l4 3 4-3"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg>',
-            ariaLabel: 'Timetable Y-Position'
+            ariaLabel: _t('sliderPosYTitle', 'Timetable Y-Position')
           };
         }
       } else if (toolId === 'opacity') {
-        let modeTag = 'OPAC ALL';
-        let fullTitle = 'Opacity: All Elements';
-        let desc = 'Slide to adjust overall timetable opacity';
+        let modeTag = _t('modeOpacAllTag', 'OPAC ALL');
+        let fullTitle = _t('sliderOpacAllTitle', 'Opacity: All Elements');
+        let desc = _t('sliderOpacDesc', 'Slide to adjust transparency');
         let val = 100;
         let min = 10;
         if (activeOpacityScope === 'all') {
           val = this.timetableOpacityAll != null ? this.timetableOpacityAll : (this.timetableOpacity != null ? this.timetableOpacity : 100);
           min = 10;
-          modeTag = 'OPAC ALL';
-          fullTitle = 'Opacity: All Elements';
-          desc = 'Slide to adjust overall timetable opacity';
+          modeTag = _t('modeOpacAllTag', 'OPAC ALL');
+          fullTitle = _t('sliderOpacAllTitle', 'Opacity: All Elements');
         } else if (activeOpacityScope === 'grid') {
           val = this.timetableOpacityGrid != null ? this.timetableOpacityGrid : 100;
           min = 0;
-          modeTag = 'OPAC GRID';
-          fullTitle = 'Opacity: Grid Slots';
-          desc = 'Slide to adjust background grid slot opacity';
+          modeTag = _t('modeOpacGridTag', 'OPAC GRID');
+          fullTitle = _t('sliderOpacGridTitle', 'Opacity: Grid Slots');
         } else if (activeOpacityScope === 'header') {
           val = this.timetableOpacityHeader != null ? this.timetableOpacityHeader : 100;
           min = 0;
-          modeTag = 'OPAC HDR';
-          fullTitle = 'Opacity: Headers & Time';
-          desc = 'Slide to adjust header & time opacity';
+          modeTag = _t('modeOpacHdrTag', 'OPAC HDR');
+          fullTitle = _t('sliderOpacHdrTitle', 'Opacity: Headers & Time');
         } else if (activeOpacityScope === 'cards') {
           val = this.timetableOpacityCards != null ? this.timetableOpacityCards : 100;
           min = 10;
-          modeTag = 'OPAC CARD';
-          fullTitle = 'Opacity: Course Cards';
-          desc = 'Slide to adjust course card opacity';
+          modeTag = _t('modeOpacCardTag', 'OPAC CARD');
+          fullTitle = _t('sliderOpacCardTitle', 'Opacity: Course Cards');
         } else if (activeOpacityScope === 'title') {
           val = this.timetableOpacityTitle != null ? this.timetableOpacityTitle : 100;
           min = 0;
-          modeTag = 'OPAC TTL';
-          fullTitle = 'Opacity: Title Bar';
-          desc = 'Slide to adjust title bar opacity';
+          modeTag = _t('modeOpacTtlTag', 'OPAC TTL');
+          fullTitle = _t('sliderOpacTtlTitle', 'Opacity: Title Bar');
         } else if (activeOpacityScope === 'trademark') {
           val = this.timetableOpacityTrademark != null ? this.timetableOpacityTrademark : 100;
           min = 0;
-          modeTag = 'OPAC TM';
-          fullTitle = 'Opacity: Trademark';
-          desc = 'Slide to adjust signature & trademark opacity';
+          modeTag = _t('modeOpacTmTag', 'OPAC TM');
+          fullTitle = _t('sliderOpacTmTitle', 'Opacity: Trademark');
         }
         return {
           min,
@@ -7216,11 +7207,11 @@ class SchedullyApp {
             val: val,
             label: `${val}%`,
             step: 5,
-            modeTag: 'DIM',
-            fullTitle: 'Wallpaper Dimming',
-            desc: 'Slide to adjust wallpaper darkness/dimming',
+            modeTag: _t('modeDimTag', 'DIM'),
+            fullTitle: _t('sliderDimTitle', 'Wallpaper Dimming'),
+            desc: _t('sliderDimDesc', 'Slide to adjust wallpaper darkness'),
             iconSvg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>',
-            ariaLabel: 'Wallpaper Dimming'
+            ariaLabel: _t('sliderDimTitle', 'Wallpaper Dimming')
           };
         } else {
           const val = this.bgBlurEnabled ? (this.bgBlurIntensity != null ? this.bgBlurIntensity : 10) : 0;
@@ -7230,15 +7221,15 @@ class SchedullyApp {
             val: val,
             label: `${val}px`,
             step: 2,
-            modeTag: 'BLUR',
-            fullTitle: 'Wallpaper Blur',
-            desc: 'Slide to adjust wallpaper blur intensity',
+            modeTag: _t('modeBlurTag', 'BLUR'),
+            fullTitle: _t('sliderBlurTitle', 'Wallpaper Blur'),
+            desc: _t('sliderBlurDesc', 'Slide to adjust wallpaper blur intensity'),
             iconSvg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>',
-            ariaLabel: 'Wallpaper Blur'
+            ariaLabel: _t('sliderBlurTitle', 'Wallpaper Blur')
           };
         }
       }
-      return { min: 0, max: 100, val: 100, label: '100%', modeTag: 'TOOL', fullTitle: 'Slider Tool', desc: 'Slide to adjust value', step: 1, ariaLabel: 'Slider' };
+      return { min: 0, max: 100, val: 100, label: '100%', modeTag: 'TOOL', fullTitle: 'Slider Tool', desc: '', step: 1, ariaLabel: 'Slider' };
     };
 
     const updateSideSliderUI = (side, animate = true) => {
@@ -8193,13 +8184,16 @@ class SchedullyApp {
 
       if (!modal) return;
 
-      const SLIDER_TOOLS_DEF = {
-        zoom: { id: 'zoom', name: 'Canvas Zoom', icon: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>`, desc: 'Scale & fit (40% - 150%)' },
-        radius: { id: 'radius', name: 'Corner Radius', icon: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="6" /></svg>`, desc: 'Roundness (frame & cards)' },
-        font: { id: 'font', name: 'Font Size', icon: `<span class="text-xs font-black leading-none">A<span class="text-[9px]">a</span></span>`, desc: 'Typography scaling & drawer' },
-        layout: { id: 'layout', name: 'Grid Layout', icon: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12H3M7 8l-4 4 4 4M17 8l4 4-4 4"/><path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/></svg>`, desc: 'Width, Height, X, Y & Days' },
-        opacity: { id: 'opacity', name: 'Card Opacity', icon: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="2.2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg>`, desc: 'Glass & card transparency' },
-        blur: { id: 'blur', name: 'Wallpaper Effects', icon: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/><circle cx="12" cy="14" r="3" fill="currentColor" fill-opacity="0.35"/></svg>`, desc: 'Wallpaper blur & dimming' }
+      const getSliderToolDef = (id) => {
+        const defs = {
+          zoom: { id: 'zoom', name: _t('sliderZoomTitle', 'Canvas Zoom'), icon: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>`, desc: _t('toolZoomDesc', 'Scale & fit (40% - 150%)') },
+          radius: { id: 'radius', name: _t('radius', 'Corner Radius'), icon: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="6" /></svg>`, desc: _t('toolRadiusDesc', 'Roundness (frame & cards)') },
+          font: { id: 'font', name: _t('fontSize', 'Font Size'), icon: `<span class="text-xs font-black leading-none">A<span class="text-[9px]">a</span></span>`, desc: _t('toolFontDesc', 'Typography scaling & drawer') },
+          layout: { id: 'layout', name: _t('toolLayoutName', 'Grid Layout'), icon: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12H3M7 8l-4 4 4 4M17 8l4 4-4 4"/><path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/></svg>`, desc: _t('toolLayoutDesc', 'Width, Height, X, Y & Days') },
+          opacity: { id: 'opacity', name: _t('toolOpacityName', 'Card Opacity'), icon: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="2.2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg>`, desc: _t('toolOpacityDesc', 'Glass & card transparency') },
+          blur: { id: 'blur', name: _t('toolBlurName', 'Wallpaper Effects'), icon: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/><circle cx="12" cy="14" r="3" fill="currentColor" fill-opacity="0.35"/></svg>`, desc: _t('toolBlurDesc', 'Wallpaper blur & dimming') }
+        };
+        return defs[id];
       };
 
       let tempLayout = {
@@ -8221,7 +8215,7 @@ class SchedullyApp {
         [zoneLeft, zoneRight].forEach(z => { if (z) z.innerHTML = ''; });
 
         const createCard = (id, currentSide, index) => {
-          const tool = SLIDER_TOOLS_DEF[id];
+          const tool = getSliderToolDef(id);
           if (!tool) return null;
           const isHidden = (tempLayout.hidden || []).includes(id);
 
@@ -8245,7 +8239,7 @@ class SchedullyApp {
               </div>
               <div class="flex flex-col text-left min-w-0 flex-1 leading-tight py-0.5">
                 <span class="text-xs font-bold ${isHidden ? 'line-through opacity-60' : ''}" style="color: ${isHidden ? 'var(--m3-sys-text-secondary, #94a3b8)' : 'var(--m3-sys-text-primary, #0f172a)'};">${tool.name}</span>
-                <span class="text-[10px] font-medium leading-normal mt-0.5" style="color: var(--m3-sys-text-secondary, #64748b);">${isHidden ? 'Hidden from sidebar' : tool.desc}</span>
+                <span class="text-[10px] font-medium leading-normal mt-0.5" style="color: var(--m3-sys-text-secondary, #64748b);">${isHidden ? _t('hiddenFromSidebar', 'Hidden from sidebar') : tool.desc}</span>
               </div>
             </div>
             <button type="button" class="btn-toggle-eye p-1.5 rounded-lg transition-all cursor-pointer shrink-0 ml-1.5" draggable="false" style="color: ${isHidden ? 'var(--m3-sys-text-secondary, #94a3b8)' : 'var(--m3-sys-color-primary, #2563eb)'};" title="${isHidden ? 'Show tool in sidebar' : 'Hide tool from sidebar'}">
@@ -8471,8 +8465,8 @@ class SchedullyApp {
 
         const activeLeftCount = tempLayout.left.filter(id => !(tempLayout.hidden || []).includes(id)).length;
         const activeRightCount = tempLayout.right.filter(id => !(tempLayout.hidden || []).includes(id)).length;
-        if (countLeft) countLeft.innerText = `${activeLeftCount} visible`;
-        if (countRight) countRight.innerText = `${activeRightCount} visible`;
+        if (countLeft) countLeft.innerText = _t('visibleCount', { n: activeLeftCount });
+        if (countRight) countRight.innerText = _t('visibleCount', { n: activeRightCount });
       };
 
       // Setup DnD on drop zones (handles dropping on empty zone or bottom empty space)
@@ -8589,7 +8583,7 @@ class SchedullyApp {
         closeModal();
         window.soundFX?.play?.('save');
         if (typeof showToast === 'function') {
-          showToast('Side sliders layout saved!', 'success');
+          showToast(_t('toastSlidersSaved', 'Side sliders layout saved!'), 'success');
         }
       });
     };
@@ -8818,13 +8812,13 @@ class SchedullyApp {
 
       if (floatingPaletteTitleText) {
         if (page === 1) {
-          floatingPaletteTitleText.innerText = 'Palette & Mode';
+          floatingPaletteTitleText.innerText = _t('paletteAndMode', 'Palette & Mode');
           floatingPaletteTitleText.setAttribute('data-i18n', 'paletteAndMode');
         } else if (page === 2) {
-          floatingPaletteTitleText.innerText = 'Colors & Theme';
+          floatingPaletteTitleText.innerText = _t('colorsAndTheme', 'Colors & Theme');
           floatingPaletteTitleText.setAttribute('data-i18n', 'colorsAndTheme');
         } else {
-          floatingPaletteTitleText.innerText = 'Wallpaper & Background';
+          floatingPaletteTitleText.innerText = _t('wallpaper', 'Wallpaper & Background');
           floatingPaletteTitleText.setAttribute('data-i18n', 'wallpaper');
         }
       }
@@ -8963,7 +8957,7 @@ class SchedullyApp {
         btnStyleDefault?.classList.toggle('active', style === 'default');
         btnStyleGlass?.classList.toggle('active', style === 'glass');
         if (styleLabel) {
-          styleLabel.innerText = style === 'glass' ? '✦ GLASS' : 'DEFAULT';
+          styleLabel.innerText = style === 'glass' ? _t('styleBadgeGlass', '✦ GLASS') : _t('styleBadgeDefault', 'DEFAULT');
         }
       };
 
@@ -9019,7 +9013,7 @@ class SchedullyApp {
         e.preventDefault();
         e.stopPropagation();
         this.openUniversalColorPicker({
-          title: 'Grid Surface Colour',
+          title: _t('gridSurfaceColor', 'Grid Surface Colour'),
           initialColor: this.customSurfaceColor || '#454846',
           onColorChange: (colorVal) => {
             document.querySelectorAll('#floating-grid-surface-picker .floating-color-swatch-btn').forEach(b => b.classList.remove('active'));
@@ -9065,7 +9059,7 @@ class SchedullyApp {
         e.preventDefault();
         e.stopPropagation();
         this.openUniversalColorPicker({
-          title: 'Background Colour',
+          title: _t('bgColor', 'Background Colour'),
           initialColor: this.customBgColor || '#454846',
           onColorChange: (colorVal) => {
             document.querySelectorAll('#floating-bg-color-picker .floating-color-swatch-btn').forEach(b => b.classList.remove('active'));
@@ -9112,7 +9106,7 @@ class SchedullyApp {
         e.preventDefault();
         e.stopPropagation();
         this.openUniversalColorPicker({
-          title: 'Header Colour',
+          title: _t('headerColor', 'Header Colour'),
           initialColor: this.customHeaderColor || '#454846',
           onColorChange: (colorVal) => {
             document.querySelectorAll('#floating-header-color-picker .floating-color-swatch-btn').forEach(b => b.classList.remove('active'));
@@ -9157,7 +9151,7 @@ class SchedullyApp {
         e.preventDefault();
         e.stopPropagation();
         this.openUniversalColorPicker({
-          title: 'Trademark Colour',
+          title: _t('trademarkColor', 'Trademark Colour'),
           initialColor: this.customTrademarkColor || '#454846',
           onColorChange: (colorVal) => {
             document.querySelectorAll('#floating-trademark-color-picker .floating-color-swatch-btn').forEach(b => b.classList.remove('active'));
@@ -9202,7 +9196,7 @@ class SchedullyApp {
         e.preventDefault();
         e.stopPropagation();
         this.openUniversalColorPicker({
-          title: 'Font Colour',
+          title: _t('fontColor', 'Font Colour'),
           initialColor: this.customFontColor || '#18202C',
           onColorChange: (colorVal) => {
             document.querySelectorAll('#floating-font-color-picker .floating-color-swatch-btn').forEach(b => b.classList.remove('active'));
@@ -9233,7 +9227,7 @@ class SchedullyApp {
         if (window.haptics) window.haptics.trigger('selection');
         this.removeWallpaper();
         if (typeof showToast === 'function') {
-          showToast('Wallpaper removed', 'info');
+          showToast(_t('toastWallpaperRemoved', 'Wallpaper removed'), 'info');
         }
       });
 
@@ -9277,7 +9271,7 @@ class SchedullyApp {
           updateFloatingStyleUI('default');
 
           if (typeof showToast === 'function') {
-            showToast('Theme reset to defaults!', 'info');
+            showToast(_t('toastThemeReset', 'Theme reset to defaults!'), 'info');
           }
         } else if (currentPalettePage === 2) {
           // Page 2: Reset custom colors (surface, bg, header, trademark, font) back to active theme defaults
@@ -9307,13 +9301,13 @@ class SchedullyApp {
           this._stagePending(true);
 
           if (typeof showToast === 'function') {
-            showToast('Colors reset to theme defaults!', 'info');
+            showToast(_t('toastColorsReset', 'Colors reset to theme defaults!'), 'info');
           }
         } else if (currentPalettePage === 3) {
           // Page 3: Reset Wallpaper back to defaults
           this.removeWallpaper();
           if (typeof showToast === 'function') {
-            showToast('Wallpaper reset to defaults!', 'info');
+            showToast(_t('toastWallpaperReset', 'Wallpaper reset to defaults!'), 'info');
           }
         }
       });
@@ -9419,7 +9413,7 @@ class SchedullyApp {
         let optionsHtml = '';
         for (let p = 1; p <= totalPeriods; p++) {
           const slot = this.getPeriodTimeSlot(p);
-          optionsHtml += `<option value="${p}" data-start="${slot.start}" data-end="${slot.end}">Period ${p} (${slot.start} - ${slot.end})</option>`;
+          optionsHtml += `<option value="${p}" data-start="${slot.start}" data-end="${slot.end}">${_t('periodSlotOption', { n: p, start: slot.start, end: slot.end })}</option>`;
         }
         periodSel.innerHTML = optionsHtml;
         if (periodSel.querySelector(`option[value="${currentVal}"]`)) {
@@ -9695,7 +9689,7 @@ class SchedullyApp {
         e.preventDefault();
         e.stopPropagation();
         this.openUniversalColorPicker({
-          title: 'Course Colour',
+          title: _t('gridColor', 'Course Colour'),
           initialColor: floatingCourseSelectedColor || '#D5C5B5',
           onColorChange: (colorVal) => {
             floatingCourseSelectedColor = colorVal;
@@ -9728,7 +9722,7 @@ class SchedullyApp {
         e.preventDefault();
         e.stopPropagation();
         this.openUniversalColorPicker({
-          title: 'Course Font Colour',
+          title: _t('fontColor', 'Course Font Colour'),
           initialColor: floatingCourseSelectedFont || '#FFFFFF',
           onColorChange: (colorVal) => {
             floatingCourseSelectedFont = colorVal;
@@ -9753,7 +9747,7 @@ class SchedullyApp {
           setAddCourseStep(1);
           if (codeInput) codeInput.focus();
           if (typeof showToast === 'function') {
-            showToast('Please enter a course name!', 'warning');
+            showToast(_t('toastEnterCourseName', 'Please enter a course name!'), 'warning');
           }
           if (window.soundFX) window.soundFX.play('error');
           if (window.haptics) window.haptics.trigger('error');
@@ -9827,20 +9821,17 @@ class SchedullyApp {
         if (window.soundFX) window.soundFX.play('success');
         if (window.haptics) window.haptics.trigger('success');
         if (typeof showToast === 'function') {
-          showToast(`Course "${code}" saved to timetable!`, 'success');
+          showToast(_t('toastCourseSaved', { code }), 'success');
         }
       });
 
       // Outside dismiss
       document.addEventListener('click', (e) => {
-        const targetEl = floatingAddCourseContainer || floatingAddCourseCard;
-        if (targetEl && !targetEl.classList.contains('hidden')) {
-          const isInsideCard = floatingAddCourseCard?.contains(e.target);
-          const isInsideContainer = floatingAddCourseContainer?.contains(e.target);
+        if (floatingAddCourseCard && !floatingAddCourseCard.classList.contains('hidden')) {
+          const isInsideCard = floatingAddCourseCard.contains(e.target);
           const isInsideToggle = floatingAddCourseCircleIsland?.contains(e.target);
-          if (!isInsideCard && !isInsideContainer && !isInsideToggle) {
-            floatingAddCourseContainer?.classList.add('hidden');
-            floatingAddCourseCard?.classList.add('hidden');
+          if (!isInsideCard && !isInsideToggle) {
+            floatingAddCourseCard.classList.add('hidden');
             btnFloatingAddCourseToggle.classList.remove('active');
           }
         }
@@ -9884,7 +9875,7 @@ class SchedullyApp {
 
       // 1. Header Updates
       if (floatingHeaderTitle) {
-        floatingHeaderTitle.innerText = isTitle ? 'TITLE' : 'TRADEMARK';
+        floatingHeaderTitle.innerText = isTitle ? _t('title', 'TITLE') : _t('trademark', 'TRADEMARK');
       }
       if (floatingHeaderIcon) {
         floatingHeaderIcon.innerHTML = isTitle
@@ -9894,7 +9885,7 @@ class SchedullyApp {
 
       // 2. Toggle Button 1 & 2 Labels & Icons
       if (btnPlacementMergedLabel) {
-        btnPlacementMergedLabel.innerText = isTitle ? 'Merged' : 'Borderless';
+        btnPlacementMergedLabel.innerText = isTitle ? _t('merged', 'Merged') : _t('borderless', 'Borderless');
       }
       if (btnPlacementMergedIcon) {
         btnPlacementMergedIcon.innerHTML = isTitle
@@ -9903,7 +9894,7 @@ class SchedullyApp {
       }
 
       if (btnPlacementSeparatedLabel) {
-        btnPlacementSeparatedLabel.innerText = isTitle ? 'Separated' : 'Border';
+        btnPlacementSeparatedLabel.innerText = isTitle ? _t('separated', 'Separated') : _t('border', 'Border');
       }
       if (btnPlacementSeparatedIcon) {
         btnPlacementSeparatedIcon.innerHTML = isTitle
@@ -10214,7 +10205,7 @@ class SchedullyApp {
         this.setTimetableOpacityTitle(100, true);
         applyTitleLayout();
         if (typeof showToast === 'function') {
-          showToast('Title layout reset to default!', 'info');
+          showToast(_t('toastTitleReset', 'Title layout reset to default!'), 'info');
         }
       } else {
         this.trademarkLayoutMode = 'borderless';
@@ -10225,7 +10216,7 @@ class SchedullyApp {
         this.setTimetableOpacityTrademark(100, true);
         applyTrademarkLayout();
         if (typeof showToast === 'function') {
-          showToast('Trademark style reset to default!', 'info');
+          showToast(_t('toastTrademarkReset', 'Trademark style reset to default!'), 'info');
         }
       }
       if (window.soundFX) window.soundFX.play('tap');
@@ -10331,7 +10322,7 @@ class SchedullyApp {
         this.renderAll();
         this._stagePending(true);
         if (typeof showToast === 'function') {
-          showToast('Wallpaper palette shuffled!', 'info');
+          showToast(_t('toastWallpaperShuffled', 'Wallpaper palette shuffled!'), 'info');
         }
         return;
       }
@@ -10345,7 +10336,7 @@ class SchedullyApp {
         this.setPalette(randomPalette, true);
         if (typeof showToast === 'function') {
           const formattedName = randomPalette.charAt(0).toUpperCase() + randomPalette.slice(1);
-          showToast(`Theme: ${formattedName}`, 'info');
+          showToast(_t('toastThemeChanged', { name: formattedName }), 'info');
         }
       }
     });
@@ -10403,7 +10394,7 @@ class SchedullyApp {
       this.renderAll();
       this._stagePending(true);
       if (typeof showToast === 'function') {
-        showToast('Course colors shuffled!', 'info');
+        showToast(_t('toastCourseColorsRandomized', 'Course colors shuffled!'), 'info');
       }
     });
 
@@ -10822,7 +10813,7 @@ class SchedullyApp {
             if (this.ocrLoadingBar) this.ocrLoadingBar.classList.remove('hidden');
             if (this.ocrParsingToast) {
               this.ocrParsingToast.classList.remove('hidden');
-              if (this.ocrParsingToastText) this.ocrParsingToastText.innerText = "Reading timetable image...";
+              if (this.ocrParsingToastText) this.ocrParsingToastText.innerText = _t('ocrStep1', "Reading timetable image...");
             }
             let extracted = [];
             try {
@@ -10849,8 +10840,8 @@ class SchedullyApp {
                 const scanErrorDesc = document.getElementById('scan-error-desc');
                 if (scanErrorAlert) {
                   scanErrorAlert.classList.remove('hidden');
-                  if (scanErrorTitle) scanErrorTitle.innerText = "Import Failed: Image Unreadable";
-                  if (scanErrorDesc) scanErrorDesc.innerText = "Could not recognize timetable text in this image. Please ensure the image is clear.";
+                  if (scanErrorTitle) scanErrorTitle.innerText = _t('importFailedUnreadableTitle', "Import Failed: Image Unreadable");
+                  if (scanErrorDesc) scanErrorDesc.innerText = _t('importFailedUnreadableDesc', "Could not recognize timetable text in this image. Please ensure the image is clear.");
                 }
                 return;
               }
@@ -10878,16 +10869,16 @@ class SchedullyApp {
               const scanErrorDesc = document.getElementById('scan-error-desc');
               if (scanErrorAlert) {
                 scanErrorAlert.classList.remove('hidden');
-                if (scanErrorTitle) scanErrorTitle.innerText = "Import Temporarily Unavailable";
+                if (scanErrorTitle) scanErrorTitle.innerText = _t('importUnavailableTitle', "Import Temporarily Unavailable");
                 
                 const rawMsg = (err && err.message) ? err.message : '';
                 // Friendly, clean messaging without AI buzzwords
                 if (rawMsg.includes('429') || rawMsg.toLowerCase().includes('quota') || rawMsg.toLowerCase().includes('rate limit')) {
-                  if (scanErrorDesc) scanErrorDesc.innerText = "High server traffic right now. Please wait a moment and try again.";
+                  if (scanErrorDesc) scanErrorDesc.innerText = _t('importTrafficDesc', "High server traffic right now. Please wait a moment and try again.");
                 } else if (rawMsg.toLowerCase().includes('clear') || rawMsg.toLowerCase().includes('unreadable')) {
-                  if (scanErrorDesc) scanErrorDesc.innerText = "Could not detect timetable text. Please ensure the image is clear and well-lit.";
+                  if (scanErrorDesc) scanErrorDesc.innerText = _t('importFailedUnreadableDesc', "Could not detect timetable text. Please ensure the image is clear and well-lit.");
                 } else {
-                  if (scanErrorDesc) scanErrorDesc.innerText = "Schedule reader is undergoing quick maintenance. Please try again shortly.";
+                  if (scanErrorDesc) scanErrorDesc.innerText = _t('importMaintenanceDesc', "Schedule reader is undergoing quick maintenance. Please try again shortly.");
                 }
               }
             } finally {
@@ -10900,7 +10891,7 @@ class SchedullyApp {
           } else {
             // Run CSV or ICS File Parser
             if (!window.ScheduleParser) {
-              alert("Schedule parser module is loading. Please select your file again.");
+              alert(_t('alertParserLoading', "Schedule parser module is loading. Please select your file again."));
               this.setUploadBusy(false);
               return;
             }
@@ -10915,21 +10906,21 @@ class SchedullyApp {
                 if (isICS) {
                    parsedEvents = window.ScheduleParser.parseICS(content);
                    if (parsedEvents.length === 0) {
-                     alert("No classes found in this ICS file.");
+                     alert(_t('alertNoIcsClasses', "No classes found in this ICS file."));
                      return;
                    }
                    this.importClassesDirectly(parsedEvents);
                 } else {
                    parsedEvents = window.ScheduleParser.parseCSV(content);
                    if (parsedEvents.length === 0) {
-                     alert("No readable classes found in CSV.");
+                     alert(_t('alertNoCsvClasses', "No readable classes found in CSV."));
                      return;
                    }
                    this.handleCSVImportWithOCC(parsedEvents);
                 }
               } catch (err) {
                 console.error("File parsing error:", err);
-                alert("Could not parse schedule file: " + (err.message || 'Check file format'));
+                alert(_t('alertParseError', { err: err.message || 'Check file format' }));
               } finally {
                 this.setUploadBusy(false);
               }
@@ -11179,10 +11170,10 @@ class SchedullyApp {
           this.pendingScanFile = null;
           this.setUploadBusy(true);
           if (this.ocrLoadingBar) this.ocrLoadingBar.classList.remove('hidden');
-          if (this.ocrLoadingText) this.ocrLoadingText.innerText = "Reading timetable image...";
+          if (this.ocrLoadingText) this.ocrLoadingText.innerText = _t('ocrStep1', "Reading timetable image...");
           if (this.ocrParsingToast) {
             this.ocrParsingToast.classList.remove('hidden');
-            if (this.ocrParsingToastText) this.ocrParsingToastText.innerText = "Reading timetable image...";
+            if (this.ocrParsingToastText) this.ocrParsingToastText.innerText = _t('ocrStep1', "Reading timetable image...");
           }
           try {
             const scanResult = await window.ocrParser.scanWithCloudAPI(fileToScan, 'gemini', rawKey, (msg) => {
@@ -11219,7 +11210,7 @@ class SchedullyApp {
              return;
            }
 
-           const confirmed = window.confirm("Are you sure you want to clear all courses from your schedule?");
+           const confirmed = window.confirm(_t('confirmClearAll', "Are you sure you want to clear all courses from your schedule?"));
            if (!confirmed) {
              return;
            }
@@ -11277,7 +11268,7 @@ class SchedullyApp {
         delete target.isClashing;
         this.ignoreClashes = false;
         this.renderAll();
-        alert("⚠️ Clash Auto-Resolved! Shifted overlapping slot to Friday 2:00 PM.");
+        alert(_t('alertClashResolved', "⚠️ Clash Auto-Resolved! Shifted overlapping slot to Friday 2:00 PM."));
       }
     });
 
@@ -11294,13 +11285,13 @@ class SchedullyApp {
     // iCal Export Button
     this.btnExportICal?.addEventListener('click', () => {
       window.timetableEngine.exportToICal(this.classes, `schedully_schedule.ics`);
-      alert("📅 Exported .ics Calendar File! Open this file to import into Google Calendar or Apple Calendar.");
+      alert(_t('alertExportedIcs', "📅 Exported .ics Calendar File! Open this file to import into Google Calendar or Apple Calendar."));
     });
 
     // CSV Export Button
     this.btnExportCSV?.addEventListener('click', () => {
       window.timetableEngine.exportToCSV(this.classes, `schedully_schedule.csv`);
-      alert("📊 Exported CSV File!");
+      alert(_t('alertExportedCsv', "📊 Exported CSV File!"));
     });
 
     // Progress modal helpers for wallpaper & document export
@@ -11331,8 +11322,10 @@ class SchedullyApp {
       const originalCanvas = document.getElementById('phone-canvas');
       if (!originalCanvas) return;
 
-      const titlePrefix = exportType === 'pdf' ? 'Generating PDF Document' : 'Generating 4K Wallpaper';
-      setExportProgress(15, `${titlePrefix}...`, 'Preparing layout & typography...');
+      const titleText = exportType === 'pdf'
+        ? _t('exportGeneratingPdf', 'Generating PDF Document...')
+        : _t('exportGeneratingWallpaper', 'Generating 4K Wallpaper...');
+      setExportProgress(15, titleText, _t('exportPrepLayout', 'Preparing layout & typography...'));
 
       // 1. Ensure all custom Google web fonts and small typography are 100% rasterized
       try {
@@ -11344,7 +11337,7 @@ class SchedullyApp {
       }
 
       await new Promise(r => setTimeout(r, 200));
-      setExportProgress(35, `${titlePrefix}...`, 'Building high-resolution staging canvas...');
+      setExportProgress(35, titleText, _t('exportBuildCanvas', 'Building high-resolution staging canvas...'));
 
       // Sample live canvas dimensions directly to guarantee 100% preview match
       let nativeW = originalCanvas.offsetWidth || 380;
@@ -11540,7 +11533,7 @@ class SchedullyApp {
       // Extra delay on mobile: WebKit needs more time to complete font layout passes
       const isLikelyMobile = /iPhone|iPad|Android/i.test(navigator.userAgent);
       await new Promise(r => setTimeout(r, isLikelyMobile ? 500 : 250));
-      setExportProgress(65, `${titlePrefix}...`, 'Rasterizing ultra HD canvas & small text...');
+      setExportProgress(65, titleText, _t('exportRasterizing', 'Rasterizing ultra HD canvas & small text...'));
 
       const scale = 3;
       let renderedCanvas = null;
@@ -11658,10 +11651,10 @@ class SchedullyApp {
         }
       }
 
-      setExportProgress(90, `${titlePrefix}...`, 'Optimizing image data & color profile...');
+      setExportProgress(90, titleText, _t('exportRasterizing', 'Optimizing image data & color profile...'));
       await new Promise(r => setTimeout(r, 250));
 
-      setExportProgress(100, 'Ready!', 'Saving to device...');
+      setExportProgress(100, _t('done', 'Done'), '');
       await new Promise(r => setTimeout(r, 350));
       hideExportProgress();
 
@@ -11695,7 +11688,7 @@ class SchedullyApp {
       } catch (err) {
         hideExportProgress();
         console.error("Download HD error:", err);
-        alert("Failed to export image. Please try again.");
+        alert(_t('alertExportImageFailed', "Failed to export image. Please try again."));
       }
     });
 
@@ -11730,7 +11723,7 @@ class SchedullyApp {
       } catch (err) {
         hideExportProgress();
         console.error("Save PDF error:", err);
-        alert("Failed to export PDF. Please try again.");
+        alert(_t('alertExportPdfFailed', "Failed to export PDF. Please try again."));
       }
     });
 
@@ -12452,7 +12445,9 @@ class SchedullyApp {
     Object.keys(this.presets).forEach(key => {
       const opt = document.createElement('option');
       opt.value = key;
-      opt.innerText = this.presets[key].name || key;
+      const rawName = this.presets[key].name || key;
+      const isDefaultUnmodified = (key === 'default') && window.SchedullyI18n && window.SchedullyI18n.isDefaultPresetLabel(rawName);
+      opt.innerText = isDefaultUnmodified ? _t('defaultPresetName', 'Default') : rawName;
       if (key === this.activePresetKey) opt.selected = true;
       select.appendChild(opt);
     });
@@ -12547,8 +12542,11 @@ class SchedullyApp {
     if (menuBtnRename) {
       menuBtnRename.addEventListener('click', () => {
         menuDropdown?.classList.add('hidden');
-        const currentName = this.presets[this.activePresetKey]?.name || 'Default';
-        const newName = prompt("Edit preset name (e.g. Semester 1, Exam Timetable):", currentName);
+        const rawName = this.presets[this.activePresetKey]?.name || 'Default';
+        const currentName = (this.activePresetKey === 'default' && window.SchedullyI18n?.isDefaultPresetLabel(rawName))
+          ? _t('defaultPresetName', 'Default')
+          : rawName;
+        const newName = prompt(_t('promptEditPresetName', "Edit preset name (e.g. Semester 1, Exam Timetable):"), currentName);
         if (newName && newName.trim().length > 0) {
           this.presets[this.activePresetKey].name = newName.trim();
           this.updatePresetSelectDropdown();
@@ -12560,7 +12558,7 @@ class SchedullyApp {
     if (menuBtnAdd) {
       menuBtnAdd.addEventListener('click', () => {
         menuDropdown?.classList.add('hidden');
-        const name = prompt("Enter a name for your new schedule preset (e.g. Semester 2, Exam Schedule):");
+        const name = prompt(_t('promptNewPresetName', "Enter a name for your new schedule preset (e.g. Semester 2, Exam Schedule):"));
         if (name && name.trim().length > 0) {
           // 1. Save current preset snapshot
           if (this.activePresetKey && this.presets[this.activePresetKey]) {
@@ -12623,8 +12621,11 @@ class SchedullyApp {
     if (menuBtnReset) {
       menuBtnReset.addEventListener('click', () => {
         menuDropdown?.classList.add('hidden');
-        const presetName = this.presets[this.activePresetKey]?.name || 'Active Preset';
-        if (confirm(`Reset preset "${presetName}"? This will clear all classes, wallpaper, and restore default styling.`)) {
+        const rawName = this.presets[this.activePresetKey]?.name || 'Default';
+        const presetName = (this.activePresetKey === 'default' && window.SchedullyI18n?.isDefaultPresetLabel(rawName))
+          ? _t('defaultPresetName', 'Default')
+          : rawName;
+        if (confirm(_t('confirmResetPreset', { name: presetName }))) {
           if (this._autoSaveTimer) clearTimeout(this._autoSaveTimer);
           this.classes = [];
           this.currentWallpaperData = null;
@@ -12699,12 +12700,12 @@ class SchedullyApp {
       menuBtnDelete.addEventListener('click', () => {
         menuDropdown?.classList.add('hidden');
         if (this.activePresetKey === 'default') {
-          alert('The "Default" preset cannot be deleted. You can use "Reset Schedule" instead to start fresh.');
+          alert(_t('alertCannotDeleteDefault', 'The "Default" preset cannot be deleted. You can use "Reset Preset" instead to start fresh.'));
           return;
         }
 
         const presetName = this.presets[this.activePresetKey]?.name || 'this preset';
-        if (confirm(`Are you sure you want to delete "${presetName}"?`)) {
+        if (confirm(_t('confirmDeletePreset', { name: presetName }))) {
           delete this.presets[this.activePresetKey];
           
           // Switch back to default
@@ -12877,7 +12878,7 @@ class SchedullyApp {
       btnResetCloud.addEventListener('click', async () => {
         profileSettingsMenu?.classList.add('hidden');
 
-        const confirmed = confirm("Are you sure you want to reset your account data in the cloud to fresh defaults? This will clear any presets, wallpaper, and classes.");
+        const confirmed = confirm(_t('confirmResetCloud', "Are you sure you want to reset your account data in the cloud to fresh defaults? This will clear any presets, wallpaper, and classes."));
         if (!confirmed) return;
 
         if (this._autoSaveTimer) clearTimeout(this._autoSaveTimer);
@@ -12980,7 +12981,7 @@ class SchedullyApp {
         localStorage.setItem('schedully_classes', JSON.stringify(freshStarterClasses));
 
         this.markSaved();
-        alert("Account reset successfully! Fresh blank schedule is ready.");
+        alert(_t('alertCloudResetDone', "Account reset successfully! Fresh blank schedule is ready."));
       });
     }
 
@@ -13052,8 +13053,8 @@ class SchedullyApp {
       if (window.schedullyFirebase) {
         window.schedullyFirebase.onUserChangedCallback = (user) => {
           if (user) {
-            if (displayNameEl) displayNameEl.innerText = user.displayName || 'User';
-            if (statusTextEl) statusTextEl.innerText = user.email || 'Online';
+            if (displayNameEl) displayNameEl.innerText = user.displayName || _t('userDefault', 'User');
+            if (statusTextEl) statusTextEl.innerText = user.email || _t('onlineStatus', 'Online');
             if (avatarBadge) {
               avatarBadge.classList.remove('hidden');
               if (user.photoURL) {
@@ -13063,14 +13064,20 @@ class SchedullyApp {
               }
             }
             if (authIconLoggedOut) authIconLoggedOut.classList.add('hidden');
-            if (authOutsideLabel) authOutsideLabel.innerText = 'Profile';
+            if (authOutsideLabel) {
+              authOutsideLabel.setAttribute('data-i18n', 'profile');
+              authOutsideLabel.innerText = _t('profile', 'Profile');
+            }
           } else {
             if (avatarBadge) {
               avatarBadge.classList.add('hidden');
               avatarBadge.innerHTML = 'U';
             }
             if (authIconLoggedOut) authIconLoggedOut.classList.remove('hidden');
-            if (authOutsideLabel) authOutsideLabel.innerText = 'Login';
+            if (authOutsideLabel) {
+              authOutsideLabel.setAttribute('data-i18n', 'login');
+              authOutsideLabel.innerText = _t('login', 'Login');
+            }
           }
         };
 
@@ -13565,7 +13572,7 @@ class SchedullyApp {
   }
   importClassesDirectly(newEvents, ocrGridBounds = null) {
     if (!newEvents || newEvents.length === 0) {
-       alert("No matching classes found for the selected groups.");
+       alert(_t('alertNoMatchingGroups', "No matching classes found for the selected groups."));
        return;
     }
     
@@ -13599,7 +13606,7 @@ class SchedullyApp {
     });
 
     if (dedupedEvents.length === 0) {
-      alert("All selected classes are already in your timetable!");
+      alert(_t('alertClassesAlreadyExist', "All selected classes are already in your timetable!"));
       return;
     }
 
@@ -13734,7 +13741,7 @@ class SchedullyApp {
 
   handleCSVImportWithOCC(events) {
     if (!events || events.length === 0) {
-      alert("No readable classes found in CSV.");
+      alert(_t('alertNoCsvClasses', "No readable classes found in CSV."));
       return;
     }
 
@@ -13850,7 +13857,7 @@ class SchedullyApp {
     if (requiresSelection) {
        const subtitle = document.getElementById('occ-modal-subtitle');
        if (subtitle) {
-         subtitle.innerText = `Please review and select your preferred groups for all ${Object.keys(groupedByCode).length} subjects before importing.`;
+         subtitle.innerText = _t('occModalSubtitleCount', { n: Object.keys(groupedByCode).length });
        }
        this.pendingCsvClasses = events;
 
@@ -13912,7 +13919,7 @@ class SchedullyApp {
     };
     const flag = flagMap[langLower] || '🌐';
 
-    const typeLabel = isPeriodBased ? 'Period System' : 'Clock Schedule';
+    const typeLabel = isPeriodBased ? _t('ocrPeriodSystemTag', 'Period System') : _t('ocrClockScheduleTag', 'Clock Schedule');
     if (this.ocrDetectedLangBadge) {
       if (isActuallyForeign) {
         this.ocrDetectedLangBadge.innerText = `${detectedLang} • ${typeLabel}`;
@@ -13922,18 +13929,18 @@ class SchedullyApp {
     }
     if (this.ocrDetectedLangTitle) {
       if (isActuallyForeign) {
-        this.ocrDetectedLangTitle.innerText = `${detectedLang} Timetable Detected`;
+        this.ocrDetectedLangTitle.innerText = _t('ocrDetectedTitleDynamic', { lang: detectedLang });
       } else {
-        this.ocrDetectedLangTitle.innerText = `Timetable Settings`;
+        this.ocrDetectedLangTitle.innerText = _t('ocrTimetableSettings', 'Timetable Settings');
       }
     }
 
     if (isActuallyForeign) {
       // Foreign language timetable: Both Keep Original and Translate are active
-      if (this.ocrKeepLangLabel) this.ocrKeepLangLabel.innerText = `Keep ${detectedLang}`;
-      if (this.ocrKeepLangDesc) this.ocrKeepLangDesc.innerText = `Original ${detectedLang} text`;
-      if (this.ocrTranslateLangLabel) this.ocrTranslateLangLabel.innerText = 'Translate';
-      if (this.ocrTranslateLangDesc) this.ocrTranslateLangDesc.innerText = 'English & Codes';
+      if (this.ocrKeepLangLabel) this.ocrKeepLangLabel.innerText = _t('ocrKeepLangDynamic', { lang: detectedLang });
+      if (this.ocrKeepLangDesc) this.ocrKeepLangDesc.innerText = _t('ocrKeepLangDescDynamic', { lang: detectedLang });
+      if (this.ocrTranslateLangLabel) this.ocrTranslateLangLabel.innerText = _t('ocrTranslate', 'Translate');
+      if (this.ocrTranslateLangDesc) this.ocrTranslateLangDesc.innerText = _t('ocrTranslateDesc', 'English & Codes');
 
       if (this.btnOcrKeepOriginal) {
         this.btnOcrKeepOriginal.classList.remove('disabled');
@@ -13948,9 +13955,9 @@ class SchedullyApp {
     } else {
       // English timetable: Grey out the Translate button since it's already in English
       if (this.ocrKeepLangLabel) this.ocrKeepLangLabel.innerText = 'English';
-      if (this.ocrKeepLangDesc) this.ocrKeepLangDesc.innerText = 'Original English text';
-      if (this.ocrTranslateLangLabel) this.ocrTranslateLangLabel.innerText = 'Translate';
-      if (this.ocrTranslateLangDesc) this.ocrTranslateLangDesc.innerText = 'Already English';
+      if (this.ocrKeepLangDesc) this.ocrKeepLangDesc.innerText = _t('ocrKeepOriginalDesc', 'Original English text');
+      if (this.ocrTranslateLangLabel) this.ocrTranslateLangLabel.innerText = _t('ocrTranslate', 'Translate');
+      if (this.ocrTranslateLangDesc) this.ocrTranslateLangDesc.innerText = _t('ocrAlreadyEnglish', 'Already English');
 
       if (this.btnOcrKeepOriginal) {
         this.btnOcrKeepOriginal.classList.remove('disabled');
@@ -14048,20 +14055,7 @@ class SchedullyApp {
     const formattedHours = String(hours % 12 || 12).padStart(2, '0');
     if (this.lockTime) this.lockTime.innerText = `${formattedHours}:${mins}`;
 
-    const currentLang = window.SchedullyI18n ? window.SchedullyI18n.currentLang : 'en';
-    const localeMap = {
-      'en': 'en-US',
-      'en-slang': 'en-US',
-      'fr': 'fr-FR',
-      'zh-cn': 'zh-CN',
-      'zh-tw': 'zh-TW',
-      'ko': 'ko-KR',
-      'ja': 'ja-JP',
-      'ms': 'ms-MY',
-      'id': 'id-ID',
-      'es': 'es-ES'
-    };
-    const locale = localeMap[currentLang] || 'en-US';
+    const locale = window.SchedullyI18n ? window.SchedullyI18n.getLocale() : 'en-US';
     const options = { weekday: 'long', month: 'long', day: 'numeric' };
     if (this.lockDate) {
       this.lockDate.innerText = now.toLocaleDateString(locale, options);
@@ -14079,8 +14073,9 @@ class SchedullyApp {
     const clashes = window.timetableEngine.detectClashes(this.classes);
     if (clashes.length > 0 && count > 0 && !this.ignoreClashes) {
       this.clashAlert.classList.remove('hidden');
-      this.clashTitle.innerText = `Schedule Conflict Detected (${clashes.length} Overlap)`;
-      this.clashDesc.innerText = `${clashes[0].c1.code} and ${clashes[0].c2.code} overlap on ${clashes[0].c1.day} at ${clashes[0].c1.startTime}.`;
+      const clashDay = window.SchedullyI18n ? window.SchedullyI18n.getDayName(clashes[0].c1.day, true) : clashes[0].c1.day;
+      this.clashTitle.innerText = _t('clashDetectedCount', { n: clashes.length });
+      this.clashDesc.innerText = _t('clashDetectedDesc', { c1: clashes[0].c1.code, c2: clashes[0].c2.code, day: clashDay, time: clashes[0].c1.startTime });
       clashes.forEach(pair => {
         pair.c1.isClashing = true;
         pair.c2.isClashing = true;
@@ -14214,8 +14209,8 @@ class SchedullyApp {
       const userPeriodCount = this.gridPeriodCount || 6;
       const periodCount = Math.min(12, Math.max(userPeriodCount, maxPeriodFound));
       
-      const currentLang = window.SchedullyI18n ? window.SchedullyI18n.currentLang : 'ja';
-      const periodSuffix = (currentLang === 'ja') ? '限' : (currentLang === 'ko' ? '교시' : (currentLang === 'zh-cn' || currentLang === 'zh-tw' ? '节' : ''));
+      const currentLang = window.SchedullyI18n ? window.SchedullyI18n.resolveLangCode(window.SchedullyI18n.currentLang) : 'ja';
+      const periodSuffix = (currentLang === 'ja') ? '限' : (currentLang === 'ko' ? '교시' : (currentLang === 'zh-cn' ? '节' : (currentLang === 'zh-tw' ? '節' : '')));
       
       const activePresetKey = this.selectedOcrPeriodPreset || '90m-900';
       const periodSchedules = {
@@ -14272,7 +14267,14 @@ class SchedullyApp {
           });
         } else {
           const displayH = h > 12 ? (h === 24 ? 12 : h - 12) : (h === 0 ? 12 : h);
-          const ampm = (h >= 12 && h < 24) ? 'PM' : 'AM';
+          const isPm = (h >= 12 && h < 24);
+          let ampm = isPm ? 'PM' : 'AM';
+          const curLang = window.SchedullyI18n ? window.SchedullyI18n.resolveLangCode(window.SchedullyI18n.currentLang) : 'en';
+          if (curLang === 'ja') ampm = isPm ? '午後' : '午前';
+          else if (curLang === 'ko') ampm = isPm ? '오후' : '오전';
+          else if (curLang === 'zh-cn' || curLang === 'zh-tw') ampm = isPm ? '下午' : '上午';
+          else if (curLang === 'ms') ampm = isPm ? (h >= 19 ? 'MLM' : (h === 12 ? 'TGH' : 'PTG')) : 'PG';
+          else if (curLang === 'ar') ampm = isPm ? 'م' : 'ص';
           timeSlots.push({
             hour: h,
             topText: `${String(displayH).padStart(2, '0')}:00`,
@@ -14853,7 +14855,8 @@ class SchedullyApp {
       const periodSlot = this.getPeriodTimeSlot(targetPeriod);
       course.startTime = periodSlot.start;
       course.endTime = periodSlot.end;
-      this.showSwapToast(`Moved ${course.code} to ${targetDay} (Period ${targetPeriod})`);
+      const localizedTargetDay = window.SchedullyI18n ? window.SchedullyI18n.getDayName(targetDay) : targetDay;
+      this.showSwapToast(_t('toastMovedPeriod', { code: course.code, day: localizedTargetDay, period: targetPeriod }));
     } else {
       const targetHour = (typeof slotTarget === 'object' && slotTarget.hour !== undefined) ? slotTarget.hour : Number(slotTarget);
       const newStartH = targetHour;
@@ -14873,7 +14876,8 @@ class SchedullyApp {
       if (course.periodNumber !== undefined && this.axisMode !== 'period') {
         delete course.periodNumber;
       }
-      this.showSwapToast(`Moved ${course.code} to ${targetDay} ${course.startTime}`);
+      const localizedTargetDay = window.SchedullyI18n ? window.SchedullyI18n.getDayName(targetDay) : targetDay;
+      this.showSwapToast(_t('toastMovedTime', { code: course.code, day: localizedTargetDay, time: course.startTime }));
     }
 
     this.onCourseScheduleChanged();
@@ -14915,7 +14919,7 @@ class SchedullyApp {
     c2.periodNumber = c2NewPeriod;
     c2.endTime = this.calcEndTimeFromStart(c2NewStart, c2Dur);
 
-    this.showSwapToast(`Swapped ${c1.code} and ${c2.code}`);
+    this.showSwapToast(_t('toastSwappedCourses', { c1: c1.code, c2: c2.code }));
     this.onCourseScheduleChanged();
   }
 
@@ -14948,7 +14952,7 @@ class SchedullyApp {
       course.startTime = periodSlot.start;
       course.endTime = periodSlot.end;
 
-      this.showSwapToast(`Shifted ${course.code} to Period ${newPeriod}`);
+      this.showSwapToast(_t('toastShiftedPeriod', { code: course.code, period: newPeriod }));
       this.onCourseScheduleChanged();
       this.positionNudgeActionPill(course.id);
       return;
@@ -14982,7 +14986,7 @@ class SchedullyApp {
     course.startTime = formatTimeStr(newStartM);
     course.endTime = formatTimeStr(newEndM);
 
-    this.showSwapToast(`Shifted ${course.code} ${offsetMinutes > 0 ? '+30m' : '-30m'} (${course.startTime})`);
+    this.showSwapToast(_t('toastShiftedTime', { code: course.code, delta: offsetMinutes > 0 ? '+30m' : '-30m', time: course.startTime }));
     this.onCourseScheduleChanged();
     this.positionNudgeActionPill(course.id);
   }
@@ -15208,7 +15212,7 @@ class SchedullyApp {
     this._isPerformingHistoryAction = false;
     this.updateHistoryButtonUI();
     this.deselectSwapCourse?.();
-    this.showSwapToast('Action Undone');
+    this.showSwapToast(_t('toastActionUndone', 'Action Undone'));
 
     // Haptic feedback & sound
     if (navigator.vibrate) {
@@ -15231,7 +15235,7 @@ class SchedullyApp {
     this._isPerformingHistoryAction = false;
     this.updateHistoryButtonUI();
     this.deselectSwapCourse?.();
-    this.showSwapToast('Action Redone');
+    this.showSwapToast(_t('toastActionRedone', 'Action Redone'));
 
     // Haptic feedback & sound
     if (navigator.vibrate) {
@@ -15322,11 +15326,12 @@ class SchedullyApp {
       const pageSelector = document.getElementById('watch-page-selector');
       if (pageSelector) pageSelector.classList.add('hidden');
       listContainer.className = `watch-cards-list density-0`;
+      const localizedDayName = window.SchedullyI18n ? window.SchedullyI18n.getDayName(selectedDay, true) : selectedDay;
       listContainer.innerHTML = `
         <div class="watch-empty-state">
-          <div class="watch-empty-pill">Free Schedule</div>
-          <div style="font-weight: 800; font-size: 13px; color: #0F172A;">No Classes on ${selectedDay}</div>
-          <div style="font-size: 10px; opacity: 0.7; color: #475569;">Enjoy your study break</div>
+          <div class="watch-empty-pill">${_t('watchFreeSchedule', 'Free Schedule')}</div>
+          <div style="font-weight: 800; font-size: 13px; color: #0F172A;">${_t('watchNoClassesOn', { day: localizedDayName })}</div>
+          <div style="font-size: 10px; opacity: 0.7; color: #475569;">${_t('watchEnjoyBreak', 'Enjoy your study break')}</div>
         </div>
       `;
       return;
@@ -15649,8 +15654,8 @@ class SchedullyApp {
         const pill = document.createElement('button');
         pill.className = `watch-day-pill${d === activeDay ? ' active' : ''}`;
         pill.setAttribute('data-day', d);
-        pill.innerText = d.charAt(0);
-        pill.title = d;
+        pill.innerText = window.SchedullyI18n ? window.SchedullyI18n.getDayShort(d) : d.charAt(0);
+        pill.title = window.SchedullyI18n ? window.SchedullyI18n.getDayName(d, true) : d;
         pill.addEventListener('click', (e) => {
           e.stopPropagation();
           selectorContainer.querySelectorAll('.watch-day-pill').forEach(p => p.classList.remove('active'));
@@ -15691,7 +15696,7 @@ class SchedullyApp {
     if (totalPeriodsSelect) {
       let optHtml = '';
       for (let count = minAllowedPeriods; count <= maxAllowedPeriods; count++) {
-        optHtml += `<option value="${count}" ${count === (this.gridPeriodCount || 6) ? 'selected' : ''}>${count} Periods</option>`;
+        optHtml += `<option value="${count}" ${count === (this.gridPeriodCount || 6) ? 'selected' : ''}>${_t('nPeriodsOption', { n: count })}</option>`;
       }
       totalPeriodsSelect.innerHTML = optHtml;
       totalPeriodsSelect.value = String(this.gridPeriodCount || 6);
@@ -15745,7 +15750,7 @@ class SchedullyApp {
       let html = '';
       for (let p = 1; p <= totalPeriods; p++) {
         const slot = defaultSchedule[p] || { start: `${p + 8}:00`, end: `${p + 9}:30` };
-        const label = `Period ${p} (${slot.start} - ${slot.end})`;
+        const label = _t('periodSlotOption', { n: p, start: slot.start, end: slot.end });
         html += `<option value="${p}" data-start="${slot.start}" data-end="${slot.end}" ${String(p) === String(currentVal) ? 'selected' : ''}>${label}</option>`;
       }
       this.inputPeriodSelect.innerHTML = html;
@@ -15831,7 +15836,7 @@ class SchedullyApp {
         c.displayTime = true;
         const timeBadge = card.querySelector('.edit-course-time-badge');
         if (timeBadge) {
-          timeBadge.innerText = c.timeFormat === 'both' ? 'Start & End' : (c.timeFormat === 'end' ? 'End Only' : 'Start Only');
+          timeBadge.innerText = c.timeFormat === 'both' ? _t('startAndEnd', 'Start & End') : (c.timeFormat === 'end' ? _t('endOnly', 'End Only') : _t('startOnly', 'Start Only'));
         }
         this.requestGridRender();
         window.syncGlassSliders?.();
@@ -15863,7 +15868,7 @@ class SchedullyApp {
       if (customGridBtn) {
         e.preventDefault();
         e.stopPropagation();
-        this.openCustomColorPicker(c.customColor || '#2563EB', `Customize Color: ${c.code}`, (pickedColor) => {
+        this.openCustomColorPicker(c.customColor || '#2563EB', `${_t('gridColor', 'Course Color')}: ${c.code}`, (pickedColor) => {
           card.querySelectorAll('.mini-swatch').forEach(b => b.classList.remove('active'));
           c.customColor = pickedColor;
           c.color = pickedColor;
@@ -15899,7 +15904,7 @@ class SchedullyApp {
       if (customFontBtn) {
         e.preventDefault();
         e.stopPropagation();
-        this.openCustomColorPicker(c.fontColor || '#FFFFFF', `Card Font Color: ${c.code}`, (pickedFont) => {
+        this.openCustomColorPicker(c.fontColor || '#FFFFFF', `${_t('fontColor', 'Font Color')}: ${c.code}`, (pickedFont) => {
           card.querySelectorAll('.mini-font-swatch').forEach(b => b.classList.remove('active'));
           c.fontColor = pickedFont;
           customFontBtn.style.background = pickedFont;
@@ -15924,7 +15929,7 @@ class SchedullyApp {
       const updateSubtext = () => {
         if (subtextEl) {
           const localizedDay = window.SchedullyI18n ? window.SchedullyI18n.getDayName(c.day) : c.day;
-          const periodTag = (this.axisMode === 'period' && c.periodNumber) ? `Period ${c.periodNumber} • ` : '';
+          const periodTag = (this.axisMode === 'period' && c.periodNumber) ? `${_t('periodShortTag', { n: c.periodNumber })} • ` : '';
           subtextEl.innerText = `${c.type ? `${c.type} • ` : ''}${c.room ? `${c.room} • ` : ''}${c.lecturer ? `${c.lecturer} • ` : ''}${c.group ? `${c.group} • ` : ''}${localizedDay} (${periodTag}${c.startTime} - ${c.endTime})`;
         }
       };
@@ -16135,10 +16140,14 @@ class SchedullyApp {
     }
 
     if (filteredClasses.length === 0 && this.classes.length > 0) {
-       this.classListContainer.innerHTML = '<div class="text-center p-6 text-gray-500 text-sm font-semibold">No courses match your search.</div>';
+       this.classListContainer.innerHTML = `<div class="text-center p-6 text-gray-500 text-sm font-semibold">${_t('noSearchMatch', 'No courses match your search.')}</div>`;
     }
 
     const fragment = document.createDocumentFragment();
+    const clockFmt = this.clockFormat ? String(this.clockFormat) : '12';
+    const formatTimeOpt = (hr) => window.SchedullyI18n
+      ? window.SchedullyI18n.formatClockOptionLabel(hr, clockFmt)
+      : `${String(hr > 12 ? (hr === 24 ? 12 : hr - 12) : (hr === 0 ? 12 : hr)).padStart(2, '0')}:00 ${(hr >= 12 && hr < 24) ? 'PM' : 'AM'}`;
 
     filteredClasses.forEach((c, listIdx) => {
       const card = document.createElement('div');
@@ -16149,7 +16158,7 @@ class SchedullyApp {
       const swatchBtnsHTML = swatches.map(hex => `
         <button type="button" class="swatch-dot mini-swatch ${c.customColor === hex ? 'active' : ''}" data-hex="${hex}" style="background: ${hex}"></button>
       `).join('') + `
-        <button type="button" class="swatch-custom mini-grid-custom" title="Custom Color" style="display:flex;align-items:center;justify-content:center;background:${c.customColor || swatches[0]};">
+        <button type="button" class="swatch-custom mini-grid-custom" title="${_t('customColour', 'Custom Color')}" style="display:flex;align-items:center;justify-content:center;background:${c.customColor || swatches[0]};">
           <span class="material-symbols-outlined icon-xs">colorize</span>
         </button>
       `;
@@ -16158,7 +16167,7 @@ class SchedullyApp {
       const fontSwatchBtnsHTML = FONT_COLORS.map(hex => `
         <button type="button" class="font-swatch-sq mini-font-swatch ${(c.fontColor || '#FFFFFF') === hex ? 'active' : ''}" data-fonthex="${hex}" style="background: ${hex}"></button>
       `).join('') + `
-        <button type="button" class="font-swatch-sq font-swatch-custom mini-font-custom" title="Custom Font Color" style="display:flex;align-items:center;justify-content:center;background:${c.fontColor || '#FFFFFF'};">
+        <button type="button" class="font-swatch-sq font-swatch-custom mini-font-custom" title="${_t('fontColor', 'Custom Font Color')}" style="display:flex;align-items:center;justify-content:center;background:${c.fontColor || '#FFFFFF'};">
           <span class="material-symbols-outlined icon-xs">colorize</span>
         </button>
       `;
@@ -16181,7 +16190,7 @@ class SchedullyApp {
         for (let p = 1; p <= totalPeriods; p++) {
           const slot = this.getPeriodTimeSlot(p);
           const isSelected = (c.periodNumber === p) || (!c.periodNumber && c.startTime === slot.start);
-          periodOptionsHTML += `<option value="${p}" data-start="${slot.start}" data-end="${slot.end}" ${isSelected ? 'selected' : ''}>Period ${p} (${slot.start} - ${slot.end})</option>`;
+          periodOptionsHTML += `<option value="${p}" data-start="${slot.start}" data-end="${slot.end}" ${isSelected ? 'selected' : ''}>${_t('periodSlotOption', { n: p, start: slot.start, end: slot.end })}</option>`;
         }
       }
 
@@ -16190,7 +16199,18 @@ class SchedullyApp {
         <option value="${d}" ${c.day && c.day.startsWith(d) ? 'selected' : ''}>${i18n ? i18n.getDayName(d) : d}</option>
       `).join('');
 
-      const periodSubtext = (isPeriodMode && c.periodNumber) ? `Period ${c.periodNumber} • ` : '';
+      const periodSubtext = (isPeriodMode && c.periodNumber) ? `${_t('periodShortTag', { n: c.periodNumber })} • ` : '';
+      const startTimeOptionsHTML = Array.from({ length: 24 }, (_, hr) => {
+        const valStr = `${String(hr).padStart(2, '0')}:00`;
+        const isSel = c.startTime === valStr || (!c.startTime && hr === 9);
+        return `<option value="${valStr}" ${isSel ? 'selected' : ''}>${formatTimeOpt(hr)}</option>`;
+      }).join('');
+      const endTimeOptionsHTML = Array.from({ length: 24 }, (_, idx) => {
+        const hr = idx + 1;
+        const valStr = hr === 24 ? '24:00' : `${String(hr).padStart(2, '0')}:00`;
+        const isSel = c.endTime === valStr || (hr === 24 && c.endTime === '00:00') || (!c.endTime && hr === 17);
+        return `<option value="${valStr}" ${isSel ? 'selected' : ''}>${formatTimeOpt(hr)}</option>`;
+      }).join('');
 
       card.innerHTML = `
         <div class="class-card-header">
@@ -16200,7 +16220,7 @@ class SchedullyApp {
           </div>
           <div class="class-card-actions">
             <span class="material-symbols-outlined class-expand-arrow">expand_more</span>
-            <button type="button" class="btn-delete-pill" data-id="${c.id}" title="Delete Course">
+            <button type="button" class="btn-delete-pill" data-id="${c.id}" title="${_t('tipDeleteCourse', 'Delete Course')}">
               <span class="material-symbols-outlined icon-delete">delete</span>
             </button>
           </div>
@@ -16210,22 +16230,22 @@ class SchedullyApp {
           <!-- Display Time Row & Nested Format Submenu -->
           <div class="editor-field-cell" style="gap: 6px;">
             <div class="editor-row" style="margin: 0;">
-              <span class="editor-swatch-title" style="font-size: 11px;">${i18n ? i18n.get('displayTime') : 'Display Time'}</span>
+              <span class="editor-swatch-title" style="font-size: 11px;">${_t('displayTime', 'Display Time')}</span>
               <div class="pill-toggle-group edit-display-time">
-                <button type="button" class="pill-btn ${c.displayTime !== false ? 'active' : ''}" data-val="yes">YES</button>
-                <button type="button" class="pill-btn ${c.displayTime === false ? 'active' : ''}" data-val="no">NO</button>
+                <button type="button" class="pill-btn ${c.displayTime !== false ? 'active' : ''}" data-val="yes">${_t('yes', 'YES')}</button>
+                <button type="button" class="pill-btn ${c.displayTime === false ? 'active' : ''}" data-val="no">${_t('no', 'NO')}</button>
               </div>
             </div>
 
             <div class="quick-time-submenu-box edit-time-format-row ${c.displayTime === false ? 'hidden' : ''}" style="padding: 6px 8px; border-radius: 10px; margin-top: 2px;">
               <div class="flex items-center justify-between w-full mb-1">
-                <span class="submenu-header-label" style="font-size: 9.5px;">${i18n ? i18n.get('cardTimeFormat') : 'Card Time Format'}</span>
-                <span class="quick-time-badge edit-course-time-badge" style="font-size: 9.5px; padding: 1px 6px;">${c.timeFormat === 'both' ? 'Start & End' : (c.timeFormat === 'end' ? 'End Only' : 'Start Only')}</span>
+                <span class="submenu-header-label" style="font-size: 9.5px;">${_t('cardTimeFormat', 'Card Time Format')}</span>
+                <span class="quick-time-badge edit-course-time-badge" style="font-size: 9.5px; padding: 1px 6px;">${c.timeFormat === 'both' ? _t('startAndEnd', 'Start & End') : (c.timeFormat === 'end' ? _t('endOnly', 'End Only') : _t('startOnly', 'Start Only'))}</span>
               </div>
               <div class="time-display-mode-container edit-course-time-format w-full">
-                <button type="button" class="time-mode-btn ${(!c.timeFormat || c.timeFormat === 'start') ? 'active' : ''}" data-timemode="start">Start Only</button>
-                <button type="button" class="time-mode-btn ${c.timeFormat === 'both' ? 'active' : ''}" data-timemode="both">Start &amp; End</button>
-                <button type="button" class="time-mode-btn ${c.timeFormat === 'end' ? 'active' : ''}" data-timemode="end">End Only</button>
+                <button type="button" class="time-mode-btn ${(!c.timeFormat || c.timeFormat === 'start') ? 'active' : ''}" data-timemode="start">${_t('startOnly', 'Start Only')}</button>
+                <button type="button" class="time-mode-btn ${c.timeFormat === 'both' ? 'active' : ''}" data-timemode="both">${_t('startAndEnd', 'Start & End')}</button>
+                <button type="button" class="time-mode-btn ${c.timeFormat === 'end' ? 'active' : ''}" data-timemode="end">${_t('endOnly', 'End Only')}</button>
               </div>
             </div>
           </div>
@@ -16234,7 +16254,7 @@ class SchedullyApp {
           <div class="editor-grid-2col">
             <div class="editor-field-cell" style="grid-column: span 1;">
               <label>${lblCourseCode}</label>
-              <input type="text" class="m3-input edit-code" value="${c.code}" placeholder="e.g. CS101">
+              <input type="text" class="m3-input edit-code" value="${c.code}" placeholder="${_t('courseNamePlaceholder', 'e.g. CS101')}">
             </div>
             <div class="editor-field-cell" style="grid-column: span 1;">
               <label>${lblDay}</label>
@@ -16247,7 +16267,7 @@ class SchedullyApp {
           ${isPeriodMode ? `
           <!-- Period Selector (Auto-detected Period Mode) -->
           <div class="editor-field-cell" style="grid-column: span 2;">
-            <label>${i18n ? i18n.get('period') : 'Period'}</label>
+            <label>${_t('period', 'Period')}</label>
             <select class="m3-input-time edit-period w-full">
               ${periodOptionsHTML}
             </select>
@@ -16258,59 +16278,13 @@ class SchedullyApp {
             <div class="editor-field-cell">
               <label>${lblStart}</label>
               <select class="m3-input-time edit-start">
-                <option value="00:00" ${c.startTime === '00:00' ? 'selected' : ''}>12:00 AM (Midnight)</option>
-                <option value="01:00" ${c.startTime === '01:00' ? 'selected' : ''}>01:00 AM</option>
-                <option value="02:00" ${c.startTime === '02:00' ? 'selected' : ''}>02:00 AM</option>
-                <option value="03:00" ${c.startTime === '03:00' ? 'selected' : ''}>03:00 AM</option>
-                <option value="04:00" ${c.startTime === '04:00' ? 'selected' : ''}>04:00 AM</option>
-                <option value="05:00" ${c.startTime === '05:00' ? 'selected' : ''}>05:00 AM</option>
-                <option value="06:00" ${c.startTime === '06:00' ? 'selected' : ''}>06:00 AM</option>
-                <option value="07:00" ${c.startTime === '07:00' ? 'selected' : ''}>07:00 AM</option>
-                <option value="08:00" ${c.startTime === '08:00' ? 'selected' : ''}>08:00 AM</option>
-                <option value="09:00" ${c.startTime === '09:00' || !c.startTime ? 'selected' : ''}>09:00 AM</option>
-                <option value="10:00" ${c.startTime === '10:00' ? 'selected' : ''}>10:00 AM</option>
-                <option value="11:00" ${c.startTime === '11:00' ? 'selected' : ''}>11:00 AM</option>
-                <option value="12:00" ${c.startTime === '12:00' ? 'selected' : ''}>12:00 PM</option>
-                <option value="13:00" ${c.startTime === '13:00' ? 'selected' : ''}>01:00 PM</option>
-                <option value="14:00" ${c.startTime === '14:00' ? 'selected' : ''}>02:00 PM</option>
-                <option value="15:00" ${c.startTime === '15:00' ? 'selected' : ''}>03:00 PM</option>
-                <option value="16:00" ${c.startTime === '16:00' ? 'selected' : ''}>04:00 PM</option>
-                <option value="17:00" ${c.startTime === '17:00' ? 'selected' : ''}>05:00 PM</option>
-                <option value="18:00" ${c.startTime === '18:00' ? 'selected' : ''}>06:00 PM</option>
-                <option value="19:00" ${c.startTime === '19:00' ? 'selected' : ''}>07:00 PM</option>
-                <option value="20:00" ${c.startTime === '20:00' ? 'selected' : ''}>08:00 PM</option>
-                <option value="21:00" ${c.startTime === '21:00' ? 'selected' : ''}>09:00 PM</option>
-                <option value="22:00" ${c.startTime === '22:00' ? 'selected' : ''}>10:00 PM</option>
-                <option value="23:00" ${c.startTime === '23:00' ? 'selected' : ''}>11:00 PM</option>
+                ${startTimeOptionsHTML}
               </select>
             </div>
             <div class="editor-field-cell">
               <label>${lblEnd}</label>
               <select class="m3-input-time edit-end">
-                <option value="01:00" ${c.endTime === '01:00' ? 'selected' : ''}>01:00 AM</option>
-                <option value="02:00" ${c.endTime === '02:00' ? 'selected' : ''}>02:00 AM</option>
-                <option value="03:00" ${c.endTime === '03:00' ? 'selected' : ''}>03:00 AM</option>
-                <option value="04:00" ${c.endTime === '04:00' ? 'selected' : ''}>04:00 AM</option>
-                <option value="05:00" ${c.endTime === '05:00' ? 'selected' : ''}>05:00 AM</option>
-                <option value="06:00" ${c.endTime === '06:00' ? 'selected' : ''}>06:00 AM</option>
-                <option value="07:00" ${c.endTime === '07:00' ? 'selected' : ''}>07:00 AM</option>
-                <option value="08:00" ${c.endTime === '08:00' ? 'selected' : ''}>08:00 AM</option>
-                <option value="09:00" ${c.endTime === '09:00' ? 'selected' : ''}>09:00 AM</option>
-                <option value="10:00" ${c.endTime === '10:00' ? 'selected' : ''}>10:00 AM</option>
-                <option value="11:00" ${c.endTime === '11:00' ? 'selected' : ''}>11:00 AM</option>
-                <option value="12:00" ${c.endTime === '12:00' ? 'selected' : ''}>12:00 PM</option>
-                <option value="13:00" ${c.endTime === '13:00' ? 'selected' : ''}>01:00 PM</option>
-                <option value="14:00" ${c.endTime === '14:00' ? 'selected' : ''}>02:00 PM</option>
-                <option value="15:00" ${c.endTime === '15:00' ? 'selected' : ''}>03:00 PM</option>
-                <option value="16:00" ${c.endTime === '16:00' ? 'selected' : ''}>04:00 PM</option>
-                <option value="17:00" ${c.endTime === '17:00' || !c.endTime ? 'selected' : ''}>05:00 PM</option>
-                <option value="18:00" ${c.endTime === '18:00' ? 'selected' : ''}>06:00 PM</option>
-                <option value="19:00" ${c.endTime === '19:00' ? 'selected' : ''}>07:00 PM</option>
-                <option value="20:00" ${c.endTime === '20:00' ? 'selected' : ''}>08:00 PM</option>
-                <option value="21:00" ${c.endTime === '21:00' ? 'selected' : ''}>09:00 PM</option>
-                <option value="22:00" ${c.endTime === '22:00' ? 'selected' : ''}>10:00 PM</option>
-                <option value="23:00" ${c.endTime === '23:00' ? 'selected' : ''}>11:00 PM</option>
-                <option value="24:00" ${c.endTime === '24:00' || c.endTime === '00:00' ? 'selected' : ''}>12:00 AM (Midnight)</option>
+                ${endTimeOptionsHTML}
               </select>
             </div>
           </div>
@@ -16320,11 +16294,11 @@ class SchedullyApp {
           <div class="editor-grid-2col">
             <div class="editor-field-cell">
               <label>${lblType}</label>
-              <input type="text" class="m3-input edit-type" value="${c.type || ''}" placeholder="e.g. Lecture">
+              <input type="text" class="m3-input edit-type" value="${c.type || ''}" placeholder="${_t('courseTypePlaceholder', 'e.g. Lecture')}">
             </div>
             <div class="editor-field-cell">
               <label>${lblRoom}</label>
-              <input type="text" class="m3-input edit-room" value="${c.room || ''}" placeholder="e.g. Hall A">
+              <input type="text" class="m3-input edit-room" value="${c.room || ''}" placeholder="${_t('locationPlaceholder', 'e.g. Hall A')}">
             </div>
           </div>
 
@@ -16332,17 +16306,17 @@ class SchedullyApp {
           <div class="editor-grid-2col">
             <div class="editor-field-cell">
               <label>${lblLecturer}</label>
-              <input type="text" class="m3-input edit-lecturer" value="${c.lecturer || ''}" placeholder="Instructor">
+              <input type="text" class="m3-input edit-lecturer" value="${c.lecturer || ''}" placeholder="${_t('instructorPlaceholder', 'Instructor')}">
             </div>
             <div class="editor-field-cell">
               <label>${lblGroup}</label>
-              <input type="text" class="m3-input edit-group" value="${c.group || ''}" placeholder="e.g. G1 / Sec 2">
+              <input type="text" class="m3-input edit-group" value="${c.group || ''}" placeholder="${_t('groupPlaceholder', 'e.g. G1 / Sec 2')}">
             </div>
           </div>
 
           <!-- Compact Swatch Dock: Grid Swatch -->
           <div class="editor-swatch-dock">
-            <span class="editor-swatch-title">Course Color:</span>
+            <span class="editor-swatch-title">${_t('courseColorLabel', 'Course Color:')}</span>
             <div class="mini-swatch-grid">
               ${swatchBtnsHTML}
             </div>
@@ -16350,7 +16324,7 @@ class SchedullyApp {
 
           <!-- Compact Swatch Dock: Font Swatch -->
           <div class="editor-swatch-dock">
-            <span class="editor-swatch-title">Text Color:</span>
+            <span class="editor-swatch-title">${_t('textColorLabel', 'Text Color:')}</span>
             <div class="mini-swatch-grid">
               ${fontSwatchBtnsHTML}
             </div>
@@ -17369,17 +17343,22 @@ class SchedullyTourController {
     const title = document.getElementById('tour-step-title');
     const desc = document.getElementById('tour-step-description');
 
+    const stepNum = this.currentStep + 1;
+    const localizedTag = _t(`tour${stepNum}Tag`, step.tag);
+    const localizedTitle = _t(`tour${stepNum}Title`, step.title);
+    const localizedDesc = _t(`tour${stepNum}Desc`, step.desc);
+
     if (badge) {
-      badge.textContent = `Step ${this.currentStep + 1} of ${this.steps.length}`;
+      badge.textContent = _t('tourStepBadge', { cur: stepNum, total: this.steps.length });
       badge.className = `px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider border transition-all ${step.badgeTheme || 'bg-blue-500/15 text-blue-600 dark:text-blue-400 border-blue-500/25'}`;
     }
-    if (tag) tag.textContent = step.tag;
+    if (tag) tag.textContent = localizedTag;
     if (icon) {
       icon.innerHTML = step.iconSvg || '';
       icon.className = `w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 border transition-all ${step.iconTheme || 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20'}`;
     }
-    if (title) title.textContent = step.title;
-    if (desc) desc.textContent = step.desc;
+    if (title) title.textContent = localizedTitle;
+    if (desc) desc.textContent = localizedDesc;
 
     // Dynamically update progress dots
     if (this.dotsContainer) {
@@ -17390,11 +17369,17 @@ class SchedullyTourController {
 
     // Update Navigation Buttons
     if (this.btnPrev) {
+      this.btnPrev.textContent = _t('back', 'Back');
       this.btnPrev.classList.toggle('hidden', this.currentStep === 0);
+    }
+    if (this.btnSkip) {
+      this.btnSkip.textContent = _t('skip', 'Skip');
     }
     if (this.btnNext) {
       const isLast = this.currentStep === this.steps.length - 1;
-      this.btnNext.innerHTML = isLast ? '<span>Get Started</span> ✨' : '<span>Next</span> <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>';
+      this.btnNext.innerHTML = isLast
+        ? `<span>${_t('getStarted', 'Get Started')}</span> ✨`
+        : `<span>${_t('next', 'Next')}</span> <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>`;
     }
 
     // Track target bounding box smoothly after CSS slide animations
