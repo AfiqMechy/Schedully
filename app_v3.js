@@ -4331,15 +4331,21 @@ class SchedullyApp {
     const video = document.getElementById('tutorial-video-player');
     if (!modal || !video) return;
 
-    const triggers = document.querySelectorAll('.btn-open-tutorial-trigger, #btn-open-tutorial-sidebar');
-    const btnClose = document.getElementById('btn-close-tutorial-modal');
+    const triggers = document.querySelectorAll('.btn-open-tutorial-trigger, #btn-open-tutorial-sidebar, #btn-open-tutorial-advanced-sidebar');
+    const closeBtns = modal.querySelectorAll('.btn-close-tutorial-action, #btn-close-tutorial-modal');
+    const modalHeading = document.getElementById('tutorial-modal-heading');
+    const btnModeBasic = document.getElementById('btn-tut-mode-basic');
+    const btnModeAdv = document.getElementById('btn-tut-mode-advanced');
     const stageWrap = document.getElementById('tutorial-video-stage-wrap');
     const centerOverlay = document.getElementById('tutorial-center-play-overlay');
     const iconOverlayPlay = document.getElementById('tutorial-overlay-icon-play');
     const iconOverlayReplay = document.getElementById('tutorial-overlay-icon-replay');
     const scrubberTrack = document.getElementById('tutorial-scrubber-track');
     const scrubberFill = document.getElementById('tutorial-scrubber-fill');
-    const chapterPills = document.querySelectorAll('#tutorial-chapters-bar .tutorial-chapter-pill');
+    const basicBar = document.getElementById('tutorial-chapters-basic');
+    const advBar = document.getElementById('tutorial-chapters-advanced');
+    const basicPills = document.querySelectorAll('#tutorial-chapters-basic .tutorial-chapter-pill');
+    const advPills = document.querySelectorAll('#tutorial-chapters-advanced .tutorial-chapter-pill');
     const btnPlayPause = document.getElementById('btn-tutorial-play-pause');
     const iconPause = document.getElementById('icon-tut-pause');
     const iconPlay = document.getElementById('icon-tut-play');
@@ -4351,16 +4357,39 @@ class SchedullyApp {
     const capTitle = document.getElementById('tutorial-caption-title');
     const capSub = document.getElementById('tutorial-caption-sub');
 
-    const FALLBACK_DURATION = 45;
-    const SCENE_DURATION = 9;
+    const MODES = {
+      basic: {
+        src: video.getAttribute('data-src-basic') || 'tutorial.webm?v=20261127_v813',
+        fallbackDuration: 45,
+        sceneDuration: 9,
+        totalChapters: 5,
+        prefix: 'tutCh',
+        headingKey: 'tutorialModalTitle',
+        headingFallback: 'Quick Start'
+      },
+      advanced: {
+        src: video.getAttribute('data-src-advanced') || 'tutorial_advanced.webm?v=20261127_v813',
+        fallbackDuration: 72,
+        sceneDuration: 9,
+        totalChapters: 8,
+        prefix: 'advCh',
+        headingKey: 'tutorialAdvModalTitle',
+        headingFallback: 'Advanced Guide'
+      }
+    };
+
+    let currentMode = 'basic';
     const SPEEDS = [1, 1.5, 2];
     let speedIdx = 0;
     let rafId = null;
     let lastCaptionIdx = -1;
 
+    const getActiveCfg = () => MODES[currentMode] || MODES.basic;
+
     const getDuration = () => {
+      const cfg = getActiveCfg();
       const d = video.duration;
-      return (Number.isFinite(d) && d > 1 && d < 600) ? d : FALLBACK_DURATION;
+      return (Number.isFinite(d) && d > 1 && d < 600) ? d : cfg.fallbackDuration;
     };
 
     const formatSec = (sec) => {
@@ -4370,15 +4399,43 @@ class SchedullyApp {
       return `${m}:${rem < 10 ? '0' : ''}${rem}`;
     };
 
+    const syncModeThemeUI = () => {
+      const cfg = getActiveCfg();
+      const isAdv = currentMode === 'advanced';
+      btnModeBasic?.classList.toggle('active', !isAdv);
+      btnModeAdv?.classList.toggle('active', isAdv);
+      basicBar?.classList.toggle('hidden', isAdv);
+      advBar?.classList.toggle('hidden', !isAdv);
+
+      if (modalHeading) {
+        modalHeading.setAttribute('data-i18n', cfg.headingKey);
+        modalHeading.textContent = _t(cfg.headingKey, cfg.headingFallback);
+      }
+    };
+
     const updateCaptionsAndChapters = (curSec, force = false) => {
-      const sceneIdx = Math.min(4, Math.max(0, Math.floor((curSec || 0) / SCENE_DURATION)));
+      const cfg = getActiveCfg();
+      const maxIdx = cfg.totalChapters - 1;
+      const sceneIdx = Math.min(maxIdx, Math.max(0, Math.floor((curSec || 0) / cfg.sceneDuration)));
       if (force || sceneIdx !== lastCaptionIdx) {
         lastCaptionIdx = sceneIdx;
         const chNum = sceneIdx + 1;
-        if (capStepPill) capStepPill.textContent = `${chNum} / 5`;
-        if (capTitle) capTitle.textContent = _t(`tutCh${chNum}Title`, '');
-        if (capSub) capSub.textContent = _t(`tutCh${chNum}Sub`, '');
-        chapterPills.forEach((pill, i) => pill.classList.toggle('active', i === sceneIdx));
+        if (capStepPill) capStepPill.textContent = `${chNum}/${cfg.totalChapters}`;
+        if (capTitle) capTitle.textContent = _t(`${cfg.prefix}${chNum}Title`, '');
+        if (capSub) capSub.textContent = _t(`${cfg.prefix}${chNum}Sub`, '');
+        const activePills = currentMode === 'advanced' ? advPills : basicPills;
+        activePills.forEach((pill, i) => {
+          const isActive = (i === sceneIdx);
+          pill.classList.toggle('active', isActive);
+          if (isActive && typeof pill.scrollIntoView === 'function') {
+            const parent = pill.parentElement;
+            if (parent && parent.scrollWidth > parent.clientWidth + 4) {
+              try {
+                pill.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+              } catch (_) {}
+            }
+          }
+        });
       }
     };
 
@@ -4389,6 +4446,7 @@ class SchedullyApp {
 
       if (scrubberFill) scrubberFill.style.width = `${pct}%`;
       if (timeDisplay) timeDisplay.textContent = `${formatSec(cur)} / ${formatSec(dur)}`;
+      if (forceLocale) syncModeThemeUI();
       updateCaptionsAndChapters(cur, forceLocale);
 
       const isEnded = video.ended || (cur >= dur - 0.12 && video.paused && cur > 1);
@@ -4459,15 +4517,29 @@ class SchedullyApp {
       else pauseVideo();
     };
 
-    const openModal = () => {
+    const switchTutorialMode = (nextMode, autoPlay = true) => {
+      const resolved = nextMode === 'advanced' ? 'advanced' : 'basic';
+      const cfg = MODES[resolved];
+      const needReload = (currentMode !== resolved) || !(video.getAttribute('src') || '').includes(resolved === 'advanced' ? 'tutorial_advanced' : 'tutorial.webm');
+      currentMode = resolved;
       lastCaptionIdx = -1;
+      syncModeThemeUI();
+      if (needReload) {
+        video.pause();
+        video.setAttribute('src', cfg.src);
+        video.load();
+      }
+      try { video.currentTime = 0; } catch (_) {}
+      video.playbackRate = SPEEDS[speedIdx];
+      syncControlsUI(true);
+      if (autoPlay) playVideo();
+    };
+
+    const openModal = (mode = 'basic') => {
       modal.classList.remove('hidden');
       modal.style.display = 'flex';
       window.SchedullyI18n?.applyTranslations();
-      video.currentTime = 0;
-      video.playbackRate = SPEEDS[speedIdx];
-      syncControlsUI(true);
-      playVideo();
+      switchTutorialMode(mode, true);
     };
 
     const closeModal = () => {
@@ -4477,6 +4549,7 @@ class SchedullyApp {
     };
 
     this.openTutorialModal = openModal;
+    this.switchTutorialMode = switchTutorialMode;
     this.refreshTutorialModalLocale = () => {
       if (modal.classList.contains('hidden')) return;
       syncControlsUI(true);
@@ -4495,14 +4568,33 @@ class SchedullyApp {
         e.preventDefault();
         e.stopPropagation();
         if (window.soundFX) window.soundFX.play('toggle');
-        openModal();
+        const targetMode = btn.getAttribute('data-tutorial-mode') || (btn.id === 'btn-open-tutorial-advanced-sidebar' ? 'advanced' : 'basic');
+        openModal(targetMode);
       });
     });
 
-    btnClose?.addEventListener('click', (e) => {
+    btnModeBasic?.addEventListener('click', (e) => {
       e.preventDefault();
-      e.stopPropagation();
-      closeModal();
+      if (currentMode !== 'basic') {
+        if (window.soundFX) window.soundFX.play('click');
+        switchTutorialMode('basic', true);
+      }
+    });
+
+    btnModeAdv?.addEventListener('click', (e) => {
+      e.preventDefault();
+      if (currentMode !== 'advanced') {
+        if (window.soundFX) window.soundFX.play('click');
+        switchTutorialMode('advanced', true);
+      }
+    });
+
+    closeBtns.forEach((b) => {
+      b.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        closeModal();
+      });
     });
 
     modal.addEventListener('click', (e) => {
@@ -4533,11 +4625,24 @@ class SchedullyApp {
       else if (video.webkitEnterFullscreen) video.webkitEnterFullscreen();
     });
 
-    chapterPills.forEach((pill) => {
+    basicPills.forEach((pill) => {
       pill.addEventListener('click', (e) => {
         e.preventDefault();
+        if (currentMode !== 'basic') switchTutorialMode('basic', false);
         const idx = parseInt(pill.getAttribute('data-chapter') || '0', 10);
-        const targetSec = Math.max(0, Math.min(getDuration() - 0.2, idx * SCENE_DURATION));
+        const targetSec = Math.max(0, Math.min(getDuration() - 0.2, idx * MODES.basic.sceneDuration));
+        video.currentTime = targetSec;
+        syncControlsUI(true);
+        if (video.paused) playVideo();
+      });
+    });
+
+    advPills.forEach((pill) => {
+      pill.addEventListener('click', (e) => {
+        e.preventDefault();
+        if (currentMode !== 'advanced') switchTutorialMode('advanced', false);
+        const idx = parseInt(pill.getAttribute('data-adv-chapter') || '0', 10);
+        const targetSec = Math.max(0, Math.min(getDuration() - 0.2, idx * MODES.advanced.sceneDuration));
         video.currentTime = targetSec;
         syncControlsUI(true);
         if (video.paused) playVideo();

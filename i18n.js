@@ -2507,14 +2507,14 @@ const DICT = {
     'Guide vidéo rapide de l’application', 'Guía en video rápida de la app', 'วิดีโอแนะนำวิธีใช้งานแบบเข้าใจง่าย', 'دليل فيديو سريع لاستخدام التطبيق'
   ],
   tutorialBadge: [
-    'App Tutorial', '使い方ガイド', 'Tutorial Aplikasi', 'Tutorial Aplikasi',
-    'ऐप ट्यूटोरियल', '앱 튜토리얼', '使用教程', '使用教學',
-    'Tutoriel App', 'Tutorial de la App', 'สอนใช้งานแอป', 'شرح التطبيق'
+    'Guide', 'ガイド', 'Panduan', 'Panduan',
+    'गाइड', '가이드', '指南', '指南',
+    'Guide', 'Guía', 'คู่มือ', 'دليل'
   ],
   tutorialModalTitle: [
-    'How to Use Schedully', 'Schedully の使い方・ナビゲーション', 'Cara Menggunakan Schedully', 'Cara Menggunakan Schedully',
-    'Schedully का उपयोग कैसे करें', 'Schedully 사용 및 탐색 가이드', '如何使用与导览 Schedully', '如何使用與導覽 Schedully',
-    'Comment utiliser Schedully', 'Cómo usar Schedully', 'วิธีใช้งานและนำทาง Schedully', 'كيفية استخدام Schedully'
+    'Quick Start', 'クイックスタート', 'Mula Pantas', 'Mulai Cepat',
+    'क्विक स्टार्ट', '빠른 시작', '快速入门', '快速入門',
+    'Démarrage rapide', 'Inicio rápido', 'เริ่มต้นใช้งาน', 'البدء السريع'
   ],
   tutorialLaunchLiveTour: [
     'Interactive Live Tour', 'ライブ操作ツアーを開始', 'Jelajah Interaktif', 'Tur Interaktif Langsung',
@@ -2635,9 +2635,223 @@ const DICT = {
     '¡Haz clic en Exportar para guardar tu fondo de bloqueo 4K PNG, sincronizar con Google/Apple Calendar (.ics), crear PDF/CSV o guardar en la nube!',
     'กดปุ่ม ส่งออก เพื่อบันทึกภาพวอลเปเปอร์หน้าจอล็อก 4K PNG คมชัดสูง ซิงค์เข้าปฏิทิน (.ics) บันทึก PDF/CSV หรือล็อกอินเพื่อซิงค์ข้อมูลบนคลาวด์!',
     'اضغط تصدير لحفظ خلفية شاشة قفل بدقة 4K فائقة الوضوح، أو المزامنة مع تقويم Google/Apple (.ics) وحفظ PDF/CSV والمزامنة السحابية!'
+  ],
+
+  // ═══════════════════════════════════════════════════════════════
+  // BASIC VS ADVANCED TUTORIAL GUIDES (8 SECTIONS)
+  // ═══════════════════════════════════════════════════════════════
+  tutorialBasicBtn: [
+    'Quick Start', 'クイックスタート', 'Mula Pantas', 'Mulai Cepat',
+    'क्विक स्टार्ट', '빠른 시작', '快速入门', '快速入門',
+    'Démarrage rapide', 'Inicio rápido', 'เริ่มต้นใช้งาน', 'البدء السريع'
+  ],
+  tutorialBasicSub: [
+    'Add, import & export your schedule', '講義の追加・読込・4K保存の基本', 'Tambah, import & eksport jadual anda', 'Tambah, impor & ekspor jadwal Anda',
+    'शेड्यूल जोड़ें, आयात और निर्यात करें', '수업 추가, 가져오기 및 4K 내보내기', '添加、智能导入与导出你的课表', '新增、智慧匯入與匯出你的課表',
+    'Ajouter, importer et exporter l’horaire', 'Añade, importa y exporta tu horario', 'เพิ่ม นำเข้า และส่งออกตารางเรียน', 'إضافة واستيراد وتصدير جدولك بسهولة'
+  ],
+  tutorialAdvBtn: [
+    'Advanced Guide', '上級ガイド', 'Panduan Lanjutan', 'Panduan Lanjutan',
+    'एडवांस्ड गाइड', '고급 가이드', '进阶指南', '進階指南',
+    'Guide avancé', 'Guía Avanzada', 'คู่มือขั้นสูง', 'الدليل المتقدم'
+  ],
+  tutorialAdvSub: [
+    'Slidebars, fonts, wallpaper & branding', 'スライダー・フォント・壁紙・署名設定', 'Bar gelungsur, fon, wallpaper & jenama', 'Slidebar, font, wallpaper & tanda tangan',
+    'स्लाइडबार, फ़ॉन्ट, वॉलपेपर और ब्रांडिंग', '슬라이드바, 폰트, 배경화면 및 서명', '滑块栏、字体、壁纸与专属署名定制', '滑桿列、字型、桌布與專屬署名自訂',
+    'Curseurs, polices, fond & signature', 'Barras, fuentes, fondo y firma propia', 'แถบเลื่อน ฟอนต์ วอลเปเปอร์ และลายน้ำ', 'الأشرطة والخطوط والخلفية والتوقيع'
+  ],
+  tutorialTabBasic: [
+    'Quick Start', 'クイックスタート', 'Mula Pantas', 'Mulai Cepat',
+    'क्विक स्टार्ट', '빠른 시작', '快速入门', '快速入門',
+    'Démarrage rapide', 'Inicio rápido', 'เริ่มต้นใช้งาน', 'البدء السريع'
+  ],
+  tutorialTabAdv: [
+    'Advanced Guide', '上級ガイド', 'Panduan Lanjutan', 'Panduan Lanjutan',
+    'एडवांस्ड गाइड', '고급 가이드', '进阶指南', '進階指南',
+    'Guide avancé', 'Guía Avanzada', 'คู่มือขั้นสูง', 'الدليل المتقدم'
+  ],
+  tutorialAdvModalTitle: [
+    'Advanced Guide', '上級ガイド', 'Panduan Lanjutan', 'Panduan Lanjutan',
+    'एडवांस्ड गाइड', '고급 가이드', '进阶指南', '進階指南',
+    'Guide avancé', 'Guía Avanzada', 'คู่มือขั้นสูง', 'الدليل المتقدم'
+  ],
+
+  // 1. Grid Layout (Width, Height, X, Y & Days)
+  advCh1Short: ['1. Grid Layout', '1. グリッド配置', '1. Susun Grid', '1. Tata Grid', '1. ग्रिड लेआउट', '1. 그리드 배치', '1. 网格布局', '1. 網格佈局', '1. Grille & Jours', '1. Cuadrícula', '1. โครงตาราง', '1. تخطيط الشبكة'],
+  advCh1Title: [
+    'Grid Layout: Width, Height, X/Y Position & Days', 'グリッド配置：幅・高さ・X/Y位置＆曜日・時限設定', 'Susun Atur Grid: Lebar, Tinggi, Posisi X/Y & Hari', 'Grid Layout: Lebar, Tinggi, Posisi X/Y & Hari Aktif',
+    'ग्रिड लेआउट: चौड़ाई, ऊंचाई, X/Y स्थान और दिन/समय', '그리드 레이아웃: 너비, 높이, X/Y 위치 및 요일 설정', '网格布局：宽度、高度、X/Y 偏移与天数/节次', '網格佈局：寬度、高度、X/Y 偏移與天數/節次',
+    'Disposition de grille : Largeur, Hauteur, X/Y & Jours', 'Diseño de cuadrícula: Ancho, Alto, X/Y y Días', 'โครงสร้างตาราง: ความกว้าง สูง ตำแหน่ง X/Y และวันเรียน', 'تخطيط الشبكة: العرض والارتفاع والموضع X/Y والأيام'
+  ],
+  advCh1Sub: [
+    'Select Grid Layout (✥) on the Slidebar to drag Timetable Width (↔), Height (↕), X-Offset (⬌) & Y-Offset (⬍), and tap the top 3×3 Grid circle to configure Days, 24H Clock, or School Periods!',
+    'スライドバーの「グリッド配置(✥)」を選び、幅(↔)・高さ(↕)・横位置(⬌)・縦位置(⬍)を自在に調整！上の「3×3」丸ボタンから表示曜日や24時間制・時限モードも変更できます。',
+    'Pilih Susun Atur Grid (✥) pada bar gelungsur untuk melaras Lebar (↔), Tinggi (↕), posisi X (⬌) & Y (⬍), serta ketik bulatan 3×3 di atas untuk Hari Aktif, Jam 24J atau Mod Waktu!',
+    'Pilih Grid Layout (✥) pada slidebar untuk menggeser Lebar (↔), Tinggi (↕), posisi X (⬌) & Y (⬍), lalu ketuk lingkaran 3×3 di atas untuk mengatur Hari, Jam 24J, atau Mode Jam Pelajaran!',
+    'स्लाइडबार पर Grid Layout (✥) चुनकर चौड़ाई (↔), ऊंचाई (↕), X (⬌) व Y (⬍) पोज़िशन सेट करें, और ऊपर 3×3 आइकन दबाकर दिन, 24H घड़ी या पीरियड मोड चुनें!',
+    '슬라이드바에서 그리드 레이아웃(✥)을 선택해 너비(↔)·높이(↕)·X(⬌)·Y(⬍) 위치를 조절하고, 상단 3×3 아이콘을 눌러 요일, 24시간제 및 교시제를 설정하세요!',
+    '点击滑块上的“网格布局(✥)”即可分别拖动调节课表宽度(↔)、高度(↕)、水平 X(⬌) 与垂直 Y(⬍) 位置；点击顶部 3×3 按钮还可设置显示天数、24H 或学校节次！',
+    '點擊滑桿上的「網格佈局(✥)」即可分別拖動調節課表寬度(↔)、高度(↕)、水平 X(⬌) 與垂直 Y(⬍) 位置；點擊頂部 3×3 按鈕還可設定顯示天數、24H 或學校節次！',
+    'Activez Grille (✥) sur le curseur pour régler Largeur (↔), Hauteur (↕) et positions X/Y, et touchez le cercle 3×3 en haut pour les Jours, le format 24h ou les Périodes !',
+    '¡Elige Cuadrícula (✥) en la barra para ajustar Ancho (↔), Alto (↕) y posición X/Y, y toca el círculo 3×3 superior para configurar Días, formato 24h o Períodos!',
+    'เลือกโหมดโครงตาราง (✥) บนแถบเลื่อนเพื่อปรับความกว้าง (↔) สูง (↕) ตำแหน่งแนวนอน X และแนวตั้ง Y พร้อมแตะปุ่มกลม 3×3 ด้านบนเพื่อตั้งค่าวันเรียนและระบบคาบ!',
+    'اختر تخطيط الشبكة (✥) لضبط العرض (↔) والارتفاع (↕) والموضع الأفقي X والعمودي Y، واضغط دائرة 3×3 العلوية لضبط الأيام ونظام 24 ساعة أو الحصص!'
+  ],
+
+  // 2. Corner Radius (Roundness: Frame & Cards)
+  advCh2Short: ['2. Corner Radius', '2. 角丸半径', '2. Bucu Bulat', '2. Corner Radius', '2. कॉर्नर गोलाई', '2. 모서리 둥글기', '2. 圆角弧度', '2. 圓角弧度', '2. Coins arrondis', '2. Bordes', '2. ความโค้งมุม', '2. استدارة الزوايا'],
+  advCh2Title: [
+    'Corner Radius: Frame & Course Card Roundness', '角丸半径：外枠フレーム＆講義カードの丸み調整', 'Jejari Sudut: Kebulatan Bingkai & Kad Kursus', 'Corner Radius: Kelengkungan Bingkai & Kartu Kuliah',
+    'कॉर्नर रेडियस: फ्रेम और कोर्स कार्ड्स की गोलाई', '모서리 둥글기: 시간표 프레임 및 수업 카드 곡률', '圆角弧度：课表外框与课程卡片圆润度定制', '圓角弧度：課表外框與課程卡片圓潤度自訂',
+    'Rayon des coins : Arrondi du cadre & des cartes', 'Radio de esquina: Redondez de marco y tarjetas', 'ความโค้งมุม: ปรับขอบมนกรอบตารางและการ์ดวิชา', 'نصف قطر الزاوية: استدارة الإطار وبطاقات المقررات'
+  ],
+  advCh2Sub: [
+    'Tap Corner Radius (▢) to morph between crisp 0px square edges and soft 28px pills! Use the scope pills below to round Both Together, Outer Frame Only, or Course Cards Only!',
+    '「角丸半径(▢)」を選んでシャープな0px直角から柔らかい28pxピル形状へ！下の対象切替から「両方一括」「外枠フレームのみ」「講義カードのみ」を個別に丸められます。',
+    'Ketik Jejari Sudut (▢) untuk menukar antara bucu tajam 0px hingga kapsul lembut 28px! Pilih skop di bawah untuk Kedua-duanya, Bingkai Luar Sahaja, atau Kad Kursus Sahaja!',
+    'Ketuk Corner Radius (▢) untuk mengatur sudut tajam 0px hingga kapsul lembut 28px! Gunakan tombol cakupan di bawah untuk Keduanya, Bingkai Saja, atau Kartu Kuliah Saja!',
+    'तीखे 0px कोनों से लेकर सॉफ्ट 28px पिल शेप तक बदलने के लिए Corner Radius (▢) चुनें! नीचे दिए स्कोप से दोनों, केवल बाहरी फ्रेम, या केवल कोर्स कार्ड्स को गोल करें!',
+    '모서리 둥글기(▢)를 눌러 깔끔한 0px 직각부터 부드러운 28px 캡슐형까지 조절하세요! 하단 범위 버튼으로 전체·외곽 프레임만·수업 카드만 따로 적용할 수 있습니다.',
+    '点击“圆角弧度(▢)”可在利落直角(0px)与柔和胶囊圆角(28px)间自由过渡，并通过底部范围按钮独立控制“外框+卡片同步”、“仅课表外框”或“仅课程卡片”！',
+    '點擊「圓角弧度(▢)」可在俐落直角(0px)與柔和膠囊圓角(28px)間自由過渡，並透過底部範圍按鈕獨立控制「外框+卡片同步」、「僅課表外框」或「僅課程卡片」！',
+    'Touchez Coins arrondis (▢) pour passer d’angles vifs 0px à des pilules douces 28px, en ciblant Les deux, le Cadre seul ou les Cartes de cours uniquement !',
+    '¡Toca Radio de esquina (▢) para pasar de bordes rectos 0px a cápsulas suaves de 28px, aplicando el redondeo a Ambos, Solo al marco o Solo a las tarjetas!',
+    'แตะโหมดความโค้งมุม (▢) เพื่อปรับตั้งแต่ขอบเหลี่ยมคม 0px ไปจนถึงทรงแคปซูลมน 28px เลือกปรับได้ทั้งแบบพร้อมกัน เฉพาะกรอบนอก หรือเฉพาะการ์ดวิชาเรียน!',
+    'اضغط استدارة الزوايا (▢) للتدرج بين الزوايا الحادة 0px والحواف الدائرية الناعمة 28px، مع إمكانية التطبيق على الإطار والبطاقات معاً أو كلٍ منهما منفرداً!'
+  ],
+
+  // 3. Canvas Zoom (Scale & Fit 40%-150% + Left/Right Bar Customizer)
+  advCh3Short: ['3. Canvas Zoom', '3. 画面ズーム', '3. Zum Kanvas', '3. Canvas Zoom', '3. कैनवास ज़ूम', '3. 캔버스 줌', '3. 画布缩放', '3. 畫布縮放', '3. Zoom Toile', '3. Zoom Lienzo', '3. ซูมแคนวาส', '3. تكبير اللوحة'],
+  advCh3Title: [
+    'Canvas Zoom (40%–150%) & Left/Right Bar Organizer', '画面ズーム(40%〜150%)＆左右スライドバー配置カスタム', 'Zum Kanvas (40%–150%) & Penyusun Bar Kiri/Kanan', 'Canvas Zoom (40%–150%) & Pengatur Bar Kiri/Kanan',
+    'कैनवास ज़ूम (40%–150%) और लेफ्ट/राइट बार कस्टमाइज़र', '캔버스 줌(40%–150%) 및 좌우 바 도구 배치 설정', '画布缩放 (40%–150%) 与左右滑块栏自由编排', '畫布縮放 (40%–150%) 與左右滑桿列自由編排',
+    'Zoom Toile (40%–150%) & Organisation Gauche/Droite', 'Zoom de Lienzo (40%–150%) y Orden de Barras', 'ซูมแคนวาส (40%–150%) และจัดเรียงแถบซ้าย-ขวา', 'تكبير اللوحة (40%–150%) وتخصيص الشريط الأيسر والأيمن'
+  ],
+  advCh3Sub: [
+    'Use Canvas Zoom (🔍) to scale & inspect your mockup from 40% to 150% (double-tap to reset)—and open Settings → Customize to drag, reorder, or hide any of the 6 tools across Left & Right Bars!',
+    '「画面ズーム(🔍)」で40%〜150%まで拡大縮小（ダブルタップでリセット）！さらに歯車設定→「カスタマイズ」から6つの全ツールを左バー・右バー間で自由に並び替え・非表示にできます。',
+    'Guna Zum Kanvas (🔍) untuk skala 40%–150% (dwiketik untuk set semula)—dan buka Tetapan → Sesuaikan untuk menyeret, menyusun atau menyembunyikan 6 alat antara Bar Kiri & Kanan!',
+    'Gunakan Canvas Zoom (🔍) untuk memperbesar tampilan 40%–150% (ketuk 2× untuk reset)—serta buka Pengaturan → Kustomisasi untuk memindahkan atau menyembunyikan 6 alat di Bar Kiri & Kanan!',
+    '40% से 150% तक ज़ूम करने के लिए Canvas Zoom (🔍) चलाएं, और Settings → Customize खोलकर सभी 6 टूल्स को Left Bar और Right Bar के बीच अपनी पसंद से ड्रैग या हाइड करें!',
+    '캔버스 줌(🔍)으로 40%~150% 배율을 조절하고(더블탭 초기화), 우측 하단 설정 → 커스터마이즈에서 6가지 도구를 왼쪽 바·오른쪽 바 원하는 위치로 드래그하거나 숨기세요!',
+    '使用“画布缩放(🔍)”在 40%–150% 间自由缩放预览（双击复位），还可在右下角设置 → 自定义中将全部 6 大工具在左侧栏与右侧栏之间自由拖拽排序或隐藏！',
+    '使用「畫布縮放(🔍)」在 40%–150% 間自由縮放預覽（雙擊復位），還可在右下角設定 → 自訂中將全部 6 大工具在左側欄與右側欄之間自由拖曳排序或隱藏！',
+    'Utilisez Zoom Toile (🔍) pour ajuster l’échelle de 40% à 150%, et ouvrez Paramètres → Personnaliser pour glisser ou masquer les 6 outils entre la Barre Gauche et Droite !',
+    '¡Usa Zoom (🔍) para escalar el modelo entre 40% y 150%, y abre Ajustes → Personalizar para arrastrar, ordenar u ocultar las 6 herramientas entre Barra Izquierda y Derecha!',
+    'ใช้โหมดซูมแคนวาส (🔍) ย่อ-ขยายดูรายละเอียดตั้งแต่ 40%–150% และเปิดเมนูตั้งค่า → ปรับแต่ง เพื่อลากย้ายสลับฝั่งหรือซ่อนเครื่องมือทั้ง 6 หมวดระหว่างแถบซ้ายและแถบขวา!',
+    'استخدم تكبير اللوحة (🔍) للمعاينة بين 40% و150%، وافتح الإعدادات ← تخصيص لسحب وترتيب أو إخفاء أي من الأدوات الـ 6 بين الشريط الأيسر والأيمن!'
+  ],
+
+  // 4. Font Size & Font Customization (Typography Scaling, 15+ Fonts, Custom TTF/OTF & Shadow)
+  advCh4Short: ['4. Fonts & Size', '4. 文字・フォント', '4. Fon & Saiz', '4. Font & Ukuran', '4. फ़ॉन्ट व साइज़', '4. 폰트·글자크기', '4. 字体与字号', '4. 字型與字級', '4. Polices & Taille', '4. Fuentes', '4. ฟอนต์ & ขนาด', '4. الخطوط والحجم'],
+  advCh4Title: [
+    'Font Size & Font Customization: Drawer, .TTF Import & Shadow', '文字サイズ＆フォント設定：15種以上・外部フォント読込・影', 'Saiz & Penyesuaian Fon: 15+ Gaya, Import .TTF & Bayang', 'Ukuran & Kustomisasi Font: Koleksi Font, Impor .TTF & Bayangan',
+    'फ़ॉन्ट साइज़ और फ़ॉन्ट कस्टमाइज़ेशन: कस्टम .TTF और शैडो', '글자 크기 및 폰트 커스텀: 폰트 서랍, .TTF 업로드 & 그림자', '字号缩放与字体定制：15+ 字体库、导入 .TTF 与文字阴影', '字級縮放與字型自訂：15+ 字型庫、匯入 .TTF 與文字陰影',
+    'Taille & Polices : 15+ Styles, Import .TTF/.OTF & Ombre', 'Tamaño y Fuentes: +15 Estilos, Subir .TTF/.OTF y Sombra', 'ขนาดและปรับแต่งฟอนต์: 15+ ฟอนต์สวย นำเข้า .TTF และเงา', 'حجم وتخصيص الخطوط: مكتبة الخطوط ورفع .TTF وظل النص'
+  ],
+  advCh4Sub: [
+    'Select Font Size (Aa) to scale All, Cards, Headers, Title or ™ independently—then tap the top "Aa" drawer button to pick 15+ curated fonts, import custom .ttf/.otf/.woff files, & add Font Shadow!',
+    '「文字サイズ(Aa)」で全体・カード・見出し・タイトル・署名別に拡大縮小！上の「Aa」丸ボタンを開けば15種以上の厳選フォント切替や手持ちの.ttf/.otf読込、文字シャドウ設定が可能です。',
+    'Pilih Saiz Fon (Aa) untuk menskalakan teks mengikut bahagian—kemudian ketik butang laci "Aa" di atas untuk 15+ fon terpilih, muat naik fail .ttf/.otf sendiri & aktifkan Bayang Fon!',
+    'Pilih Font Size (Aa) untuk mengatur ukuran teks per elemen—lalu ketuk tombol laci "Aa" di atas untuk memilih 15+ font estetis, mengimpor file .ttf/.otf sendiri, & menyalakan Bayangan Font!',
+    'हर हिस्से का टेक्स्ट अलग-अलग बड़ा करने के लिए Font Size (Aa) चुनें—फिर ऊपर "Aa" ड्रॉअर खोलकर 15+ आकर्षक फ़ॉन्ट चुनें, अपनी .ttf/.otf फ़ाइल इम्पोर्ट करें और फ़ॉन्ट शैडो लगाएं!',
+    '글자 크기(Aa) 모드로 전체·카드·헤더·타이틀·서명 크기를 각각 조절하고, 상단 "Aa" 서랍 버튼을 눌러 15+ 감성 폰트 선택, .ttf/.otf 파일 가져오기 및 글자 그림자를 적용하세요!',
+    '选择“字号缩放(Aa)”可独立调节课程卡、表头、标题或签名字号；点击上方“Aa”抽屉按钮更能切换 15+ 款精选字体、导入本地 .ttf/.otf 字体文件并开启文字阴影！',
+    '選擇「字級縮放(Aa)」可獨立調節課程卡、表頭、標題或簽名字級；點擊上方「Aa」抽屜按鈕更能切換 15+ 款精選字型、匯入本機 .ttf/.otf 字型檔並開啟文字陰影！',
+    'Choisissez Taille (Aa) pour redimensionner chaque zone séparément, puis ouvrez le tiroir « Aa » en haut pour parcourir 15+ polices, importer un .ttf/.otf et activer l’ombre !',
+    '¡Elige Tamaño de fuente (Aa) para escalar cada sección por separado, y abre el cajón "Aa" superior para probar +15 fuentes, importar tu .ttf/.otf y añadir sombra!',
+    'เลือกขนาดฟอนต์ (Aa) เพื่อปรับขนาดแยกตามส่วน แล้วแตะปุ่มลิ้นชัก "Aa" ด้านบนเพื่อเลือกกว่า 15 ฟอนต์ นำเข้าไฟล์ .ttf/.otf ของคุณเอง และเปิดเอฟเฟกต์เงาตัวอักษร!',
+    'اختر حجم الخط (Aa) لتكبير كل عنصر بشكل مستقل، ثم افتح درج "Aa" العلوي للاختيار من بين 15+ خطاً، أو استيراد ملف .ttf/.otf خاص بك وتفعيل ظل النص!'
+  ],
+
+  // 5. Wallpaper Import & Wallpaper Effects (Blur & Dimming)
+  advCh5Short: ['5. Wallpaper FX', '5. 壁紙・ぼかし', '5. Wallpaper FX', '5. Wallpaper FX', '5. वॉलपेपर FX', '5. 배경화면 효과', '5. 壁纸与模糊', '5. 桌布與模糊', '5. Fond & Flou', '5. Fondo y FX', '5. วอลเปเปอร์', '5. الخلفية والتمويه'],
+  advCh5Title: [
+    'Wallpaper Import, Color Sync & Blur/Dimming Effects', '壁紙インポート・自動カラー同期＆ぼかし・暗さエフェクト', 'Import Wallpaper, Segerak Warna & Kesan Kabur/Malap', 'Impor Wallpaper, Sinkron Warna & Efek Blur/Redup',
+    'वॉलपेपर इम्पोर्ट, ऑटो कलर सिंक और ब्लर/डिमिंग इफ़ेक्ट्स', '배경화면 가져오기, 자동 컬러 동기화 및 블러·어둡기 효과', '壁纸导入定制、智能取色与背景模糊/暗化特效', '桌布匯入自訂、智慧取色與背景模糊/暗化特效',
+    'Import de Fond, Sync Couleurs & Effets Flou/Voile', 'Importar Fondo, Colores Auto y Efectos Blur/Brillo', 'นำเข้าวอลเปเปอร์ ดูดสีอัตโนมัติ และปรับเบลอ/ความมืด', 'استيراد الخلفية ومزامنة الألوان وتأثيرات التمويه والتعتيم'
+  ],
+  advCh5Sub: [
+    'Import any custom photo via Top Import → Wallpaper or Palette Page 3 to auto-extract matching colors—then select Wallpaper Effects (💧) to smoothly scrub Gaussian Blur (px) & Dimming (%)!',
+    '上部「インポート→壁紙」またはパレット3ページ目から写真を読み込み、調和するテーマ色を自動抽出！さらにスライドバーの「壁紙エフェクト(💧)」で背景ぼかし(px)と暗さ(%)を自在に調整できます。',
+    'Muat naik foto melalui Import Atas → Wallpaper atau Halaman 3 Palet untuk warna pintar automatik—kemudian pilih Kesan Wallpaper (💧) bagi melaras Kabur (px) & Malap (%)!',
+    'Unggah foto lewat tombol Impor → Wallpaper atau Halaman 3 Palet untuk menyinkronkan warna otomatis—lalu pilih Wallpaper Effects (💧) untuk mengatur tingkat Blur (px) & Redup (%)!',
+    'मैचिंग रंग अपने-आप निकालने के लिए Top Import → Wallpaper से कोई भी फ़ोटो लगाएं—फिर Wallpaper Effects (💧) चुनकर स्मूथ बैकग्राउंड ब्लर (px) और डिमिंग (%) सेट करें!',
+    '상단 가져오기 → 배경화면이나 팔레트 3페이지에서 사진을 올려 맞춤 테마 색상을 자동 추출한 뒤, 배경화면 효과(💧) 슬라이드바로 블러(px)와 어둡기(%)를 부드럽게 조절하세요!',
+    '通过顶部“导入 → 壁纸”或调色盘第 3 页上传自定义照片即可智能提取全套配色，再点击滑块上的“壁纸特效(💧)”丝滑调节背景高斯模糊(px)与暗化对比度(%)！',
+    '透過頂部「匯入 → 桌布」或調色盤第 3 頁上傳自訂照片即可智慧擷取全套配色，再點擊滑桿上的「桌布特效(💧)」絲滑調節背景高斯模糊(px)與暗化對比度(%)！',
+    'Importez votre photo via Importer → Fond d’écran ou Palette Page 3 pour extraire les couleurs assorties, puis utilisez Effets de fond (💧) pour doser Flou (px) et Voile (%) !',
+    '¡Importa cualquier foto desde Importar → Fondo o Paleta Página 3 para extraer colores automáticos, y usa Efectos de Fondo (💧) para graduar el Desenfoque (px) y Oscurecimiento (%)!',
+    'นำเข้ารูปภาพผ่านปุ่ม นำเข้า → วอลเปเปอร์ หรือจานสีหน้า 3 เพื่อดึงโทนสีอัตโนมัติ แล้วเลือกโหมดเอฟเฟกต์วอลเปเปอร์ (💧) เพื่อลากปรับความเบลอ (px) และดิมแสงพื้นหลัง (%)!',
+    'استورد أي صورة عبر استيراد ← الخلفية أو الصفحة 3 للألوان لاستخراج ألوان متناسقة تلقائياً، ثم اختر تأثيرات الخلفية (💧) لضبط التمويه (px) والتعتيم (%) بسلاسة!'
+  ],
+
+  // 6. Card Opacity (Glass & Card Transparency)
+  advCh6Short: ['6. Card Opacity', '6. カード透明度', '6. Kelegapan', '6. Card Opacity', '6. कार्ड ओपैसिटी', '6. 카드 투명도', '6. 卡片透明度', '6. 卡片透明度', '6. Opacité', '6. Opacidad', '6. ความโปร่งใส', '6. شفافية البطاقات'],
+  advCh6Title: [
+    'Card Opacity: Frosted Liquid Glass & Scoped Transparency', 'カード透明度：リキッドガラス質感＆パーツ別の透過調整', 'Kelegapan Kad: Kaca Cecair & Ketelusan Mengikut Skop', 'Card Opacity: Efek Liquid Glass & Transparansi Spesifik',
+    'कार्ड ओपैसिटी: लिक्विड ग्लास और अलग-अलग हिस्सों की पारदर्शिता', '카드 투명도: 리퀴드 글래스 및 영역별 개별 투명도 조절', '卡片透明度：液态毛玻璃质感与六大区域独立透明', '卡片透明度：液態毛玻璃質感與六大區域獨立透明',
+    'Opacité des cartes : Verre liquide & Transparence ciblée', 'Opacidad de tarjetas: Liquid Glass y Transparencia por capas', 'ความโปร่งใสการ์ด: กระจก Liquid Glass และแยกปรับรายจุด', 'شفافية البطاقات: الزجاج السائل والتحكم الدقيق بالشفافية'
+  ],
+  advCh6Sub: [
+    'Pair Liquid Glass style with Card Opacity (◐)! Choose ALL, Grid Lines Only, Day Headers, Active Course Cards, Title, or ™ to let your lockscreen wallpaper glow right through!',
+    '「ガラス」スタイルと「カード透明度(◐)」の相性は抜群！全体・グリッド線のみ・曜日見出し・講義カード・タイトル・署名を個別に透過させ、壁紙が美しく透けるロック画面を作れます。',
+    'Padankan gaya Kaca Cecair dengan Kelegapan Kad (◐)! Pilih SEMUA, Garis Grid, Pengepala Hari, Kad Kursus Aktif, Tajuk atau ™ supaya foto kertas dinding anda tampak menyerlah!',
+    'Padukan gaya Liquid Glass dengan Card Opacity (◐)! Pilih SEMUA, Garis Grid Saja, Header Hari, Kartu Kuliah, Judul, atau ™ agar keindahan wallpaper menyatu sempurna!',
+    'Liquid Glass स्टाइल के साथ Card Opacity (◐) आज़माएं! ALL, केवल ग्रिड लाइनें, हेडर, कोर्स कार्ड्स, टाइटल या ™ चुनकर अपने वॉलपेपर को खूबसूरती से झलकने दें!',
+    '리퀴드 글래스 스타일과 카드 투명도(◐)를 함께 써보세요! 전체·그리드 선·요일 헤더·수업 카드·타이틀·서명 중 원하는 부분만 투명하게 만들어 배경화면을 돋보이게 합니다.',
+    '开启“液态玻璃”主题并点击“卡片透明度(◐)”，可针对全部、仅网格底线、表头、课程卡片、标题栏或签名分别调节透明度，让你的壁纸通透闪耀！',
+    '開啟「液態玻璃」主題並點擊「卡片透明度(◐)」，可針對全部、僅網格底線、表頭、課程卡片、標題列或簽名分別調節透明度，讓你的桌布通透閃耀！',
+    'Associez le style Verre liquide à Opacité (◐) ! Réglez séparément TOUT, Grille seule, En-têtes, Cartes actives, Titre ou ™ pour laisser transparaître votre fond d’écran !',
+    '¡Combina el estilo Liquid Glass con Opacidad (◐)! Ajusta TODO, Solo cuadrícula, Encabezados, Tarjetas activas, Título o ™ para lucir tu fondo de pantalla con total nitidez!',
+    'จับคู่สไตล์กระจกใส Liquid Glass เข้ากับความโปร่งใสการ์ด (◐)! เลือกปรับแยกได้ทั้งทั้งหมด เส้นตาราง หัววัน การ์ดวิชา ชื่อตาราง หรือ ™ เพื่อโชว์วอลเปเปอร์สุดสวยด้านหลัง!',
+    'ادمج نمط الزجاج السائل مع شفافية البطاقات (◐)! تحكم بشفافية الكل أو خطوط الشبكة أو الترويسة أو بطاقات المقررات أو العنوان أو ™ لتظهر خلفيتك بجمال فائق!'
+  ],
+
+  // 7. Title Customization
+  advCh7Short: ['7. Title', '7. タイトル', '7. Tajuk', '7. Judul', '7. टाइटल', '7. 타이틀 설정', '7. 标题定制', '7. 標題自訂', '7. Titre', '7. Título', '7. ชื่อตาราง', '7. تخصيص العنوان'],
+  advCh7Title: [
+    'Title Customization: Merged vs Separated Floating Island', 'タイトル編集：一体型・分離アイランド＆角丸・間隔・幅調整', 'Penyesuaian Tajuk: Bercantum vs Pulau Terapung Terpisah', 'Kustomisasi Judul: Menyatu vs Pulau Mengambang Terpisah',
+    'टाइटल कस्टमाइज़ेशन: मर्ज्ड बनाम सेपरेटेड फ़्लोटिंग आइलैंड', '타이틀 커스터마이징: 일체형 vs 분리형 아일랜드 세부 설정', '标题栏定制：一体式 vs 悬浮胶囊岛（圆角/间距/宽度）', '標題列自訂：一體式 vs 懸浮膠囊島（圓角/間距/寬度）',
+    'Personnalisation du Titre : En-tête fusionné ou Îlot séparé', 'Personalización de Título: Unido vs Isla flotante separada', 'ปรับแต่งชื่อตาราง: แบบรวมติดตาราง vs ป้ายลอยแยกอิสระ', 'تخصيص العنوان: مدمج مع الجدول أو كبسولة عائمة منفصلة'
+  ],
+  advCh7Sub: [
+    'Open Canvas Controls → Title to rename or toggle visibility with the Eye icon, switch from Merged header to a Separated floating pill, and dial in Corner Radius, Gap, Width % & Opacity!',
+    'キャンバス設定→「タイトル」で名称変更や目のアイコンによる表示切替！「分離型」に切り替えると、角丸半径・グリッドとの隙間・横幅(%)・不透明度を1px単位で細かくデザインできます。',
+    'Buka Kawalan Kanvas → Tajuk untuk menukar nama atau sembunyi dengan ikon Mata, tukar daripada Bercantum ke kapsul Terpisah, dan laraskan Jejari Sudut, Jarak, Lebar % & Kelegapan!',
+    'Buka Kontrol Kanvas → Judul untuk mengganti teks atau visibilitas lewat ikon Mata, ubah dari Menyatu menjadi kapsul Terpisah, lalu atur Sudut, Jarak, Lebar % & Opasitas!',
+    'कैनवास कंट्रोल → Title खोलकर नाम बदलें या आँख आइकन से छिपाएं/दिखाएं, Merged से Separated फ़्लोटिंग पिल चुनें, और कॉर्नर रेडियस, गैप, चौड़ाई % व ओपैसिटी सेट करें!',
+    '캔버스 설정 → 타이틀에서 제목을 바꾸거나 눈 아이콘으로 표시를 전환하고, 분리형 아일랜드 모드로 바꿔 모서리 둥글기·간격·가로 너비(%)·투명도를 세밀하게 꾸며보세요!',
+    '打开画布控制 →“标题”可随时重命名或点眼睛显隐，一键从“一体式”切换为“分离式悬浮岛”，并自由微调独立圆角、上下间距、宽度百分比与透明度！',
+    '打開畫布控制 →「標題」可隨時重新命名或點眼睛顯隱，一鍵從「一體式」切換為「分離式懸浮島」，並自由微調獨立圓角、上下間距、寬度百分比與透明度！',
+    'Dans Contrôles → Titre, modifiez le texte ou l’icône Œil, passez du mode Fusionné à un îlot Séparé flottant, et ajustez Arrondi, Écart, Largeur % et Opacité !',
+    '¡Abre Controles → Título para renombrar u ocultar con el Ojo, cambia de encabezado Unido a cápsula Separada, y personaliza Radio, Espacio, Ancho % y Opacidad!',
+    'เปิดตั้งค่าแคนวาส → ชื่อตาราง เพื่อแก้ข้อความหรือกดรูปตาซ่อน/แสดง สลับจากหัวตารางแบบรวมเป็นป้ายแคปซูลแยกอิสระ พร้อมปรับมุมโค้ง ระยะห่าง ความกว้าง % และความโปร่งใส!',
+    'افتح عناصر التحكم ← العنوان لتعديل الاسم أو إخفائه بأيقونة العين، وبدّل من الترويسة المدمجة إلى كبسولة منفصلة مع ضبط الزوايا والمسافة والعرض % والشفافية!'
+  ],
+
+  // 8. Trademark Customization
+  advCh8Short: ['8. Trademark', '8. 署名カスタム', '8. Tanda Nama', '8. Trademark', '8. ट्रेडमार्क', '8. 서명 커스텀', '8. 签名定制', '8. 簽名自訂', '8. Signature', '8. Marca', '8. ลายน้ำเครดิต', '8. التوقيع الشخصي'],
+  advCh8Title: [
+    'Trademark Customization: Personal Signature & Pill Badge', '署名（トレードマーク）編集：オリジナル署名＆枠付きバッジ', 'Penyesuaian Tanda Dagangan: Tandatangan & Lencana Kapsul', 'Kustomisasi Trademark: Tanda Tangan Pribadi & Badge Kapsul',
+    'ट्रेडमार्क कस्टमाइज़ेशन: पर्सनल सिग्नेचर और बॉर्डर बैज', '트레이드마크 커스텀: 나만의 하단 서명 및 테두리 배지', '签名与商标定制：底部专属署名与精致边框徽章', '簽名與商標自訂：底部專屬署名與精緻邊框徽章',
+    'Signature personnalisée : Texte libre & Badge encadré', 'Personalización de Marca: Firma personal e Insignia inferior', 'ปรับแต่งลายน้ำ: ข้อความเครดิตส่วนตัวและป้ายแคปซูลมีกรอบ', 'تخصيص التوقيع الشخصي: نص حر أو شارة سفلية مؤطرة'
+  ],
+  advCh8Sub: [
+    'Switch to the Trademark tab in Canvas Controls, tap the Eye icon to display your signature beneath the timetable, and customize it as Borderless text or a Bordered badge with custom Radius, Gap & Width!',
+    'キャンバス設定の「トレードマーク」タブで目のアイコンをONにして時間割の下に署名を表示！枠なしテキストまたは枠付きバッジを選べ、角丸・間隔・横幅・色まで自由にカスタム可能です。',
+    'Tukar ke tab Tanda Dagangan dalam Kawalan Kanvas, ketik ikon Mata untuk memaparkan tandatangan di bawah jadual, sama ada teks Tanpa Bingkai atau Lencana Berbingkai tersuai!',
+    'Beralih ke tab Trademark di Kontrol Kanvas, ketuk ikon Mata untuk menampilkan tanda tangan di bawah jadwal, baik sebagai teks Tanpa Bingkai maupun Badge Berbingkai kustom!',
+    'कैनवास कंट्रोल में Trademark टैब चुनें, आँख आइकन दबाकर समय-सारणी के नीचे अपना सिग्नेचर दिखाएं, और उसे Borderless टेक्स्ट या कस्टम रेडियस व गैप वाले Bordered बैज में ढालें!',
+    '캔버스 설정의 트레이드마크 탭에서 눈 아이콘을 켜 시간표 하단에 나만의 서명을 띄우고, 깔끔한 텍스트형 또는 모서리·간격·너비 조절이 가능한 테두리 배지로 완성하세요!',
+    '在画布控制切换至“签名/商标”标签并点亮眼睛图标，即可在课表下方展示你的专属署名，支持极简无边框文字或自定义圆角、间距与宽度的精致徽章样式！',
+    '在畫布控制切換至「簽名/商標」標籤並點亮眼睛圖示，即可在課表下方展示你的專屬署名，支援極簡無邊框文字或自訂圓角、間距與寬度的精緻徽章樣式！',
+    'Passez à l’onglet Signature dans Contrôles, activez l’Œil pour afficher votre griffe sous l’horaire, en texte Sans bordure ou en Badge encadré avec rayon, écart et largeur sur mesure !',
+    '¡Cambia a la pestaña Marca en Controles, activa el icono de Ojo para lucir tu firma bajo el horario, como texto Sin borde o Insignia con borde, radio y ancho a medida!',
+    'สลับไปที่แท็บ ลายน้ำ ในตั้งค่าแคนวาส แตะรูปตาเพื่อแสดงชื่อหรือเครดิตใต้ตาราง เลือกแต่งได้ทั้งข้อความไร้กรอบมินิมอล หรือป้ายแคปซูลมีกรอบที่ปรับความโค้งและระยะห่างได้เอง!',
+    'انتقل إلى تبويب العلامة الشخصية في عناصر التحكم وفعّل أيقونة العين لإظهار توقيعك أسفل الجدول، كنص حر بدون إطار أو كشارة مؤطرة باستدارة ومسافة وعرض مخصص!'
   ]
 };
-
 // Build translations object
 const translations = {};
 ORDER.forEach((langCode, idx) => {

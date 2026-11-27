@@ -100,9 +100,9 @@
 <meta name="apple-mobile-web-app-title" content="Schedully">
 <!-- Performance Optimized Google Fonts & UI Icons (preconnect + preload + font-display=swap) -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preload" href="styles.css?v=20261127_v805" as="style">
-<link rel="preload" href="app_v3.js?v=20261127_v805" as="script">
-<link rel="stylesheet" href="styles.css?v=20261127_v805">
+<link rel="preload" href="styles.css?v=20261127_v813" as="style">
+<link rel="preload" href="app_v3.js?v=20261127_v813" as="script">
+<link rel="stylesheet" href="styles.css?v=20261127_v813">
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&family=Cinzel:wght@400..900&family=Comfortaa:wght@300..700&family=Dancing+Script:wght@400..700&family=Great+Vibes&family=Inter:wght@300..900&family=JetBrains+Mono:wght@400..800&family=Lexend:wght@300..800&family=Noto+Sans+Arabic:wght@400..800&family=Noto+Sans+Devanagari:wght@400..800&family=Noto+Sans+JP:wght@400..800&family=Noto+Sans+KR:wght@400..800&family=Noto+Sans+SC:wght@400..800&family=Noto+Sans+TC:wght@400..800&family=Noto+Sans+Thai:wght@400..800&family=Outfit:wght@300..900&family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Plus+Jakarta+Sans:wght@300..800&family=Roboto:ital,wght@0,400..700;1,400..700&family=Sacramento&family=Space+Grotesk:wght@300..700&family=Syne:wght@400..800&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript>
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&family=Cinzel:wght@400..900&family=Comfortaa:wght@300..700&family=Dancing+Script:wght@400..700&family=Great+Vibes&family=Inter:wght@300..900&family=JetBrains+Mono:wght@400..800&family=Lexend:wght@300..800&family=Noto+Sans+Arabic:wght@400..800&family=Noto+Sans+Devanagari:wght@400..800&family=Noto+Sans+JP:wght@400..800&family=Noto+Sans+KR:wght@400..800&family=Noto+Sans+SC:wght@400..800&family=Noto+Sans+TC:wght@400..800&family=Noto+Sans+Thai:wght@400..800&family=Outfit:wght@300..900&family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Plus+Jakarta+Sans:wght@300..800&family=Roboto:ital,wght@0,400..700;1,400..700&family=Sacramento&family=Space+Grotesk:wght@300..700&family=Syne:wght@400..800&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet">
@@ -115,7 +115,7 @@
   };
 </script>
 <!-- i18n Localization Engine -->
-<script src="i18n.js?v=20261127_v805"></script>
+<script src="i18n.js?v=20261127_v813"></script>
 <!-- html2canvas, dom-to-image-more & jsPDF (Deferred for Instant First Paint) -->
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/dom-to-image-more@2.8.0/dist/dom-to-image-more.min.js" defer></script>
@@ -227,7 +227,7 @@
       background-color: #2563EB;
     }
   </style>
-<link rel="stylesheet" href="styles.css?v=20261127_v805">
+<link rel="stylesheet" href="styles.css?v=20261127_v807">
 <script>
   (function() {
     try {
@@ -689,26 +689,44 @@
         Mechanical Engineering student passionate about clean aesthetic design, productivity, and seamless schedule management.
       </p>
 
-      <!-- Watch Tutorial Video CTA Card (Inside Left Sidebar) -->
-      <button id="btn-open-tutorial-sidebar" type="button" class="btn-open-tutorial-trigger sidebar-tutorial-cta-btn mt-3.5 w-full p-2.5 px-3 rounded-2xl flex items-center justify-between gap-2.5 text-left transition-all hover:scale-[1.015] active:scale-[0.985] cursor-pointer group">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div class="sidebar-tutorial-icon-ring w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-105">
-            <svg class="w-4 h-4 translate-x-[0.5px]" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M8 5.14v14l11-7-11-7z"/>
-            </svg>
-          </div>
-          <div class="min-w-0">
-            <div class="flex items-center gap-1.5">
-              <span data-i18n="tutorialBtn" class="sidebar-tutorial-cta-title text-xs font-extrabold leading-tight truncate">Watch Tutorial</span>
-              <span class="sidebar-tutorial-pill-tag text-[9px] font-black px-1.5 py-0.5 rounded-full uppercase tracking-wider shrink-0">HD</span>
+      <!-- Watch Tutorial Video CTA Cards (Material You Standardized Quick Start + Advanced Guide) -->
+      <div class="mt-3.5 w-full flex flex-col gap-2">
+        <!-- 1. Quick Start Button -->
+        <button id="btn-open-tutorial-sidebar" type="button" data-tutorial-mode="basic" class="btn-open-tutorial-trigger sidebar-tutorial-cta-btn w-full p-2.5 px-3 rounded-2xl flex items-center justify-between gap-2.5 text-left transition-all hover:scale-[1.015] active:scale-[0.985] cursor-pointer group">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="sidebar-tutorial-icon-ring w-8 h-8 rounded-xl flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-105">
+              <svg class="w-3.5 h-3.5 translate-x-[0.5px]" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M8 5.14v14l11-7-11-7z"/>
+              </svg>
             </div>
-            <p data-i18n="tutorialBtnSub" class="sidebar-tutorial-cta-sub text-[10px] font-medium leading-tight truncate mt-0.5">Quick visual app walkthrough</p>
+            <div class="min-w-0">
+              <span data-i18n="tutorialBasicBtn" class="sidebar-tutorial-cta-title block text-xs font-extrabold leading-tight truncate">Quick Start</span>
+              <p data-i18n="tutorialBasicSub" class="sidebar-tutorial-cta-sub text-[10px] font-medium leading-tight truncate mt-0.5">Add, import &amp; export your schedule</p>
+            </div>
           </div>
-        </div>
-        <svg class="w-3.5 h-3.5 sidebar-tutorial-chevron shrink-0 transition-transform duration-200 group-hover:translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/>
-        </svg>
-      </button>
+          <svg class="w-3.5 h-3.5 sidebar-tutorial-chevron shrink-0 transition-transform duration-200 group-hover:translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/>
+          </svg>
+        </button>
+
+        <!-- 2. Advanced Guide Button (Standardized Material You Surface) -->
+        <button id="btn-open-tutorial-advanced-sidebar" type="button" data-tutorial-mode="advanced" class="btn-open-tutorial-trigger sidebar-tutorial-cta-btn w-full p-2.5 px-3 rounded-2xl flex items-center justify-between gap-2.5 text-left transition-all hover:scale-[1.015] active:scale-[0.985] cursor-pointer group">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="sidebar-tutorial-icon-ring sidebar-tutorial-icon-tonal w-8 h-8 rounded-xl flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-105">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/>
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <span data-i18n="tutorialAdvBtn" class="sidebar-tutorial-cta-title block text-xs font-extrabold leading-tight truncate">Advanced Guide</span>
+              <p data-i18n="tutorialAdvSub" class="sidebar-tutorial-cta-sub text-[10px] font-medium leading-tight truncate mt-0.5">Slidebars, fonts, wallpaper &amp; branding</p>
+            </div>
+          </div>
+          <svg class="w-3.5 h-3.5 sidebar-tutorial-chevron shrink-0 transition-transform duration-200 group-hover:translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/>
+          </svg>
+        </button>
+      </div>
     </div>
 
     <!-- 2. Why Schedully Section (Clean & Borderless) -->
@@ -2884,9 +2902,9 @@
   </div>
 
 
-<script src="timetable_engine.js?v=20261127_v805"></script>
-<script src="ocr_parser.js?v=20261127_v805"></script>
-<script src="ics_csv_parser_v3.js?v=20261127_v805"></script>
+<script src="timetable_engine.js?v=20261127_v807"></script>
+<script src="ocr_parser.js?v=20261127_v807"></script>
+<script src="ics_csv_parser_v3.js?v=20261127_v807"></script>
   <!-- Firebase Project Credentials Setup Modal -->
   <div id="firebase-config-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
     <div class="bg-white rounded-2xl shadow-2xl border border-gray-100 max-w-md w-full p-6 animate-scaleIn">
@@ -3192,61 +3210,84 @@
   </div>
 
   <!-- ═══════════════════════════════════════════════════════════════
-       APP TUTORIAL VIDEO WALKTHROUGH PLAYER MODAL
+       APP TUTORIAL VIDEO WALKTHROUGH PLAYER MODAL (MATERIAL 3 EXPRESSIVE)
        ═══════════════════════════════════════════════════════════════ -->
-  <div id="tutorial-video-modal" class="fixed inset-0 bg-black/65 backdrop-blur-md z-[100005] flex items-center justify-center hidden p-3 sm:p-5" role="dialog" aria-modal="true" aria-labelledby="tutorial-modal-heading">
-    <div class="tutorial-modal-card rounded-3xl shadow-2xl border w-full max-w-2xl p-4 sm:p-5 animate-scaleIn flex flex-col gap-3.5 overflow-hidden">
-      <!-- Top Header Row -->
-      <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2 min-w-0">
-          <span class="text-[10.5px] font-extrabold uppercase tracking-wider text-blue-600 dark:text-blue-400 bg-blue-500/12 dark:bg-blue-500/20 px-2.5 py-1 rounded-full flex items-center gap-1.5 shrink-0">
-            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M8 5.14v14l11-7-11-7z"/>
-            </svg>
-            <span data-i18n="tutorialBadge">App Tutorial</span>
-          </span>
-          <h3 id="tutorial-modal-heading" data-i18n="tutorialModalTitle" class="tutorial-modal-title font-extrabold text-sm sm:text-base truncate">How to Use Schedully</h3>
+  <div id="tutorial-video-modal" class="fixed inset-0 bg-black/60 backdrop-blur-md z-[100005] flex items-center justify-center hidden p-2.5 sm:p-5" role="dialog" aria-modal="true" aria-labelledby="tutorial-modal-heading">
+    <div class="tutorial-modal-card rounded-[28px] shadow-2xl border w-full max-w-2xl p-3 sm:p-4 animate-scaleIn flex flex-col gap-2 sm:gap-2.5 overflow-hidden">
+      <!-- Standardized Material You Header + Segmented Mode Switcher -->
+      <div class="tutorial-header-bar flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <!-- Row 1 on Mobile: Badge + Title + Close X -->
+        <div class="flex items-center justify-between gap-2 min-w-0 flex-1">
+          <div class="flex items-center gap-2 min-w-0">
+            <span id="tutorial-modal-badge" class="m3-tutorial-badge px-2.5 py-1 rounded-full text-[9.5px] font-extrabold uppercase tracking-wider flex items-center gap-1 shrink-0">
+              <svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M8 5.14v14l11-7-11-7z"/>
+              </svg>
+              <span data-i18n="tutorialBadge">Guide</span>
+            </span>
+            <h3 id="tutorial-modal-heading" data-i18n="tutorialModalTitle" class="tutorial-modal-title font-extrabold text-[13.5px] sm:text-[15px] leading-tight truncate">Quick Start</h3>
+          </div>
+
+          <!-- Mobile Close Button (Visible on Smartphone Top-Right) -->
+          <button type="button" title="Close" data-i18n-title="close" class="btn-close-tutorial-action sm:hidden btn-close-modal w-7 h-7 rounded-full flex items-center justify-center transition-all cursor-pointer shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M6 18L18 6M6 6l12 12"></path></svg>
+          </button>
         </div>
-        <button id="btn-close-tutorial-modal" type="button" title="Close" data-i18n-title="close" class="btn-close-modal w-8 h-8 rounded-full flex items-center justify-center text-gray-400 hover:text-gray-700 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-white/10 transition-all cursor-pointer shrink-0">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg>
-        </button>
+
+        <!-- Row 2 on Mobile / Right Cluster on Desktop: M3 Segmented Button + Desktop Close -->
+        <div class="flex items-center gap-2 w-full sm:w-auto shrink-0">
+          <div id="tutorial-mode-switcher" class="tutorial-mode-switcher grid grid-cols-2 sm:flex items-center p-0.5 rounded-full w-full sm:w-auto">
+            <button type="button" id="btn-tut-mode-basic" data-tut-mode="basic" class="tutorial-mode-tab active px-3 py-1 rounded-full text-[10.5px] font-extrabold flex items-center justify-center gap-1.5 cursor-pointer transition-all">
+              <svg class="m3-tab-check w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.8" d="M5 13l4 4L19 7"/></svg>
+              <span data-i18n="tutorialTabBasic" class="truncate">Quick Start</span>
+            </button>
+            <button type="button" id="btn-tut-mode-advanced" data-tut-mode="advanced" class="tutorial-mode-tab px-3 py-1 rounded-full text-[10.5px] font-extrabold flex items-center justify-center gap-1.5 cursor-pointer transition-all">
+              <svg class="m3-tab-check w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.8" d="M5 13l4 4L19 7"/></svg>
+              <span data-i18n="tutorialTabAdv" class="truncate">Advanced Guide</span>
+            </button>
+          </div>
+
+          <button id="btn-close-tutorial-modal" type="button" title="Close" data-i18n-title="close" class="btn-close-tutorial-action hidden sm:flex btn-close-modal w-8 h-8 rounded-full items-center justify-center transition-all cursor-pointer shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M6 18L18 6M6 6l12 12"></path></svg>
+          </button>
+        </div>
       </div>
 
-      <!-- 16:9 Recorded Live WebApp Video Stage + Dedicated Subtitle Bar -->
-      <div class="flex flex-col rounded-2xl overflow-hidden bg-slate-950 border border-slate-200/70 dark:border-white/10 shadow-inner select-none">
+      <!-- 16:9 Recorded Live WebApp Video Stage + Compact Material You Caption Strip -->
+      <div class="m3-tutorial-stage-frame flex flex-col rounded-2xl overflow-hidden border select-none">
         <div id="tutorial-video-stage-wrap" class="tutorial-video-viewport relative w-full overflow-hidden bg-slate-950 cursor-pointer group">
-          <video id="tutorial-video-player" src="tutorial.webm?v=20261127_v805" preload="metadata" playsinline muted class="w-full h-auto block aspect-video object-cover bg-slate-950"></video>
+          <video id="tutorial-video-player" src="tutorial.webm?v=20261127_v813" data-src-basic="tutorial.webm?v=20261127_v813" data-src-advanced="tutorial_advanced.webm?v=20261127_v813" preload="metadata" playsinline muted class="w-full h-auto block aspect-video object-cover bg-slate-950"></video>
 
-          <!-- Center Big Play/Replay Overlay Indicator -->
-          <div id="tutorial-center-play-overlay" class="absolute inset-0 flex items-center justify-center bg-slate-950/35 backdrop-blur-[2px] opacity-0 pointer-events-none transition-opacity duration-200">
-            <div class="w-14 h-14 rounded-full bg-blue-600/95 text-white flex items-center justify-center shadow-2xl border border-white/30 transform scale-95 group-hover:scale-105 transition-transform">
-              <svg id="tutorial-overlay-icon-play" class="w-6 h-6 translate-x-0.5" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v14l11-7-11-7z"/></svg>
-              <svg id="tutorial-overlay-icon-replay" class="w-6 h-6 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+          <!-- Center Play/Replay Overlay Indicator (Material You Primary) -->
+          <div id="tutorial-center-play-overlay" class="absolute inset-0 flex items-center justify-center bg-slate-950/30 backdrop-blur-[2px] opacity-0 pointer-events-none transition-opacity duration-200">
+            <div class="m3-tutorial-play-fab w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center shadow-xl transform scale-95 group-hover:scale-105 transition-transform">
+              <svg id="tutorial-overlay-icon-play" class="w-5 h-5 sm:w-6 sm:h-6 translate-x-0.5" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v14l11-7-11-7z"/></svg>
+              <svg id="tutorial-overlay-icon-replay" class="w-5 h-5 sm:w-6 sm:h-6 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
             </div>
           </div>
         </div>
 
-        <!-- Dedicated Non-Overlapping Subtitle & Chapter Caption Bar -->
-        <div class="px-3.5 sm:px-4 py-2.5 bg-slate-900/95 border-t border-white/10 flex flex-col gap-0.5">
-          <div class="flex items-center gap-2">
-            <span id="tutorial-caption-step-pill" class="px-2 py-0.5 rounded-md bg-blue-500/25 border border-blue-400/35 text-[9.5px] font-black uppercase tracking-wider text-blue-300 shrink-0">1 / 5</span>
-            <h4 id="tutorial-caption-title" class="text-xs sm:text-[13px] font-extrabold text-white leading-snug truncate">Workspace &amp; Top Navigation Bar</h4>
+        <!-- Compact Material You Tonal Caption Strip (Compact Image 3 Redesign) -->
+        <div id="tutorial-caption-strip" class="m3-tutorial-caption-strip px-2.5 sm:px-3 py-1.5 sm:py-2 border-t flex flex-col gap-0.5">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span id="tutorial-caption-step-pill" class="m3-tutorial-step-chip px-1.5 py-0.5 rounded-full text-[9px] font-black tracking-wide shrink-0 leading-none">1/5</span>
+            <h4 id="tutorial-caption-title" class="m3-tutorial-caption-title text-[11px] sm:text-xs font-extrabold leading-tight truncate">Workspace &amp; Top Navigation Bar</h4>
           </div>
-          <p id="tutorial-caption-sub" class="text-[10.5px] sm:text-xs text-slate-300 font-medium leading-relaxed line-clamp-2">
+          <p id="tutorial-caption-sub" class="m3-tutorial-caption-sub text-[10px] sm:text-[11px] font-medium leading-snug line-clamp-1 sm:line-clamp-2">
             Use Top-Left for Menu &amp; 12 Languages, Top-Center to Import or Export, and Top-Right for Cloud Login &amp; Course List.
           </p>
         </div>
       </div>
 
-      <!-- Video Scrubber Timeline + Controls Bar -->
-      <div class="flex flex-col gap-2.5">
-        <!-- Interactive Scrubber Bar -->
-        <div id="tutorial-scrubber-track" class="tutorial-scrubber-track relative w-full h-2 rounded-full bg-slate-200 dark:bg-slate-800 cursor-pointer overflow-hidden">
-          <div id="tutorial-scrubber-fill" class="h-full rounded-full bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-500 transition-[width] duration-75" style="width: 0%;"></div>
+      <!-- Video Scrubber Timeline + Adaptive Chapter Chips + Controls Bar -->
+      <div class="flex flex-col gap-2">
+        <!-- Material Expressive Scrubber Track (Solid Primary Fill, Zero Purple Gradient) -->
+        <div id="tutorial-scrubber-track" class="tutorial-scrubber-track relative w-full h-2 rounded-full cursor-pointer overflow-hidden">
+          <div id="tutorial-scrubber-fill" class="m3-scrubber-fill h-full rounded-full transition-[width] duration-75" style="width: 0%;"></div>
         </div>
 
-        <!-- Chapter Quick-Jump Pills -->
-        <div id="tutorial-chapters-bar" class="grid grid-cols-5 gap-1.5">
+        <!-- Basic Tutorial Chapter Quick-Jump Chips (Adaptive Horizontal Scroll on Portrait Phone, 5-Col on Desktop) -->
+        <div id="tutorial-chapters-basic" class="m3-tutorial-chapters-row m3-chapters-basic">
           <button type="button" class="tutorial-chapter-pill active" data-chapter="0" data-i18n="tutCh1Short">1. Navigate</button>
           <button type="button" class="tutorial-chapter-pill" data-chapter="1" data-i18n="tutCh2Short">2. Add &amp; Import</button>
           <button type="button" class="tutorial-chapter-pill" data-chapter="2" data-i18n="tutCh3Short">3. Theme</button>
@@ -3254,22 +3295,34 @@
           <button type="button" class="tutorial-chapter-pill" data-chapter="4" data-i18n="tutCh5Short">5. Export</button>
         </div>
 
-        <!-- Bottom Action Controls: Play/Pause + Time + Speed + Fullscreen -->
-        <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-200/60 dark:border-white/10">
+        <!-- Advanced Guide Chapter Quick-Jump Chips (Adaptive 2-Col / Scrollable on Phone, 4x2 Grid on Desktop) -->
+        <div id="tutorial-chapters-advanced" class="hidden m3-tutorial-chapters-row m3-chapters-advanced">
+          <button type="button" class="tutorial-chapter-pill tutorial-adv-pill active" data-adv-chapter="0" data-i18n="advCh1Short">1. Grid Layout</button>
+          <button type="button" class="tutorial-chapter-pill tutorial-adv-pill" data-adv-chapter="1" data-i18n="advCh2Short">2. Corner Radius</button>
+          <button type="button" class="tutorial-chapter-pill tutorial-adv-pill" data-adv-chapter="2" data-i18n="advCh3Short">3. Canvas Zoom</button>
+          <button type="button" class="tutorial-chapter-pill tutorial-adv-pill" data-adv-chapter="3" data-i18n="advCh4Short">4. Fonts &amp; Size</button>
+          <button type="button" class="tutorial-chapter-pill tutorial-adv-pill" data-adv-chapter="4" data-i18n="advCh5Short">5. Wallpaper FX</button>
+          <button type="button" class="tutorial-chapter-pill tutorial-adv-pill" data-adv-chapter="5" data-i18n="advCh6Short">6. Card Opacity</button>
+          <button type="button" class="tutorial-chapter-pill tutorial-adv-pill" data-adv-chapter="6" data-i18n="advCh7Short">7. Title</button>
+          <button type="button" class="tutorial-chapter-pill tutorial-adv-pill" data-adv-chapter="7" data-i18n="advCh8Short">8. Trademark</button>
+        </div>
+
+        <!-- Bottom Action Controls: Tonal Play/Pause + Time + Speed + Fullscreen -->
+        <div class="m3-tutorial-footer flex items-center justify-between gap-2 pt-1.5 border-t">
           <div class="flex items-center gap-2.5">
-            <button id="btn-tutorial-play-pause" type="button" class="tutorial-ctrl-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5 cursor-pointer transition-all active:scale-95">
+            <button id="btn-tutorial-play-pause" type="button" class="tutorial-ctrl-btn px-3.5 py-1.5 rounded-full text-[11.5px] font-extrabold flex items-center gap-1.5 cursor-pointer transition-all active:scale-95">
               <svg id="icon-tut-pause" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
               <svg id="icon-tut-play" class="w-3.5 h-3.5 hidden" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v14l11-7-11-7z"/></svg>
               <span id="lbl-tutorial-play-pause" data-i18n="tutorialPause">Pause</span>
             </button>
 
-            <span id="tutorial-time-display" class="text-[11px] font-bold tabular-nums text-slate-500 dark:text-slate-400">0:00 / 0:45</span>
+            <span id="tutorial-time-display" class="m3-tutorial-time text-[11px] font-bold tabular-nums">0:00 / 0:45</span>
           </div>
 
           <div class="flex items-center gap-1.5">
-            <button id="btn-tutorial-speed" type="button" class="px-2.5 py-1 rounded-lg text-[10.5px] font-extrabold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors cursor-pointer" title="Playback Speed">1x</button>
+            <button id="btn-tutorial-speed" type="button" class="m3-tutorial-tonal-icon-btn px-2.5 py-1 rounded-full text-[10.5px] font-extrabold transition-colors cursor-pointer" title="Playback Speed">1x</button>
 
-            <button id="btn-tutorial-fullscreen" type="button" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors cursor-pointer" title="Fullscreen">
+            <button id="btn-tutorial-fullscreen" type="button" class="m3-tutorial-tonal-icon-btn p-1.5 rounded-full transition-colors cursor-pointer" title="Fullscreen">
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
             </button>
           </div>
@@ -3569,13 +3622,13 @@
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
 <script src="firebase-config.js?v=20260923_v721"></script>
-<script src="app_v3.js?v=20261127_v805"></script>
+<script src="app_v3.js?v=20261127_v813"></script>
 
 <!-- Register PWA Service Worker + auto-reload on update (works on mobile too) -->
 <script>
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('/sw.js?v=806').then(reg => {
+      navigator.serviceWorker.register('/sw.js?v=813').then(reg => {
         if (reg) {
           reg.update();
           if (reg.waiting) {
