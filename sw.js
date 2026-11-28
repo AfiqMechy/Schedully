@@ -1,14 +1,14 @@
-const CACHE_NAME = 'schedully-cache-v828';
+const CACHE_NAME = 'schedully-cache-v829';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
-  '/styles.css?v=20261127_v828',
-  '/app_v3.js?v=20261127_v828',
-  '/firebase-config.js?v=20260923_v721',
+  '/styles.css?v=20261127_v829',
+  '/app_v3.js?v=20261127_v829',
+  '/firebase-config.js?v=20261127_v829',
   '/ocr_parser.js?v=20261127_v827',
   '/ics_csv_parser_v3.js?v=20261127_v825',
   '/timetable_engine.js?v=20261127_v823',
-  '/i18n.js?v=20261127_v827',
+  '/i18n.js?v=20261127_v829',
   '/manifest.json?v=20260906_v444',
   '/logo-transparent.png',
   '/icon-192.png',

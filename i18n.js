@@ -248,6 +248,36 @@ const DICT = {
     'ऑनलाइन', '온라인', '在线', '在線',
     'En ligne', 'En línea', 'ออนไลน์', 'متصل'
   ],
+  cloudSavedTitle: [
+    'Saved to Cloud', 'クラウド保存済み', 'Disimpan ke Awan', 'Tersimpan di Cloud',
+    'क्लाउड में सहेजा गया', '클라우드에 저장됨', '已保存至云端', '已儲存至雲端',
+    'Enregistré dans le cloud', 'Guardado en la nube', 'บันทึกบนคลาวด์แล้ว', 'محفوظ في السحابة'
+  ],
+  cloudSavingTitle: [
+    'Saving to Cloud...', 'クラウドに保存中...', 'Menyimpan ke Awan...', 'Menyimpan ke Cloud...',
+    'क्लाउड में सहेजा जा रहा है...', '클라우드에 저장 중...', '正在同步至云端...', '正在同步至雲端...',
+    'Synchronisation...', 'Guardando en la nube...', 'กำลังซิงค์ขึ้นคลาวด์...', 'جارٍ الحفظ في السحابة...'
+  ],
+  cloudOfflineTitle: [
+    'Saved Offline', 'オフライン保存済み', 'Disimpan Luar Talian', 'Tersimpan Offline',
+    'ऑफ़लाइन सहेजा गया', '오프라인 저장됨', '已离线保存', '已離線儲存',
+    'Enregistré hors ligne', 'Guardado sin conexión', 'บันทึกแบบออฟไลน์แล้ว', 'محفوظ دون اتصال'
+  ],
+  cloudRetryTitle: [
+    'Tap to Retry Sync', 'タップして再同期', 'Ketik untuk Cuba Semula', 'Ketuk untuk Sinkron Ulang',
+    'पुनः सिंक करने के लिए टैप करें', '탭하여 다시 동기화', '点击重新同步', '點擊重新同步',
+    'Appuyer pour synchroniser', 'Toca para reintentar', 'แตะเพื่อซิงค์อีกครั้ง', 'اضغط لإعادة المزامنة'
+  ],
+  cloudAutoSyncDesc: [
+    'Auto-saved seamlessly', 'すべての変更を自動同期', 'Disimpan secara automatik', 'Tersimpan otomatis',
+    'स्वचालित रूप से सहेजा गया', '모든 변경사항 자동 저장', '所有修改均自动实时同步', '所有修改均自動即時同步',
+    'Synchronisation automatique', 'Sincronización automática', 'ซิงค์อัตโนมัติทุกการแก้ไข', 'يتم الحفظ تلقائياً'
+  ],
+  cloudOfflineDesc: [
+    'Will sync when online', 'オンライン復帰時に自動同期', 'Akan disegerak bila dalam talian', 'Akan sinkron saat online',
+    'ऑनलाइन होने पर सिंक होगा', '온라인 연결 시 자동 동기화', '联网后将自动同步至云端', '連網後將自動同步至雲端',
+    'Sync auto dès reconnexion', 'Se sincronizará al conectar', 'จะซิงค์อัตโนมัติเมื่อต่อเน็ต', 'ستتم المزامنة عند الاتصال'
+  ],
 
   // Import & Export Popovers
   importScheduleSub: [

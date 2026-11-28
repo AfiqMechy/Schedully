@@ -227,7 +227,11 @@ class SchedullyApp {
     this.initDOMElements();
     this.bindEvents();
     this.switchDevice(this.activeDevice, false);
+    this.loadFromLocal();
     this.initPresets();
+    if (!this.classes || !Array.isArray(this.classes)) {
+      this.classes = [];
+    }
 
     this.applyThemeEngine();
 
@@ -242,10 +246,8 @@ class SchedullyApp {
     this.updateClock();
     setInterval(() => this.updateClock(), 60000);
 
-    this.loadFromLocal();
-    if (!this.classes || !Array.isArray(this.classes)) {
-      this.classes = [];
-    }
+    // Hydrate high-capacity IndexedDB Vault (restores >5MB presets / HD wallpapers if localStorage quota was exceeded)
+    this.hydrateFromIndexedDBVault();
 
     if (typeof this.setSideSliders === 'function') {
       this.setSideSliders(this.showSideSliders, true);
@@ -2613,6 +2615,9 @@ class SchedullyApp {
     try {
       localStorage.setItem('schedully_wallpaper_data', dataUrl);
     } catch (e) {}
+    if (window.schedullyVault) {
+      window.schedullyVault.set('schedully_wallpaper_data', dataUrl).catch(() => {});
+    }
 
     // Also update the active preset's wallpaper record immediately
     if (this.activePresetKey && this.presets && this.presets[this.activePresetKey]) {
@@ -11424,6 +11429,7 @@ class SchedullyApp {
 
       this.updateHistoryButtonUI();
       this.renderAll();
+      this._stagePending(true);
     });
 
     // Helper to update the revamped Material 3 OCR Scanning Progression Island + Canvas Laser Sweep
@@ -14183,9 +14189,60 @@ class SchedullyApp {
       });
     }
 
-    // Listen for Auth state updates
+    // Listen for Auth state updates & Live Cloud Sync Indicator
+    const syncMicroDot = document.getElementById('cloud-sync-micro-dot');
+    const btnCloudSyncNow = document.getElementById('btn-cloud-sync-now');
+    const syncMenuIcon = document.getElementById('cloud-sync-menu-icon');
+    const syncStatusTitle = document.getElementById('cloud-sync-status-title');
+    const syncStatusDesc = document.getElementById('cloud-sync-status-desc');
+
+    const updateSyncBadgeUI = (status) => {
+      const isLoggedIn = !!(window.schedullyFirebase?.currentUser);
+      if (syncMicroDot) {
+        syncMicroDot.classList.toggle('hidden', !isLoggedIn);
+        syncMicroDot.setAttribute('data-sync-state', status || 'synced');
+      }
+      if (!syncMenuIcon || !syncStatusTitle || !syncStatusDesc) return;
+      syncMenuIcon.setAttribute('data-sync-state', status || 'synced');
+
+      if (status === 'saving') {
+        syncMenuIcon.innerHTML = '<svg class="w-3 h-3 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="9" stroke="currentColor" stroke-width="3"></circle><path class="opacity-90" fill="currentColor" d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z"></path></svg>';
+        syncStatusTitle.innerText = _t('cloudSavingTitle', 'Saving to Cloud...');
+        syncStatusDesc.innerText = _t('cloudAutoSyncDesc', 'Auto-saved seamlessly');
+        if (syncMicroDot) syncMicroDot.title = _t('cloudSavingTitle', 'Saving to Cloud...');
+      } else if (status === 'offline') {
+        syncMenuIcon.innerHTML = '<svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3l18 18M10.584 10.587a2 2 0 002.828 2.83M9.363 5.365A9.466 9.466 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-1.363 2.707M6.228 6.228A10.45 10.45 0 002.458 12C3.732 16.057 7.523 19 12 19a9.97 9.97 0 004.35-.993"/></svg>';
+        syncStatusTitle.innerText = _t('cloudOfflineTitle', 'Saved Offline');
+        syncStatusDesc.innerText = _t('cloudOfflineDesc', 'Will sync when online');
+        if (syncMicroDot) syncMicroDot.title = _t('cloudOfflineTitle', 'Saved Offline');
+      } else if (status === 'error') {
+        syncMenuIcon.innerHTML = '<svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>';
+        syncStatusTitle.innerText = _t('cloudRetryTitle', 'Tap to Retry Sync');
+        syncStatusDesc.innerText = _t('cloudOfflineDesc', 'Will sync when online');
+        if (syncMicroDot) syncMicroDot.title = _t('cloudRetryTitle', 'Tap to Retry Sync');
+      } else {
+        syncMenuIcon.innerHTML = '<svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>';
+        syncStatusTitle.innerText = _t('cloudSavedTitle', 'Saved to Cloud');
+        syncStatusDesc.innerText = _t('cloudAutoSyncDesc', 'Auto-saved seamlessly');
+        if (syncMicroDot) syncMicroDot.title = _t('cloudSavedTitle', 'Saved to Cloud');
+      }
+    };
+    this.updateSyncBadgeUI = updateSyncBadgeUI;
+
+    btnCloudSyncNow?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (window.schedullyFirebase?.currentUser) {
+        this._stagePending(true);
+        this.saveToCloud();
+      }
+    });
+
     const initAuthListener = () => {
       if (window.schedullyFirebase) {
+        window.schedullyFirebase.onSyncStatusCallback = (status) => {
+          updateSyncBadgeUI(status);
+        };
+
         window.schedullyFirebase.onUserChangedCallback = (user) => {
           if (user) {
             if (displayNameEl) displayNameEl.innerText = user.displayName || _t('userDefault', 'User');
@@ -14203,6 +14260,7 @@ class SchedullyApp {
               authOutsideLabel.setAttribute('data-i18n', 'profile');
               authOutsideLabel.innerText = _t('profile', 'Profile');
             }
+            updateSyncBadgeUI(window.schedullyFirebase.syncStatus || 'synced');
           } else {
             if (avatarBadge) {
               avatarBadge.classList.add('hidden');
@@ -14213,18 +14271,26 @@ class SchedullyApp {
               authOutsideLabel.setAttribute('data-i18n', 'login');
               authOutsideLabel.innerText = _t('login', 'Login');
             }
+            updateSyncBadgeUI('local');
           }
         };
 
         // Fires on login (initial load) and whenever cloud data updates across devices
         window.schedullyFirebase.onDataSyncedCallback = (data) => {
           try {
-            if (!data) return;
+            if (!data) {
+              // Cloud node doesn't exist yet for this user -> upload current local schedule seamlessly
+              if ((this.classes && this.classes.length > 0) || (this.presets && Object.keys(this.presets).length > 1) || this.currentWallpaperData) {
+                this.saveToCloud();
+              }
+              return;
+            }
 
-            // If we have active in-memory unsaved edits that the user just typed locally,
-            // don't overwrite if local timestamp is newer.
             const localTimestamp = localStorage.getItem('schedully_updated_at');
             const cloudTimestamp = data.updatedAt;
+            const localRev = Number(localStorage.getItem('schedully_revision') || 0);
+            const cloudRev = Number(data.revision || 0);
+            const hasDurableDirtyFlag = this._hasUnsavedCloudChanges || localStorage.getItem('schedully_cloud_dirty') === '1';
 
             // Check if cloud has valid data
             const isCloudEmpty = !data.updatedAt && (!data.presets && !data.classes && !data.settings);
@@ -14233,27 +14299,61 @@ class SchedullyApp {
               const hasLocalClasses = this.classes && this.classes.length > 0;
               const hasLocalCustomPresets = this.presets && Object.keys(this.presets).length > 1;
               const hasLocalWallpaper = !!(this.currentWallpaperData || localStorage.getItem('schedully_wallpaper_data'));
-              const hasLocalWork = hasLocalClasses || hasLocalCustomPresets || hasLocalWallpaper;
-              if (hasLocalWork) {
-                console.log("Schedully Sync: Cloud has no data yet — publishing local work to cloud...");
+              if (hasLocalClasses || hasLocalCustomPresets || hasLocalWallpaper) {
                 this.saveToCloud();
               }
               return;
             }
 
-            // Master Device Rule:
-            // If local state has pending, unsaved modifications made right here that are newer than cloud,
-            // this device is the master: push local changes to cloud.
-            if (this._hasUnsavedCloudChanges && localTimestamp && cloudTimestamp && localTimestamp > cloudTimestamp) {
-              console.log("Schedully Sync: Current device has newer pending edits — pushing to cloud as master.");
+            // Durable Outbox Protection (Fixes Refresh-Before-Save Race!):
+            // If this browser has a durable dirty flag (e.g. user refreshed 100ms after editing, or edited while offline)
+            // AND local timestamp/revision is newer than cloud, push local state to cloud instead of letting older cloud wipe it!
+            const isLocalNewer = (localTimestamp && cloudTimestamp && localTimestamp > cloudTimestamp) ||
+              (localRev && cloudRev && localRev > cloudRev);
+            if (hasDurableDirtyFlag && isLocalNewer) {
+              console.log("Schedully Sync: Flushing newer durable local outbox to cloud...");
               this.saveToCloud();
               return;
             }
 
-            // Otherwise, incoming cloud data (from the most recent master device) is authoritative!
-            // Apply it seamlessly across this device.
+            // Non-Destructive Guest-to-Account Merge:
+            // If the user built courses locally while signed out (`schedully_last_synced_uid` !== current uid),
+            // and signs into an existing account with different cloud courses, preserve their guest work as a new preset
+            // instead of silently wiping it!
+            const currentUid = window.schedullyFirebase?.currentUser?.uid || '';
+            const lastSyncedUid = localStorage.getItem('schedully_last_synced_uid') || '';
+            const localGuestClasses = Array.isArray(this.classes) ? [...this.classes] : [];
+            let preservedGuestPreset = null;
+            if (currentUid && lastSyncedUid !== currentUid && localGuestClasses.length > 0) {
+              const cloudActiveKey = data.activePreset || 'default';
+              const cloudActiveClasses = data.presets?.[cloudActiveKey]?.classes || data.classes || [];
+              const sigOf = (arr) => (arr || []).map(c => `${c.code}|${c.day}|${c.startTime}`).sort().join(';');
+              if (cloudActiveClasses.length > 0 && sigOf(localGuestClasses) !== sigOf(cloudActiveClasses)) {
+                preservedGuestPreset = {
+                  name: 'Unsaved Draft',
+                  classes: localGuestClasses,
+                  wallpaper: this.currentWallpaperData || null,
+                  wallpaperSwatches: this.wallpaperSwatches || null,
+                  settings: this.getPresetSettings()
+                };
+              } else if (cloudActiveClasses.length === 0 && (!data.presets || Object.keys(data.presets).length <= 1)) {
+                // Cloud account is blank -> keep guest schedule and sync it up!
+                try { localStorage.setItem('schedully_last_synced_uid', currentUid); } catch (_) {}
+                this.saveToCloud();
+                return;
+              }
+            }
+            if (currentUid) {
+              try { localStorage.setItem('schedully_last_synced_uid', currentUid); } catch (_) {}
+            }
+
+            // Apply authoritative cloud snapshot cleanly across this device
             if (data.presets && typeof data.presets === 'object') {
               this.presets = data.presets;
+            }
+            if (preservedGuestPreset && this.presets) {
+              const draftKey = 'draft_' + Date.now();
+              this.presets[draftKey] = preservedGuestPreset;
             }
 
             const activeKey = data.activePreset || this.activePresetKey || 'default';
@@ -14406,10 +14506,27 @@ class SchedullyApp {
             this.updatePresetSelectDropdown();
             this.renderAll();
 
-            // Cache synced cloud data into localStorage for offline availability
+            // Cache synced cloud data into IndexedDB Vault (unlimited) + localStorage (safe slim fallback)
+            if (window.schedullyVault) {
+              window.schedullyVault.set('schedully_vault_bundle', {
+                updatedAt: data.updatedAt || new Date().toISOString(),
+                revision: Number(data.revision || Date.now()),
+                presets: this.presets,
+                activePreset: this.activePresetKey,
+                classes: this.classes,
+                wallpaper: cloudWallpaper || null,
+                wallpaperSwatches: this.wallpaperSwatches || null,
+                wallpaperPrimary: this.wallpaperPrimary || null,
+                wallpaperSecondary: this.wallpaperSecondary || null,
+                wallpaperTertiary: this.wallpaperTertiary || null,
+                wallpaperHeader: this.wallpaperHeader || null
+              }).catch(() => {});
+            }
+
             try {
               if (data.updatedAt) localStorage.setItem('schedully_updated_at', data.updatedAt);
-              localStorage.setItem('schedully_presets', JSON.stringify(this.presets));
+              if (data.revision) localStorage.setItem('schedully_revision', String(data.revision));
+              localStorage.setItem('schedully_cloud_dirty', '0');
               localStorage.setItem('schedully_active_preset', this.activePresetKey);
               localStorage.setItem('schedully_classes', JSON.stringify(this.classes));
               localStorage.setItem('schedully_title_text', this.timetableTitleText || 'Untitled');
@@ -14421,10 +14538,23 @@ class SchedullyApp {
               if (this.wallpaperSecondary) localStorage.setItem('schedully_wallpaper_secondary', this.wallpaperSecondary);
               if (this.wallpaperTertiary) localStorage.setItem('schedully_wallpaper_tertiary', this.wallpaperTertiary);
               if (this.wallpaperHeader) localStorage.setItem('schedully_wallpaper_header', this.wallpaperHeader);
+              try {
+                localStorage.setItem('schedully_presets', JSON.stringify(this.presets));
+              } catch (quotaErr) {
+                // Strip heavy base64 wallpapers from localStorage copy so course/preset metadata ALWAYS saves!
+                const slimPresets = {};
+                Object.keys(this.presets || {}).forEach(k => {
+                  slimPresets[k] = { ...this.presets[k], wallpaper: null };
+                });
+                localStorage.setItem('schedully_presets', JSON.stringify(slimPresets));
+              }
             } catch (e) {}
 
-            // Mark saved state
+            // Mark saved state & flush preserved guest draft back to cloud if one was merged
             this._hasUnsavedCloudChanges = false;
+            if (preservedGuestPreset) {
+              this._stagePending(true);
+            }
           } catch (syncErr) {
             console.warn("Cloud sync non-fatal error:", syncErr);
           }
@@ -14432,25 +14562,35 @@ class SchedullyApp {
 
         if (window.schedullyFirebase.currentUser) {
           window.schedullyFirebase.onUserChangedCallback(window.schedullyFirebase.currentUser);
-          window.schedullyFirebase.fetchUserData();
+          window.schedullyFirebase.fetchUserData().then((fetched) => {
+            if (!fetched && ((this.classes && this.classes.length > 0) || this.currentWallpaperData)) {
+              this.saveToCloud();
+            }
+          });
         }
       } else {
         setTimeout(initAuthListener, 200);
       }
     };
 
-    window.addEventListener('beforeunload', () => {
-      if (this._hasUnsavedCloudChanges && window.schedullyFirebase?.currentUser) {
-        this.saveToCloud();
+    const flushUnsavedOnExit = () => {
+      if ((this._hasUnsavedCloudChanges || localStorage.getItem('schedully_cloud_dirty') === '1') && window.schedullyFirebase?.currentUser) {
+        this.saveToCloud({ isUnloadBeacon: true });
       }
-    });
+    };
+
+    window.addEventListener('pagehide', flushUnsavedOnExit);
+    window.addEventListener('beforeunload', flushUnsavedOnExit);
 
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'hidden' && this._hasUnsavedCloudChanges && window.schedullyFirebase?.currentUser) {
-        this.saveToCloud();
+      if (document.visibilityState === 'hidden') {
+        flushUnsavedOnExit();
       } else if (document.visibilityState === 'visible' && window.schedullyFirebase?.currentUser) {
-        // Tab brought to foreground: immediately poll for latest updates if any other master device saved
-        window.schedullyFirebase.fetchUserData();
+        if (this._hasUnsavedCloudChanges || localStorage.getItem('schedully_cloud_dirty') === '1') {
+          this.saveToCloud();
+        } else {
+          window.schedullyFirebase.fetchUserData();
+        }
       }
     });
 
@@ -14554,6 +14694,42 @@ class SchedullyApp {
     };
   }
 
+  async hydrateFromIndexedDBVault() {
+    if (!window.schedullyVault) return;
+    try {
+      const bundle = await window.schedullyVault.get('schedully_vault_bundle');
+      if (!bundle || typeof bundle !== 'object') return;
+
+      const lsTime = localStorage.getItem('schedully_updated_at') || '';
+      const vaultTime = bundle.updatedAt || '';
+
+      // Restore missing HD preset wallpapers or newer IndexedDB bundle if localStorage hit its 5MB quota
+      let restoredAnything = false;
+      if (vaultTime && (!lsTime || vaultTime >= lsTime)) {
+        if (bundle.presets && typeof bundle.presets === 'object') {
+          this.presets = bundle.presets;
+          const active = bundle.activePreset || this.activePresetKey || 'default';
+          if (this.presets[active]) {
+            this.activePresetKey = active;
+            if ((!this.classes || this.classes.length === 0) && Array.isArray(this.presets[active].classes) && this.presets[active].classes.length > 0) {
+              this.classes = this.presets[active].classes;
+              restoredAnything = true;
+            }
+            const vaultWp = this.presets[active].wallpaper || bundle.wallpaper;
+            if (vaultWp && !this.currentWallpaperData) {
+              this.applyWallpaper(vaultWp, false, true);
+              restoredAnything = true;
+            }
+          }
+        }
+      }
+      if (restoredAnything) {
+        this.updatePresetSelectDropdown();
+        this.renderAll();
+      }
+    } catch (_) {}
+  }
+
   _stagePending(immediate = false) {
     if (!this.presets) this.presets = {};
     if (!this.activePresetKey) this.activePresetKey = 'default';
@@ -14571,12 +14747,37 @@ class SchedullyApp {
       settings: currentSettings
     };
 
-    // Instant local storage write so current browser session never loses data
+    const nowIso = new Date().toISOString();
+    const nextRev = Math.max(Date.now(), Number(localStorage.getItem('schedully_revision') || 0) + 1);
+    this._latestLocalTimestamp = nowIso;
+    this._latestLocalRevision = nextRev;
+
+    // 1. Write full lossless snapshot (including HD multi-preset wallpapers) to IndexedDB Vault (~500MB+ quota)
+    if (window.schedullyVault) {
+      window.schedullyVault.set('schedully_vault_bundle', {
+        updatedAt: nowIso,
+        revision: nextRev,
+        presets: this.presets,
+        activePreset: this.activePresetKey,
+        classes: this.classes,
+        wallpaper: currentWallpaper,
+        wallpaperSwatches: this.wallpaperSwatches || null,
+        wallpaperPrimary: this.wallpaperPrimary || null,
+        wallpaperSecondary: this.wallpaperSecondary || null,
+        wallpaperTertiary: this.wallpaperTertiary || null,
+        wallpaperHeader: this.wallpaperHeader || null
+      }).catch(() => {});
+    }
+
+    // 2. Write critical metadata & courses to synchronous localStorage FIRST (before large preset blobs!)
+    //    so even if wallpapers exceed 5MB localStorage quota, courses & dirty flags NEVER fail to save!
     try {
-      const nowIso = new Date().toISOString();
       localStorage.setItem('schedully_updated_at', nowIso);
+      localStorage.setItem('schedully_revision', String(nextRev));
+      if (window.schedullyFirebase?.currentUser) {
+        localStorage.setItem('schedully_cloud_dirty', '1');
+      }
       localStorage.setItem('schedully_classes', JSON.stringify(this.classes));
-      localStorage.setItem('schedully_presets', JSON.stringify(this.presets));
       localStorage.setItem('schedully_active_preset', this.activePresetKey);
       localStorage.setItem('schedully_title_text', this.timetableTitleText || 'Untitled');
       localStorage.setItem('schedully_trademark_text', this.trademarkText || 'Schedully • Student Edition');
@@ -14595,6 +14796,17 @@ class SchedullyApp {
       const curRightTool = localStorage.getItem('schedully_right_active_tool') || 'zoom';
       localStorage.setItem('schedully_left_active_tool', curLeftTool);
       localStorage.setItem('schedully_right_active_tool', curRightTool);
+
+      try {
+        localStorage.setItem('schedully_presets', JSON.stringify(this.presets));
+      } catch (presetQuotaErr) {
+        // Fallback: save presets without bulky base64 wallpapers in localStorage (IndexedDB keeps the full wallpapers!)
+        const slimPresets = {};
+        Object.keys(this.presets).forEach(k => {
+          slimPresets[k] = { ...this.presets[k], wallpaper: null };
+        });
+        localStorage.setItem('schedully_presets', JSON.stringify(slimPresets));
+      }
     } catch (e) {
       console.warn("Could not save to local storage", e);
     }
@@ -14612,12 +14824,12 @@ class SchedullyApp {
         this.saveToCloud();
       }
     } else {
-      // Ultra-fast 400ms Debounced Cloud Auto-Save (never drops fast user edits)
+      // Ultra-fast 350ms Debounced Cloud Auto-Save
       this._autoSaveTimer = setTimeout(() => {
         if (window.schedullyFirebase?.currentUser && this._hasUnsavedCloudChanges) {
           this.saveToCloud();
         }
-      }, 400);
+      }, 350);
     }
   }
 
@@ -14657,14 +14869,19 @@ class SchedullyApp {
   markUnsaved() {
     if (!window.schedullyFirebase?.currentUser) return;
     this._hasUnsavedCloudChanges = true;
+    try { localStorage.setItem('schedully_cloud_dirty', '1'); } catch (_) {}
+    if (typeof this.updateSyncBadgeUI === 'function') {
+      this.updateSyncBadgeUI(navigator.onLine === false ? 'offline' : 'saving');
+    }
   }
 
   markSaved() {
     this._hasUnsavedCloudChanges = false;
+    try { localStorage.setItem('schedully_cloud_dirty', '0'); } catch (_) {}
   }
 
-  // Manually push current data to Firebase cloud
-  async saveToCloud() {
+  // Push current state to Firebase Cloud (serialized, retry-backed & keepalive-capable)
+  async saveToCloud(options = {}) {
     if (!window.schedullyFirebase?.currentUser) return;
 
     const currentWallpaper = this.currentWallpaperData || this.presets[this.activePresetKey]?.wallpaper || localStorage.getItem('schedully_wallpaper_data') || null;
@@ -14683,6 +14900,9 @@ class SchedullyApp {
       };
     }
 
+    const saveTimestamp = this._latestLocalTimestamp || localStorage.getItem('schedully_updated_at') || new Date().toISOString();
+    const saveRevision = this._latestLocalRevision || Number(localStorage.getItem('schedully_revision') || Date.now());
+
     const ok = await window.schedullyFirebase.saveUserData({
       classes: this.classes,
       presets: this.presets,
@@ -14695,17 +14915,25 @@ class SchedullyApp {
       wallpaperSecondary: this.wallpaperSecondary || null,
       wallpaperTertiary: this.wallpaperTertiary || null,
       wallpaperHeader: this.wallpaperHeader || null,
+      customFontFamily: localStorage.getItem('schedully_custom_font_family') || null,
+      customFontCleanName: localStorage.getItem('schedully_custom_font_clean_name') || null,
       settings: currentSettings,
       title: this.timetableTitleText || currentSettings.titleText || 'Untitled',
       titleText: this.timetableTitleText || currentSettings.titleText || 'Untitled',
       trademarkText: this.trademarkText || currentSettings.trademarkText || 'Schedully • Student Edition',
       language: currentSettings.language,
       activeDevice: currentSettings.activeDevice,
-      zoomScale: currentSettings.zoomScale
-    });
+      zoomScale: currentSettings.zoomScale,
+      updatedAt: saveTimestamp,
+      revision: saveRevision
+    }, options);
 
-    if (ok) {
+    if (ok && (!this._latestLocalRevision || this._latestLocalRevision <= saveRevision)) {
       this.markSaved();
+      const uid = window.schedullyFirebase?.currentUser?.uid;
+      if (uid) {
+        try { localStorage.setItem('schedully_last_synced_uid', uid); } catch (_) {}
+      }
     }
   }
   importClassesDirectly(newEvents, ocrGridBounds = null) {
