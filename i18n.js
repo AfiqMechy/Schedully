@@ -1865,6 +1865,26 @@ const DICT = {
     'समय-सारणी तैयार की जा रही है...', '시간표 생성 마무리 중...', '即将完成课表生成...', '即將完成課表產生...',
     'Finalisation de l’horaire...', 'Finalizando horario...', 'กำลังจัดเตรียมตารางเรียน...', 'جارٍ إنهاء إعداد الجدول...'
   ],
+  toastOcrScanSuccess: [
+    'Timetable scanned & imported!', '時間割をスキャンして追加しました！', 'Jadual berjaya diimbas & diimport!', 'Jadwal berhasil dipindai & diimpor!',
+    'समय-सारणी स्कैन और आयात हो गई!', '시간표 스캔 및 가져오기 완료!', '课表识别并导入成功！', '課表辨識並匯入成功！',
+    'Horaire scanné et importé !', '¡Horario escaneado e importado!', 'สแกนและนำเข้าตารางเรียนเรียบร้อย!', 'تم مسح الجدول واستيراده بنجاح!'
+  ],
+  ocrStepPillLabel: [
+    'STEP {step}/{total}', 'ステップ {step}/{total}', 'LANGKAH {step}/{total}', 'LANGKAH {step}/{total}',
+    'चरण {step}/{total}', '단계 {step}/{total}', '步骤 {step}/{total}', '步驟 {step}/{total}',
+    'ÉTAPE {step}/{total}', 'PASO {step}/{total}', 'ขั้นตอน {step}/{total}', 'خطوة {step}/{total}'
+  ],
+  toastRetryBtn: [
+    'Retry', '再試行', 'Cuba Lagi', 'Coba Lagi',
+    'पुनः प्रयास', '재시도', '重试', '重試',
+    'Réessayer', 'Reintentar', 'ลองใหม่', 'إعادة المحاولة'
+  ],
+  toastUseApiKeyBtn: [
+    'API Key', 'APIキー設定', 'Kunci API', 'Kunci API',
+    'API कुंजी', 'API 키 설정', '配置密钥', '設定金鑰',
+    'Clé API', 'Clave API', 'ตั้งค่าคีย์', 'مفتاح API'
+  ],
   importFailedTitle: [
     'Import Failed', 'インポート失敗', 'Import Gagal', 'Impor Gagal',
     'आयात विफल', '가져오기 실패', '导入失败', '匯入失敗',
@@ -2360,18 +2380,18 @@ const DICT = {
     'هل أنت متأكد من رغبتك في مسح جميع المقررات من جدولك؟'
   ],
   alertClashResolved: [
-    '⚠️ Clash Auto-Resolved! Shifted overlapping slot to Friday 2:00 PM.',
-    '⚠️ 重複を自動解消しました！重なっていたコマを金曜 14:00 に移動しました。',
-    '⚠️ Pertindihan Diselesaikan! Slot bertindih telah dialihkan ke Jumaat 2:00 PTG.',
-    '⚠️ Bentrok Teratasi Otomatis! Kelas yang tumpang tindih digeser ke Jumat 14:00.',
-    '⚠️ टकराव स्वतः हल हो गया! ओवरलैप स्लॉट को शुक्रवार दोपहर 2:00 बजे शिफ्ट किया गया।',
-    '⚠️ 중복 자동 해결 완료! 겹치는 수업을 금요일 오후 2:00로 이동했습니다.',
-    '⚠️ 已自动解决冲突！重叠课程已移至周五 14:00。',
-    '⚠️ 已自動解決衝突！重疊課程已移至週五 14:00。',
-    '⚠️ Conflit résolu ! Le créneau en doublon a été déplacé à vendredi 14h00.',
-    '⚠️ ¡Conflicto resuelto! La clase superpuesta se movió al viernes a las 2:00 PM.',
-    '⚠️ แก้ไขเวลาชนกันอัตโนมัติแล้ว! ย้ายคาบที่ซ้อนไปวันศุกร์ 14:00 น.',
-    '⚠️ تم حل التعارض تلقائياً! نُقلت المحاضرة المتداخلة إلى الجمعة 2:00 مساءً.'
+    '✨ Schedule conflict resolved! Overlapping classes moved to open time slots.',
+    '✨ 時間割の重複を自動解消しました！重なっていたコマを空き時間に移動しました。',
+    '✨ Pertindihan jadual diselesaikan! Kelas bertindih dialihkan ke slot masa kosong.',
+    '✨ Bentrok jadwal teratasi! Kelas yang tumpang tindih dipindahkan ke slot waktu kosong.',
+    '✨ समय-सारणी टकराव हल हो गया! ओवरलैप कक्षाओं को खाली स्लॉट में स्थानांतरित किया गया।',
+    '✨ 시간표 중복이 해결되었습니다! 겹치는 수업을 빈 시간대로 이동했습니다.',
+    '✨ 课程冲突已自动解决！重叠课程已移至空闲时段。',
+    '✨ 課程衝突已自動解決！重疊課程已移至空閒時段。',
+    '✨ Conflit d’horaire résolu ! Les cours superposés ont été déplacés vers des créneaux libres.',
+    '✨ ¡Conflicto de horario resuelto! Las clases superpuestas se movieron a horarios disponibles.',
+    '✨ แก้ไขตารางเรียนชนกันแล้ว! ย้ายคาบที่ซ้อนไปยังช่วงเวลาว่างเรียบร้อย',
+    '✨ تم حل تعارض الجدول! نُقلت المحاضرات المتداخلة إلى أوقات متاحة.'
   ],
   alertExportedIcs: [
     '📅 Exported .ics Calendar File! Open this file to import into Google Calendar or Apple Calendar.',

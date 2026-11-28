@@ -18492,6 +18492,7 @@ body.ui-hidden-mode #floating-add-course-circle-island,
 body.ui-hidden-mode #fab-speed-dial-menu,
 body.ui-hidden-mode #floating-add-course-card,
 body.ui-hidden-mode #floating-add-course-wizard-card,
+body.ui-hidden-mode #schedule-quick-settings,
 body.ui-hidden-mode #floating-schedule-settings-card,
 body.ui-hidden-mode #floating-right-actions-column > div:not(#floating-hide-ui-island),
 body.ui-hidden-mode #floating-courses-count-circle,
@@ -21459,73 +21460,414 @@ body.theme-style-glass .dark .floating-days-hero-icon {
 }
 
 /* ═══════════════════════════════════════════════════════════════════
-   FLOATING PARSING / SCANNING PROGRESS PILL (Clean & Minimalist)
+   MATERIAL 3 AI TIMETABLE SCANNING PROGRESSION ISLAND & LASER SWEEP
    ═══════════════════════════════════════════════════════════════════ */
 .m3-parsing-toast-banner {
   position: fixed;
-  top: 24px;
+  top: 66px;
   left: 50%;
-  transform: translateX(-50%) translateY(0);
-  z-index: 99999;
+  transform: translateX(-50%) translateY(0) scale(1);
+  z-index: 999999;
   display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 18px;
-  border-radius: 9999px;
-  background: rgba(15, 23, 42, 0.88);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  box-shadow: 0 16px 36px -8px rgba(0, 0, 0, 0.4), 0 4px 12px rgba(0, 0, 0, 0.2);
-  color: #FFFFFF;
-  font-size: 12.5px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  transition: all 0.32s cubic-bezier(0.16, 1, 0.3, 1);
-  pointer-events: none;
+  flex-direction: column;
+  gap: 9px;
+  width: min(368px, calc(100vw - 24px));
+  padding: 12px 15px 11px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  border: 1px solid rgba(15, 23, 42, 0.09);
+  box-shadow:
+    0 20px 44px -10px rgba(15, 23, 42, 0.22),
+    0 4px 14px rgba(15, 23, 42, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  color: #0F172A;
+  transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.34s cubic-bezier(0.34, 1.4, 0.64, 1);
+  pointer-events: auto;
 }
 
+body.dark-mode .m3-parsing-toast-banner,
+.theme-dark .m3-parsing-toast-banner,
 .dark .m3-parsing-toast-banner {
-  background: rgba(30, 41, 59, 0.92);
-  border-color: rgba(255, 255, 255, 0.2);
-  box-shadow: 0 16px 36px -8px rgba(0, 0, 0, 0.6), 0 4px 12px rgba(0, 0, 0, 0.3);
+  background: rgba(15, 23, 42, 0.93);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #F8FAFC;
+  box-shadow:
+    0 22px 48px -10px rgba(0, 0, 0, 0.62),
+    0 4px 14px rgba(0, 0, 0, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.10);
 }
 
 .m3-parsing-toast-banner.hidden {
   opacity: 0 !important;
-  transform: translateX(-50%) translateY(-24px) scale(0.92) !important;
+  transform: translateX(-50%) translateY(-16px) scale(0.94) !important;
   pointer-events: none !important;
   visibility: hidden;
 }
 
-.m3-parsing-spinner {
+.m3-parsing-top-row {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.m3-parsing-icon-badge {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--m3-sys-color-primary, #2563EB) 13%, transparent);
+  color: var(--m3-sys-color-primary, #2563EB);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.m3-parsing-ring-svg {
+  position: absolute;
+  inset: 1px;
+  width: 34px;
+  height: 34px;
+  transform: rotate(-90deg);
+}
+
+.m3-parsing-ring-track {
+  stroke: color-mix(in srgb, var(--m3-sys-color-primary, #2563EB) 20%, transparent);
+}
+
+.m3-parsing-ring-progress {
+  stroke: var(--m3-sys-color-primary, #2563EB);
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.m3-parsing-center-sparkle {
   width: 16px;
   height: 16px;
-  border: 2.2px solid rgba(255, 255, 255, 0.25);
-  border-top-color: #60A5FA;
-  border-radius: 50%;
-  animation: parsing-spin 0.75s linear infinite;
+  animation: m3ScanIconPulse 1.6s ease-in-out infinite;
+}
+
+@keyframes m3ScanIconPulse {
+  0%, 100% { transform: scale(0.92); opacity: 0.82; }
+  50% { transform: scale(1.08); opacity: 1; }
+}
+
+.m3-parsing-copy-col {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.m3-parsing-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.m3-parsing-step-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 1.5px 7px;
+  border-radius: 999px;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  background: color-mix(in srgb, var(--m3-sys-color-primary, #2563EB) 14%, transparent);
+  color: var(--m3-sys-color-primary, #2563EB);
+}
+
+.m3-parsing-percent {
+  font-size: 10.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--m3-sys-color-primary, #2563EB);
+}
+
+.m3-parsing-stage-title {
+  font-size: 12.5px;
+  font-weight: 750;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.m3-parsing-progress-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.m3-parsing-bar-track {
+  position: relative;
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.22);
+  overflow: hidden;
+}
+
+body.dark-mode .m3-parsing-bar-track,
+.theme-dark .m3-parsing-bar-track,
+.dark .m3-parsing-bar-track {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.m3-parsing-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--m3-sys-color-primary, #2563EB);
+  transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+.m3-parsing-bar-fill::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.45) 50%, transparent 100%);
+  animation: m3ProgressShimmer 1.35s linear infinite;
+}
+
+@keyframes m3ProgressShimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+.m3-parsing-step-dots {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 5px;
+}
+
+.m3-parsing-step-dot {
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.26);
+  transition: background-color 0.28s ease, transform 0.28s ease;
+}
+
+body.dark-mode .m3-parsing-step-dot,
+.theme-dark .m3-parsing-step-dot,
+.dark .m3-parsing-step-dot {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.m3-parsing-step-dot.completed {
+  background: color-mix(in srgb, var(--m3-sys-color-primary, #2563EB) 55%, transparent);
+}
+
+.m3-parsing-step-dot.active {
+  background: var(--m3-sys-color-primary, #2563EB);
+}
+
+/* Subtle Lockscreen Canvas Laser Sweep During AI OCR Scan */
+.canvas-ai-scan-beam {
+  position: absolute;
+  inset: 0;
+  z-index: 45;
+  pointer-events: none;
+  overflow: hidden;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--m3-sys-color-primary, #2563EB) 5%, transparent);
+}
+
+.canvas-ai-scan-beam.hidden {
+  display: none !important;
+}
+
+.canvas-ai-scan-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 76px;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    color-mix(in srgb, var(--m3-sys-color-primary, #2563EB) 18%, transparent) 88%,
+    var(--m3-sys-color-primary, #2563EB) 100%
+  );
+  box-shadow: 0 2px 16px color-mix(in srgb, var(--m3-sys-color-primary, #2563EB) 45%, transparent);
+  animation: m3CanvasLaserSweep 2.1s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite alternate;
+}
+
+@keyframes m3CanvasLaserSweep {
+  0% { transform: translateY(-76px); }
+  100% { transform: translateY(720px); }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   MATERIAL 3 GLOBAL TOAST NOTIFICATION CARDS (Adaptive Light & Dark)
+   ═══════════════════════════════════════════════════════════════════ */
+.schedully-toast-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: fit-content;
+  min-width: min(240px, calc(100vw - 24px));
+  max-width: min(430px, calc(100vw - 24px));
+  border-radius: 18px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  border: 1px solid rgba(15, 23, 42, 0.09);
+  color: #0F172A;
+  box-shadow:
+    0 18px 40px -10px rgba(15, 23, 42, 0.20),
+    0 4px 12px rgba(15, 23, 42, 0.07),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+body.dark-mode .schedully-toast-card,
+.theme-dark .schedully-toast-card,
+.dark .schedully-toast-card {
+  background: rgba(15, 23, 42, 0.94);
+  border-color: rgba(255, 255, 255, 0.13);
+  color: #F8FAFC;
+  box-shadow:
+    0 20px 44px -10px rgba(0, 0, 0, 0.62),
+    0 4px 14px rgba(0, 0, 0, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.schedully-toast-body {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 11px 8px 10px;
+}
+
+.schedully-toast-card.has-title .schedully-toast-body {
+  padding: 10px 12px 10px 11px;
+}
+
+.schedully-toast-icon-badge {
+  width: 32px;
+  height: 32px;
+  border-radius: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   flex-shrink: 0;
 }
 
-@keyframes parsing-spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
+.schedully-toast-card[data-tone="info"] { --toast-accent: var(--m3-sys-color-primary, #2563EB); }
+.schedully-toast-card[data-tone="success"] { --toast-accent: #10B981; }
+.schedully-toast-card[data-tone="warning"] { --toast-accent: #F59E0B; }
+.schedully-toast-card[data-tone="error"] { --toast-accent: #EF4444; }
+
+.schedully-toast-icon-badge {
+  background: color-mix(in srgb, var(--toast-accent, #2563EB) 14%, transparent);
+  color: var(--toast-accent, #2563EB);
 }
 
-.m3-parsing-pulse-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #60A5FA;
-  box-shadow: 0 0 8px #60A5FA;
-  animation: parsing-pulse 1.4s ease-in-out infinite;
+.schedully-toast-text-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5px;
+  flex: 1;
+  min-width: 0;
+}
+
+.schedully-toast-title {
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+.schedully-toast-msg {
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.35;
+  color: inherit;
+  opacity: 0.92;
+}
+
+.schedully-toast-card.has-title .schedully-toast-msg {
+  font-size: 11.2px;
+  font-weight: 560;
+  opacity: 0.78;
+}
+
+.schedully-toast-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+  margin-left: 2px;
+}
+
+.schedully-toast-action-btn {
+  padding: 5px 10px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 800;
+  background: color-mix(in srgb, var(--toast-accent, #2563EB) 14%, transparent);
+  color: var(--toast-accent, #2563EB);
+  transition: transform 0.15s ease, background-color 0.15s ease;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.schedully-toast-action-btn:hover {
+  background: color-mix(in srgb, var(--toast-accent, #2563EB) 22%, transparent);
+}
+
+.schedully-toast-action-btn:active {
+  transform: scale(0.95);
+}
+
+.schedully-toast-close-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: currentColor;
+  opacity: 0.45;
+  transition: opacity 0.15s ease, background-color 0.15s ease;
+  cursor: pointer;
   flex-shrink: 0;
 }
 
-@keyframes parsing-pulse {
-  0%, 100% { opacity: 0.4; transform: scale(0.8); }
-  50% { opacity: 1; transform: scale(1.25); }
+.schedully-toast-close-btn:hover {
+  opacity: 0.88;
+  background: rgba(148, 163, 184, 0.16);
+}
+
+.schedully-toast-timer-bar {
+  height: 2.5px;
+  width: 100%;
+  background: var(--toast-accent, #2563EB);
+  opacity: 0.65;
+  transform-origin: left center;
+  animation: schedullyToastCountdown var(--toast-duration, 3000ms) linear forwards;
+}
+
+html[dir="rtl"] .schedully-toast-timer-bar {
+  transform-origin: right center;
+}
+
+.schedully-toast-card:hover .schedully-toast-timer-bar {
+  animation-play-state: paused;
+}
+
+@keyframes schedullyToastCountdown {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
 }
 
 #modal-slider-customizer {
@@ -23176,6 +23518,15 @@ html[dir="rtl"] body.rtl-lang {
 }
 
 body.rtl-lang #left-sidebar .flex-1,
+body.rtl-lang #right-sidebar #added-classes-list,
+body.rtl-lang #right-sidebar #course-search-container,
+body.rtl-lang #floating-add-course-card,
+body.rtl-lang #schedule-quick-settings,
+body.rtl-lang #floating-palette-mode-card,
+body.rtl-lang #floating-font-style-card,
+body.rtl-lang #floating-days-time-card,
+body.rtl-lang #floating-title-card,
+body.rtl-lang #export-ready-sheet-modal .export-ready-sheet-card,
 body.rtl-lang #language-modal .language-modal-card,
 body.rtl-lang #ocr-language-choice-modal .ocr-lang-card,
 body.rtl-lang #coffee-modal .coffee-modal-card,
@@ -23187,6 +23538,17 @@ body.rtl-lang #empty-state-wrapper,
 body.rtl-lang #export-progress-modal > div,
 body.rtl-lang #ocr-parsing-toast-banner {
   direction: rtl;
+}
+
+/* Ensure day trays in RTL keep crisp gaps and Monday->Sunday order without squishing Arabic day names */
+body.rtl-lang .floating-days-checkbox-tray {
+  direction: ltr;
+  gap: 4px !important;
+  flex-wrap: nowrap;
+}
+body.rtl-lang .floating-days-checkbox-tray .floating-day-label span {
+  font-size: 8.5px !important;
+  white-space: nowrap;
 }
 
 /* Keep segmented sliding pill groups LTR so offsetLeft glass-thumb math stays 100% pixel-accurate */
@@ -24063,7 +24425,25 @@ body.theme-style-glass .dark #fab-speed-dial-menu {
     transition: opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1) !important;
   }
 
-  /* Mobile GPU Compositor Budget: lighter backdrop blur on smartphones for locked 60–120fps scrolling & dragging */
+  /* Mobile GPU Compositor Budget & Readable Glass Sidebars on Smartphones */
+  @media (max-width: 1280px) {
+    body.dark-mode #left-sidebar:not(.sidebar-collapsed-left),
+    body.dark-mode #right-sidebar:not(.sidebar-collapsed-right),
+    .theme-dark #left-sidebar:not(.sidebar-collapsed-left),
+    .theme-dark #right-sidebar:not(.sidebar-collapsed-right) {
+      background: rgba(15, 23, 42, 0.94) !important;
+    }
+    body.theme-style-glass:not(.dark-mode) #left-sidebar:not(.sidebar-collapsed-left),
+    body.theme-style-glass:not(.dark-mode) #right-sidebar:not(.sidebar-collapsed-right) {
+      background: rgba(255, 255, 255, 0.92) !important;
+    }
+  }
+
+  /* Prevent #clash-alert from overlapping bottom-right Undo/Redo/Settings controls */
+  #clash-alert {
+    margin-bottom: 58px !important;
+  }
+
   @media (max-width: 768px) {
     body.theme-style-glass #floating-add-course-card,
     body.theme-style-glass #fab-speed-dial-menu,

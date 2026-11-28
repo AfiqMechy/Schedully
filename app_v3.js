@@ -617,8 +617,9 @@ class SchedullyApp {
         const popover = document.getElementById('canvas-controls-popover');
         const ratioPopover = document.getElementById('canvas-ratio-popover');
         const titleCard = document.getElementById('floating-title-card');
-        const addCourseCard = document.getElementById('floating-add-course-wizard-card');
-        const settingsCard = document.getElementById('floating-schedule-settings-card');
+        const addCourseCard = document.getElementById('floating-add-course-card');
+        const speedDialMenu = document.getElementById('fab-speed-dial-menu');
+        const settingsCard = document.getElementById('schedule-quick-settings');
         const paletteCard = document.getElementById('floating-palette-mode-card');
         const fontCard = document.getElementById('floating-font-style-card');
         const daysCard = document.getElementById('floating-days-time-card');
@@ -629,7 +630,11 @@ class SchedullyApp {
         if (ratioPopover) ratioPopover.classList.add('hidden');
         if (titleCard) titleCard.classList.add('hidden');
         if (addCourseCard) addCourseCard.classList.add('hidden');
+        if (speedDialMenu) speedDialMenu.classList.add('hidden');
         if (settingsCard) settingsCard.classList.add('hidden');
+        document.getElementById('btn-floating-add-course-toggle')?.classList.remove('active');
+        document.getElementById('floating-add-course-circle-island')?.classList.remove('active');
+        document.getElementById('btn-schedule-settings-toggle')?.classList.remove('active');
         if (paletteCard) paletteCard.classList.add('hidden');
         if (fontCard) fontCard.classList.add('hidden');
         if (daysCard) daysCard.classList.add('hidden');
@@ -745,7 +750,7 @@ class SchedullyApp {
         if (watchPanel) watchPanel.style.display = 'none';
       } else if (device === 'watch') {
         this.phoneCanvas.className = `m3-phone-canvas canvas-watch${wallpaperClass}`;
-        if (this.stageDeviceLabel) this.stageDeviceLabel.innerText = _t('liveWatchPreview', 'LIVE SMARTWATCH PREVIEW (1:1 / 410×502)');
+        if (this.stageDeviceLabel) this.stageDeviceLabel.innerText = _t('liveWatchPreview', 'LIVE SMARTWATCH PREVIEW');
         if (this.stageTitleBar) this.stageTitleBar.style.maxWidth = '330px';
         if (wrapper) {
           wrapper.classList.add('watch-mode');
@@ -754,6 +759,8 @@ class SchedullyApp {
         if (lockUIToggle) lockUIToggle.style.display = 'flex';
         const watchPanel = document.getElementById('watch-layout-panel');
         if (watchPanel) watchPanel.style.display = 'block';
+        if (typeof this.setupWatchGlanceEvents === 'function') this.setupWatchGlanceEvents();
+        if (typeof this.renderWatchGlance === 'function') this.renderWatchGlance();
       } else if (device === 'paper') {
         this.phoneCanvas.className = `m3-phone-canvas canvas-paper${wallpaperClass}`;
         if (this.stageDeviceLabel) this.stageDeviceLabel.innerText = _t('livePaperPreview', 'LIVE PAPER PREVIEW');
@@ -1082,6 +1089,10 @@ class SchedullyApp {
 
     this.renderTimetableGrid();
     this.renderClassList();
+    if (typeof this.setupWatchGlanceEvents === 'function') this.setupWatchGlanceEvents();
+    if (this.activeDevice === 'watch' && typeof this.renderWatchGlance === 'function') {
+      this.renderWatchGlance();
+    }
   }
 
   applyDynamicThemeToElements(theme) {
@@ -2862,14 +2873,81 @@ class SchedullyApp {
       }
     });
 
+    const ensureCustomFontDropdownOption = (cleanLabel) => {
+      [dropdownMenu, floatingDropdownMenu].forEach(menu => {
+        if (!menu) return;
+        let customItem = menu.querySelector('.font-option-item[data-font="custom"]');
+        if (!customItem) {
+          const scrollContainer = menu.querySelector('.custom-font-menu-scroll');
+          if (scrollContainer) {
+            const customHeader = document.createElement('div');
+            customHeader.className = 'font-group-header';
+            customHeader.innerHTML = `
+              <svg class="w-3.5 h-3.5 shrink-0 font-header-icon-custom" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+              </svg>
+              <span data-i18n="uploadedCustomFont">${_t('uploadedCustomFont', 'Uploaded Custom Font')}</span>
+            `;
+            scrollContainer.appendChild(customHeader);
+
+            const customGroup = document.createElement('div');
+            customGroup.className = 'font-group-items';
+            customItem = document.createElement('button');
+            customItem.type = 'button';
+            customItem.className = 'font-option-item';
+            customItem.setAttribute('data-font', 'custom');
+            customItem.innerHTML = `
+              <div class="font-option-info">
+                <span class="font-option-title">${cleanLabel}</span>
+                <span class="font-option-desc" data-i18n="customFontSub">${_t('customFontSub', 'Custom Uploaded Font')}</span>
+              </div>
+              <span class="font-check-icon">✓</span>
+            `;
+            customGroup.appendChild(customItem);
+            scrollContainer.appendChild(customGroup);
+          }
+        } else {
+          const titleEl = customItem.querySelector('.font-option-title');
+          if (titleEl) titleEl.innerText = cleanLabel;
+        }
+      });
+    };
+
+    // Restore persisted custom font from localStorage on boot if present
+    try {
+      const savedCustomFamily = localStorage.getItem('schedully_custom_font_family');
+      const savedCustomData = localStorage.getItem('schedully_custom_font_data');
+      const savedCleanName = localStorage.getItem('schedully_custom_font_clean_name');
+      if (savedCustomFamily && savedCustomData) {
+        this.customLoadedFontName = savedCustomFamily;
+        this.customLoadedCleanName = savedCleanName || savedCustomFamily;
+        ensureCustomFontDropdownOption(this.customLoadedCleanName);
+        if (window.FontFace) {
+          const restoredFace = new FontFace(savedCustomFamily, `url(${savedCustomData})`);
+          restoredFace.load().then(loaded => {
+            document.fonts.add(loaded);
+            if (this.currentFontKey === 'custom') {
+              this.renderTimetableGrid();
+            }
+          }).catch(() => {});
+        }
+      }
+    } catch (_) {}
+
     this.applyFontFamily = async (fontKey, customFamilyName = null, skipSave = false) => {
       this.currentFontKey = fontKey;
       let stack = fontMap[fontKey] || fontMap['default'];
       let displayName = fontNames[fontKey] || fontKey;
 
-      if (fontKey === 'custom' && customFamilyName) {
-        stack = `'${customFamilyName}', -apple-system, BlinkMacSystemFont, sans-serif`;
-        displayName = this.customLoadedCleanName || customFamilyName;
+      const resolvedCustomFamily = customFamilyName || this.customLoadedFontName || localStorage.getItem('schedully_custom_font_family');
+      if (fontKey === 'custom' && resolvedCustomFamily) {
+        stack = `'${resolvedCustomFamily}', -apple-system, BlinkMacSystemFont, sans-serif`;
+        displayName = this.customLoadedCleanName || localStorage.getItem('schedully_custom_font_clean_name') || resolvedCustomFamily;
+        ensureCustomFontDropdownOption(displayName);
+      } else if (fontKey === 'custom') {
+        // Fallback cleanly if custom font binary is missing
+        stack = fontMap['default'];
+        displayName = fontNames['default'] || 'System Default';
       }
 
       document.documentElement.style.setProperty('--timetable-font-family', stack);
@@ -2968,44 +3046,24 @@ class SchedullyApp {
 
         const cleanName = file.name.replace(/\.[^/.]+$/, "");
         this.customLoadedCleanName = cleanName;
+        ensureCustomFontDropdownOption(cleanName);
 
-        [dropdownMenu, floatingDropdownMenu].forEach(menu => {
-          if (!menu) return;
-          let customItem = menu.querySelector('.font-option-item[data-font="custom"]');
-          if (!customItem) {
-            const scrollContainer = menu.querySelector('.custom-font-menu-scroll');
-            if (scrollContainer) {
-              const customHeader = document.createElement('div');
-              customHeader.className = 'font-group-header';
-              customHeader.innerHTML = `
-                <svg class="w-3.5 h-3.5 shrink-0 font-header-icon-custom" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
-                </svg>
-                <span data-i18n="uploadedCustomFont">${_t('uploadedCustomFont', 'Uploaded Custom Font')}</span>
-              `;
-              scrollContainer.appendChild(customHeader);
-
-              const customGroup = document.createElement('div');
-              customGroup.className = 'font-group-items';
-              customItem = document.createElement('button');
-              customItem.type = 'button';
-              customItem.className = 'font-option-item active';
-              customItem.setAttribute('data-font', 'custom');
-              customItem.innerHTML = `
-                <div class="font-option-info">
-                  <span class="font-option-title">${cleanName}</span>
-                  <span class="font-option-desc" data-i18n="customFontSub">${_t('customFontSub', 'Custom Uploaded Font')}</span>
-                </div>
-                <span class="font-check-icon">✓</span>
-              `;
-              customGroup.appendChild(customItem);
-              scrollContainer.appendChild(customGroup);
+        // Persist base64 data URL in localStorage (when within quota) so uploaded custom font survives page reloads!
+        try {
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              if (typeof reader.result === 'string' && reader.result.length < 3800000) {
+                localStorage.setItem('schedully_custom_font_family', fontName);
+                localStorage.setItem('schedully_custom_font_data', reader.result);
+                localStorage.setItem('schedully_custom_font_clean_name', cleanName);
+              }
+            } catch (quotaErr) {
+              console.warn('Custom font exceeded localStorage quota (active for current session):', quotaErr);
             }
-          } else {
-            const titleEl = customItem.querySelector('.font-option-title');
-            if (titleEl) titleEl.innerText = cleanName;
-          }
-        });
+          };
+          reader.readAsDataURL(file);
+        } catch (_) {}
 
         this.customLoadedFontName = fontName;
         await this.applyFontFamily('custom', fontName);
@@ -4759,10 +4817,12 @@ class SchedullyApp {
         pipDevice.style.width = `${curW}px`;
         pipDevice.style.height = `${curH}px`;
 
-        // Clear targetStage and insert exact cloned live canvas
+        // Clear targetStage and insert exact cloned live canvas (strip duplicate IDs so getElementById never hits mini-PiP!)
         targetStage.innerHTML = '';
         const clone = originalCanvas.cloneNode(true);
         clone.id = 'pip-phone-canvas-clone';
+        clone.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+        clone.querySelectorAll('[data-id]').forEach(el => el.removeAttribute('data-id'));
         // Suppress side hardware buttons inside mini PiP
         clone.querySelectorAll('.side-btn').forEach(btn => btn.style.setProperty('display', 'none', 'important'));
 
@@ -9752,8 +9812,10 @@ class SchedullyApp {
     let floatingCourseDisplayTime = 'yes';
 
     const syncWizardStep1WithTimetable = () => {
-      // Sync active days
-      const currentDays = this.visibleDays || ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+      // Sync active days (using canonical this.activeDays)
+      const currentDays = (Array.isArray(this.activeDays) && this.activeDays.length > 0)
+        ? this.activeDays
+        : (this.visibleDays || ['Mon', 'Tue', 'Wed', 'Thu', 'Fri']);
       document.querySelectorAll('.floating-wizard-day-check').forEach(cb => {
         cb.checked = currentDays.includes(cb.value);
       });
@@ -9778,18 +9840,21 @@ class SchedullyApp {
       if (rowWizardPeriods) rowWizardPeriods.style.display = isPeriod ? 'flex' : 'none';
       if (rowWizardPreset) rowWizardPreset.style.display = isPeriod ? 'flex' : 'none';
 
-      // Sync grid start and end hours
+      // Sync grid start and end hours from canonical gridStartHour / gridEndHour
+      const startH = (this.gridStartHour !== undefined && this.gridStartHour !== null) ? Number(this.gridStartHour) : 8;
+      const endH = (this.gridEndHour !== undefined && this.gridEndHour !== null) ? Number(this.gridEndHour) : 20;
       const gridStartSel = document.getElementById('floating-wizard-grid-start-time');
       if (gridStartSel) {
-        gridStartSel.value = this.startTime || '08:00';
+        gridStartSel.value = `${String(startH).padStart(2, '0')}:00`;
       }
       const gridEndSel = document.getElementById('floating-wizard-grid-end-time');
       if (gridEndSel) {
-        gridEndSel.value = this.endTime || '17:00';
+        gridEndSel.value = endH === 24 ? '24:00' : `${String(endH).padStart(2, '0')}:00`;
       }
 
-      // Sync 12h/24h toggle
-      const clockType = (this.clockType || '12').toString();
+      // Sync 12h/24h toggle from canonical clockFormat
+      const rawClock = String(this.clockFormat || this.clockType || '12');
+      const clockType = rawClock.startsWith('24') ? '24' : '12';
       document.querySelectorAll('#toggle-floating-wizard-clock-type .pill-btn').forEach(btn => {
         btn.classList.toggle('active', btn.getAttribute('data-val') === clockType);
       });
@@ -9816,6 +9881,46 @@ class SchedullyApp {
       if (rowPeriod && rowTime) {
         rowPeriod.style.display = isPeriod ? 'flex' : 'none';
         rowTime.style.display = isPeriod ? 'none' : 'grid';
+      }
+
+      // Dynamically populate Step 3 Start & End Time options across full 24h range (with :30 support)
+      const startSel = document.getElementById('floating-input-start-time');
+      const endSel = document.getElementById('floating-input-end-time');
+      const clockFmt = String(this.clockFormat || '12').startsWith('24') ? '24' : '12';
+      const fmtSlot = (h, m = 0) => {
+        const mm = String(m).padStart(2, '0');
+        if (clockFmt === '24') {
+          const hh = h === 24 ? '24' : String(h).padStart(2, '0');
+          return `${hh}:${mm}`;
+        }
+        const dispH = h > 12 ? (h === 24 ? 12 : h - 12) : (h === 0 ? 12 : h);
+        const ampm = (h >= 12 && h < 24) ? 'PM' : 'AM';
+        return `${String(dispH).padStart(2, '0')}:${mm} ${ampm}`;
+      };
+      if (startSel) {
+        const prevStart = startSel.value || '09:00';
+        let sHtml = '';
+        for (let h = 0; h <= 23; h++) {
+          for (const m of [0, 30]) {
+            const val = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+            sHtml += `<option value="${val}">${fmtSlot(h, m)}</option>`;
+          }
+        }
+        startSel.innerHTML = sHtml;
+        startSel.value = startSel.querySelector(`option[value="${prevStart}"]`) ? prevStart : '09:00';
+      }
+      if (endSel) {
+        const prevEnd = endSel.value || '11:00';
+        let eHtml = '';
+        for (let h = 0; h <= 24; h++) {
+          const mins = (h === 0) ? [30] : (h === 24 ? [0] : [0, 30]);
+          for (const m of mins) {
+            const val = h === 24 ? '24:00' : `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+            eHtml += `<option value="${val}">${fmtSlot(h, m)}</option>`;
+          }
+        }
+        endSel.innerHTML = eHtml;
+        endSel.value = endSel.querySelector(`option[value="${prevEnd}"]`) ? prevEnd : '11:00';
       }
 
       // Populate period options dynamically based on gridPeriodCount and selectedOcrPeriodPreset
@@ -9968,14 +10073,30 @@ class SchedullyApp {
         document.getElementById('mobile-export-dropdown')?.classList.add('hidden');
       };
 
+      const resetWizardPerCourseState = () => {
+        const defaultFirstDay = (Array.isArray(this.activeDays) && this.activeDays.length > 0) ? this.activeDays[0] : 'Mon';
+        document.querySelectorAll('.floating-course-day-check').forEach(cb => {
+          cb.checked = (cb.value === defaultFirstDay);
+        });
+        const startSel = document.getElementById('floating-input-start-time');
+        const endSel = document.getElementById('floating-input-end-time');
+        if (startSel && startSel.querySelector('option[value="09:00"]')) startSel.value = '09:00';
+        if (endSel && endSel.querySelector('option[value="11:00"]')) endSel.value = '11:00';
+        floatingCourseDisplayTime = 'yes';
+        document.querySelectorAll('#floating-toggle-course-display-time .pill-btn').forEach(b => {
+          b.classList.toggle('active', b.getAttribute('data-val') === 'yes');
+        });
+      };
+
       const openManualAddCourseWizard = () => {
         fabSpeedDialMenu?.classList.add('hidden');
         floatingAddCourseCard.classList.remove('hidden');
+        syncWizardStep3WithTimetable();
+        resetWizardPerCourseState();
         // True One-Time Setup: open Step 1 when schedule is empty, otherwise jump directly to Step 2
         const hasCourses = Array.isArray(this.classes) && this.classes.length > 0;
         setAddCourseStep(hasCourses ? 2 : 1);
         closeOtherStagePopovers();
-        syncWizardStep3WithTimetable();
         syncFabMorphActive();
       };
       this.openManualAddCourseWizard = openManualAddCourseWizard;
@@ -10224,8 +10345,8 @@ class SchedullyApp {
         const codeInput = document.getElementById('floating-input-course-code');
         const code = codeInput ? codeInput.value.trim().toUpperCase() : '';
         if (!code) {
-          setAddCourseStep(1);
-          if (codeInput) codeInput.focus();
+          setAddCourseStep(2);
+          requestAnimationFrame(() => codeInput?.focus());
           if (typeof showToast === 'function') {
             showToast(_t('toastEnterCourseName', 'Please enter a course name!'), 'warning');
           }
@@ -10247,6 +10368,19 @@ class SchedullyApp {
           periodNumber = selOpt ? parseInt(selOpt.value, 10) : 1;
           startTime = selOpt ? (selOpt.getAttribute('data-start') || '09:00') : '09:00';
           endTime = selOpt ? (selOpt.getAttribute('data-end') || '10:30') : '10:30';
+        } else {
+          // Ensure End Time is strictly after Start Time
+          const [sh, sm] = startTime.split(':').map(Number);
+          let [eh, em] = endTime.split(':').map(Number);
+          if ((eh === 0 || eh === 24) && sh >= 12) eh = 24;
+          const sMin = (sh * 60) + (sm || 0);
+          const eMin = (eh * 60) + (em || 0);
+          if (eMin <= sMin) {
+            const autoEndM = Math.min(24 * 60, sMin + 60);
+            endTime = autoEndM >= 1440
+              ? '24:00'
+              : `${String(Math.floor(autoEndM / 60)).padStart(2, '0')}:${String(autoEndM % 60).padStart(2, '0')}`;
+          }
         }
 
         const courseType = document.getElementById('floating-input-type')?.value.trim() || '';
@@ -10256,12 +10390,14 @@ class SchedullyApp {
 
         const checkedDays = Array.from(document.querySelectorAll('.floating-course-day-check:checked')).map(cb => cb.value);
         const daysToCreate = checkedDays.length > 0 ? checkedDays : ['Mon'];
+        const showTimeBool = (floatingCourseDisplayTime !== 'no' && floatingCourseDisplayTime !== false);
 
         this.recordHistoryState();
 
+        const baseTs = Date.now();
         daysToCreate.forEach((day, idx) => {
           this.classes.push({
-            id: Date.now() + idx,
+            id: `${baseTs}_${idx}_${Math.random().toString(36).slice(2, 6)}`,
             code: code,
             title: courseType ? `${code} (${courseType})` : code,
             day: day,
@@ -10274,11 +10410,11 @@ class SchedullyApp {
             group: group,
             customColor: floatingCourseSelectedColor,
             fontColor: floatingCourseSelectedFont,
-            displayTime: floatingCourseDisplayTime
+            displayTime: showTimeBool
           });
         });
 
-        // Reset inputs
+        // Reset inputs & day checkboxes so next session starts clean
         if (codeInput) codeInput.value = '';
         const typeInput = document.getElementById('floating-input-type');
         if (typeInput) typeInput.value = '';
@@ -10288,6 +10424,7 @@ class SchedullyApp {
         if (lectInput) lectInput.value = '';
         const grpInput = document.getElementById('floating-input-group');
         if (grpInput) grpInput.value = '';
+        resetWizardPerCourseState();
 
         // Close wizard card & reset FAB morph state
         floatingAddCourseCard.classList.add('hidden');
@@ -11289,143 +11426,273 @@ class SchedullyApp {
       this.renderAll();
     });
 
-    // Universal Schedule Importer (Auto-detects CSV, ICS, or Screenshot AI)
+    // Helper to update the revamped Material 3 OCR Scanning Progression Island + Canvas Laser Sweep
+    this.updateOcrScanProgressHUD = (active, msg = '', meta = null) => {
+      const scanBeam = document.getElementById('canvas-ai-scan-beam');
+      if (scanBeam) scanBeam.classList.toggle('hidden', !active);
+      if (this.aiScanOverlay) this.aiScanOverlay.classList.toggle('active', active);
+      if (this.ocrLoadingBar) this.ocrLoadingBar.classList.toggle('hidden', !active);
+
+      if (!this.ocrParsingToast) return;
+      if (!active) {
+        this.ocrParsingToast.classList.add('hidden');
+        return;
+      }
+
+      this.ocrParsingToast.classList.remove('hidden');
+      const stepNum = meta?.step || 1;
+      const totalSteps = meta?.total || 5;
+      const pct = Math.max(8, Math.min(100, Number(meta?.percent ?? 12)));
+      const labelText = msg || meta?.text || _t('ocrStep1', 'Reading timetable image...');
+
+      if (this.ocrLoadingText) this.ocrLoadingText.innerText = labelText;
+      if (this.ocrParsingToastText) this.ocrParsingToastText.innerText = labelText;
+
+      const stepPill = document.getElementById('ocr-parsing-step-pill');
+      if (stepPill) {
+        stepPill.innerText = _t('ocrStepPillLabel', { step: stepNum, total: totalSteps });
+      }
+      const pctLabel = document.getElementById('ocr-parsing-percent-label');
+      if (pctLabel) pctLabel.innerText = `${Math.round(pct)}%`;
+
+      const barFill = document.getElementById('ocr-parsing-bar-fill');
+      if (barFill) barFill.style.width = `${pct}%`;
+
+      const ringFill = document.getElementById('ocr-parsing-ring-fill');
+      if (ringFill) {
+        const circumference = 94.25;
+        const offset = circumference * (1 - pct / 100);
+        ringFill.style.strokeDashoffset = String(Math.max(0, offset));
+      }
+
+      this.ocrParsingToast.querySelectorAll('.m3-parsing-step-dot').forEach(dot => {
+        const dStep = parseInt(dot.getAttribute('data-step') || '1', 10);
+        dot.classList.toggle('completed', dStep < stepNum);
+        dot.classList.toggle('active', dStep === stepNum);
+      });
+    };
+
+    // Universal Schedule Importer (Auto-detects Screenshot AI, PDF, CSV, or ICS from File Picker, Paste, or Drag & Drop)
+    this.processUniversalScheduleFile = async (file) => {
+      if (!file) return;
+      this.lastScannedFile = file;
+      const fileName = (file.name || '').toLowerCase();
+      const isPdf = file.type === 'application/pdf' || fileName.endsWith('.pdf');
+      const isImage = file.type.startsWith('image/') || /\.(png|jpe?g|webp|gif|bmp|heic|heif|avif)$/i.test(fileName);
+
+      this.setUploadBusy(true);
+
+      if (isImage || isPdf) {
+        // Run AI Screenshot / PDF Timetable Scanner
+        const scanErrorAlert = document.getElementById('scan-error-alert');
+        if (scanErrorAlert) scanErrorAlert.classList.add('hidden');
+
+        this.updateOcrScanProgressHUD(true, _t('ocrStep1', "Reading timetable image..."), { step: 1, total: 5, percent: 12 });
+        let extracted = [];
+        try {
+          const provider = 'gemini';
+          const apiKey = (
+            document.getElementById('input-gemini-api-key')?.value ||
+            document.getElementById('fb-api-key')?.value ||
+            localStorage.getItem('schedully_gemini_api_key') ||
+            localStorage.getItem('schedully_custom_gemini_key') ||
+            localStorage.getItem('schedully_api_key') ||
+            ''
+          ).trim();
+
+          const scanResult = await window.ocrParser.scanWithCloudAPI(file, provider, apiKey, (msg, meta) => {
+            this.updateOcrScanProgressHUD(true, msg, meta);
+          });
+
+          // Brief 100% completion snap before revealing courses/modal
+          this.updateOcrScanProgressHUD(true, _t('ocrStep5', "Finalizing timetable..."), { step: 5, total: 5, percent: 100 });
+          await new Promise(r => setTimeout(r, 220));
+
+          extracted = Array.isArray(scanResult) ? scanResult : (scanResult.courses || []);
+          const detectedLang = scanResult.detectedLanguage || 'English';
+          const hasNonEnglish = (scanResult.hasNonEnglishText !== undefined) ? scanResult.hasNonEnglishText : false;
+
+          if (!extracted || extracted.length === 0) {
+            const scanErrorAlert = document.getElementById('scan-error-alert');
+            const scanErrorTitle = document.getElementById('scan-error-title');
+            const scanErrorDesc = document.getElementById('scan-error-desc');
+            const unreadableTitle = _t('importFailedUnreadableTitle', "Import Failed: Image Unreadable");
+            const unreadableDesc = _t('importFailedUnreadableDesc', "Could not recognize timetable text in this image. Please ensure the image is clear.");
+            if (scanErrorAlert) {
+              scanErrorAlert.classList.remove('hidden');
+              if (scanErrorTitle) scanErrorTitle.innerText = unreadableTitle;
+              if (scanErrorDesc) scanErrorDesc.innerText = unreadableDesc;
+            }
+            if (typeof window.showToast === 'function') {
+              window.showToast(unreadableDesc, 'warning', 5200, {
+                title: unreadableTitle,
+                actionLabel: _t('toastRetryBtn', 'Retry'),
+                onAction: () => this.universalFileInput?.click()
+              });
+            }
+            return;
+          }
+
+          const isPeriodBased = (scanResult && scanResult.isPeriodBased !== undefined)
+            ? Boolean(scanResult.isPeriodBased)
+            : extracted.some(c => c.periodNumber !== undefined && c.periodNumber !== null && c.periodNumber !== '');
+          const gridBounds = { gridStartHour: scanResult?.gridStartHour, gridEndHour: scanResult?.gridEndHour };
+          if (hasNonEnglish || isPeriodBased || (detectedLang && detectedLang.toLowerCase() !== 'english')) {
+            this.showOcrLanguageModal(extracted, detectedLang, isPeriodBased, hasNonEnglish, gridBounds);
+          } else {
+            const fullDetailCourses = extracted.map(c => {
+              const rawCode = (c.code || c.title || '').trim();
+              const hasGenuineCode = /^[A-Z]{2,5}\s*\d{2,4}[A-Z]?$/i.test(rawCode);
+              return {
+                ...c,
+                title: c.title || rawCode,
+                code: hasGenuineCode ? rawCode : (c.title || rawCode)
+              };
+            });
+            this.importClassesDirectly(fullDetailCourses, gridBounds);
+            if (typeof window.showToast === 'function') {
+              window.showToast(_t('toastOcrScanSuccess', 'Timetable scanned & imported!'), 'success', 3400);
+            }
+          }
+        } catch (err) {
+          console.error("Scanner Error (Internal):", err);
+          const rawMsg = (err && err.message) ? err.message : '';
+          const errTitle = _t('importUnavailableTitle', "Import Temporarily Unavailable");
+          let friendlyDesc = _t('importMaintenanceDesc', "Schedule reader is undergoing quick maintenance. Please try again shortly.");
+          const isKeyOrMaintenance = !(rawMsg.toLowerCase().includes('clear') || rawMsg.toLowerCase().includes('unreadable'));
+          if (rawMsg.includes('429') || rawMsg.toLowerCase().includes('quota') || rawMsg.toLowerCase().includes('rate limit')) {
+            friendlyDesc = _t('importTrafficDesc', "High server traffic right now. Please wait a moment and try again.");
+          } else if (!isKeyOrMaintenance) {
+            friendlyDesc = _t('importFailedUnreadableDesc', "Could not detect timetable text. Please ensure the image is clear and well-lit.");
+          }
+
+          const scanErrorAlert = document.getElementById('scan-error-alert');
+          const scanErrorTitle = document.getElementById('scan-error-title');
+          const scanErrorDesc = document.getElementById('scan-error-desc');
+          if (scanErrorAlert) {
+            scanErrorAlert.classList.remove('hidden');
+            if (scanErrorTitle) scanErrorTitle.innerText = errTitle;
+            if (scanErrorDesc) scanErrorDesc.innerText = friendlyDesc;
+          }
+          if (typeof window.showToast === 'function') {
+            window.showToast(friendlyDesc, 'error', 6200, {
+              title: errTitle,
+              actionLabel: isKeyOrMaintenance ? _t('toastUseApiKeyBtn', 'API Key') : _t('toastRetryBtn', 'Retry'),
+              onAction: () => {
+                if (isKeyOrMaintenance && typeof this.openGeminiKeyModal === 'function') {
+                  this.openGeminiKeyModal(this.lastScannedFile || file);
+                } else if (this.lastScannedFile) {
+                  this.processUniversalScheduleFile(this.lastScannedFile);
+                }
+              }
+            });
+          }
+        } finally {
+          this.updateOcrScanProgressHUD(false);
+          this.setUploadBusy(false);
+          if (this.universalFileInput) this.universalFileInput.value = '';
+        }
+      } else {
+        // Run CSV or ICS File Parser
+        if (!window.ScheduleParser) {
+          alert(_t('alertParserLoading', "Schedule parser module is loading. Please select your file again."));
+          this.setUploadBusy(false);
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = (evt) => {
+          const content = evt.target.result || '';
+          try {
+            let parsedEvents = [];
+            const upperContent = content.toUpperCase();
+            const isICS = fileName.endsWith('.ics') || upperContent.includes('BEGIN:VCALENDAR') || upperContent.includes('BEGIN:VEVENT');
+
+            if (isICS) {
+               parsedEvents = window.ScheduleParser.parseICS(content);
+               if (parsedEvents.length === 0) {
+                 alert(_t('alertNoIcsClasses', "No classes found in this ICS file."));
+                 return;
+               }
+               this.importClassesDirectly(parsedEvents);
+            } else {
+               parsedEvents = window.ScheduleParser.parseCSV(content);
+               if (parsedEvents.length === 0) {
+                 alert(_t('alertNoCsvClasses', "No readable classes found in CSV."));
+                 return;
+               }
+               this.handleCSVImportWithOCC(parsedEvents);
+            }
+          } catch (err) {
+            console.error("File parsing error:", err);
+            alert(_t('alertParseError', { err: err.message || 'Check file format' }));
+          } finally {
+            this.setUploadBusy(false);
+          }
+        };
+        reader.onerror = () => {
+          this.setUploadBusy(false);
+        };
+        reader.readAsText(file);
+        if (this.universalFileInput) this.universalFileInput.value = '';
+      }
+    };
+
     if (this.universalFileInput) {
       this.universalFileInput.addEventListener('change', async (e) => {
         if (e.target.files && e.target.files[0]) {
-          const file = e.target.files[0];
-          const fileName = file.name.toLowerCase();
-          const isImage = file.type.startsWith('image/') || /\.(png|jpe?g|webp|gif|bmp)$/i.test(fileName);
+          await this.processUniversalScheduleFile(e.target.files[0]);
+        }
+      });
+    }
 
-          this.setUploadBusy(true);
+    // Global Clipboard Paste (Ctrl+V / Cmd+V screenshot) & Drag-and-Drop Schedule Import
+    if (!this._ocrPasteAndDropBound) {
+      this._ocrPasteAndDropBound = true;
 
-          if (isImage) {
-            // Run AI Screenshot Scanner
-            const scanErrorAlert = document.getElementById('scan-error-alert');
-            if (scanErrorAlert) scanErrorAlert.classList.add('hidden');
-
-            if (this.aiScanOverlay) this.aiScanOverlay.classList.add('active');
-            if (this.ocrLoadingBar) this.ocrLoadingBar.classList.remove('hidden');
-            if (this.ocrParsingToast) {
-              this.ocrParsingToast.classList.remove('hidden');
-              if (this.ocrParsingToastText) this.ocrParsingToastText.innerText = _t('ocrStep1', "Reading timetable image...");
-            }
-            let extracted = [];
-            try {
-              const provider = 'gemini';
-              const apiKey = (
-                document.getElementById('input-gemini-api-key')?.value ||
-                document.getElementById('fb-api-key')?.value ||
-                localStorage.getItem('schedully_custom_gemini_key') ||
-                ''
-              ).trim();
-              
-              const scanResult = await window.ocrParser.scanWithCloudAPI(file, provider, apiKey, (msg) => {
-                if (this.ocrLoadingText) this.ocrLoadingText.innerText = msg;
-                if (this.ocrParsingToastText) this.ocrParsingToastText.innerText = msg;
-              });
-              
-              extracted = Array.isArray(scanResult) ? scanResult : (scanResult.courses || []);
-              const detectedLang = scanResult.detectedLanguage || 'Japanese';
-              const hasNonEnglish = (scanResult.hasNonEnglishText !== undefined) ? scanResult.hasNonEnglishText : true;
-
-              if (!extracted || extracted.length === 0) {
-                const scanErrorAlert = document.getElementById('scan-error-alert');
-                const scanErrorTitle = document.getElementById('scan-error-title');
-                const scanErrorDesc = document.getElementById('scan-error-desc');
-                if (scanErrorAlert) {
-                  scanErrorAlert.classList.remove('hidden');
-                  if (scanErrorTitle) scanErrorTitle.innerText = _t('importFailedUnreadableTitle', "Import Failed: Image Unreadable");
-                  if (scanErrorDesc) scanErrorDesc.innerText = _t('importFailedUnreadableDesc', "Could not recognize timetable text in this image. Please ensure the image is clear.");
-                }
-                return;
-              }
-
-              const isPeriodBased = (scanResult && scanResult.isPeriodBased !== undefined) ? Boolean(scanResult.isPeriodBased) : extracted.some(c => c.periodNumber !== undefined && c.periodNumber !== null && c.periodNumber !== '');
-              const gridBounds = { gridStartHour: scanResult?.gridStartHour, gridEndHour: scanResult?.gridEndHour };
-              if (hasNonEnglish || isPeriodBased || (detectedLang && detectedLang.toLowerCase() !== 'english')) {
-                this.showOcrLanguageModal(extracted, detectedLang, isPeriodBased, hasNonEnglish, gridBounds);
-              } else {
-                const fullDetailCourses = extracted.map(c => {
-                  const rawCode = (c.code || c.title || '').trim();
-                  const hasGenuineCode = /^[A-Z]{2,5}\s*\d{2,4}[A-Z]?$/i.test(rawCode);
-                  return {
-                    ...c,
-                    title: c.title || rawCode,
-                    code: hasGenuineCode ? rawCode : (c.title || rawCode)
-                  };
-                });
-                this.importClassesDirectly(fullDetailCourses, gridBounds);
-              }
-            } catch (err) {
-              console.error("Scanner Error (Internal):", err);
-              const scanErrorAlert = document.getElementById('scan-error-alert');
-              const scanErrorTitle = document.getElementById('scan-error-title');
-              const scanErrorDesc = document.getElementById('scan-error-desc');
-              if (scanErrorAlert) {
-                scanErrorAlert.classList.remove('hidden');
-                if (scanErrorTitle) scanErrorTitle.innerText = _t('importUnavailableTitle', "Import Temporarily Unavailable");
-                
-                const rawMsg = (err && err.message) ? err.message : '';
-                // Friendly, clean messaging without AI buzzwords
-                if (rawMsg.includes('429') || rawMsg.toLowerCase().includes('quota') || rawMsg.toLowerCase().includes('rate limit')) {
-                  if (scanErrorDesc) scanErrorDesc.innerText = _t('importTrafficDesc', "High server traffic right now. Please wait a moment and try again.");
-                } else if (rawMsg.toLowerCase().includes('clear') || rawMsg.toLowerCase().includes('unreadable')) {
-                  if (scanErrorDesc) scanErrorDesc.innerText = _t('importFailedUnreadableDesc', "Could not detect timetable text. Please ensure the image is clear and well-lit.");
-                } else {
-                  if (scanErrorDesc) scanErrorDesc.innerText = _t('importMaintenanceDesc', "Schedule reader is undergoing quick maintenance. Please try again shortly.");
-                }
-              }
-            } finally {
-              if (this.aiScanOverlay) this.aiScanOverlay.classList.remove('active');
-              if (this.ocrLoadingBar) this.ocrLoadingBar.classList.add('hidden');
-              if (this.ocrParsingToast) this.ocrParsingToast.classList.add('hidden');
-              this.setUploadBusy(false);
-              e.target.value = '';
-            }
-          } else {
-            // Run CSV or ICS File Parser
-            if (!window.ScheduleParser) {
-              alert(_t('alertParserLoading', "Schedule parser module is loading. Please select your file again."));
-              this.setUploadBusy(false);
+      document.addEventListener('paste', (e) => {
+        const activeEl = document.activeElement;
+        if (activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA' || activeEl.isContentEditable)) {
+          return;
+        }
+        const items = e.clipboardData?.items;
+        if (!items) return;
+        for (let i = 0; i < items.length; i++) {
+          const item = items[i];
+          if (item.kind === 'file' && (item.type.startsWith('image/') || item.type === 'application/pdf')) {
+            const pastedFile = item.getAsFile();
+            if (pastedFile) {
+              e.preventDefault();
+              this.processUniversalScheduleFile(pastedFile);
               return;
             }
-            const reader = new FileReader();
-            reader.onload = (evt) => {
-              const content = evt.target.result || '';
-              try {
-                let parsedEvents = [];
-                const upperContent = content.toUpperCase();
-                const isICS = fileName.endsWith('.ics') || upperContent.includes('BEGIN:VCALENDAR') || upperContent.includes('BEGIN:VEVENT');
-
-                if (isICS) {
-                   parsedEvents = window.ScheduleParser.parseICS(content);
-                   if (parsedEvents.length === 0) {
-                     alert(_t('alertNoIcsClasses', "No classes found in this ICS file."));
-                     return;
-                   }
-                   this.importClassesDirectly(parsedEvents);
-                } else {
-                   parsedEvents = window.ScheduleParser.parseCSV(content);
-                   if (parsedEvents.length === 0) {
-                     alert(_t('alertNoCsvClasses', "No readable classes found in CSV."));
-                     return;
-                   }
-                   this.handleCSVImportWithOCC(parsedEvents);
-                }
-              } catch (err) {
-                console.error("File parsing error:", err);
-                alert(_t('alertParseError', { err: err.message || 'Check file format' }));
-              } finally {
-                this.setUploadBusy(false);
-              }
-            };
-            reader.onerror = () => {
-              this.setUploadBusy(false);
-            };
-            reader.readAsText(file);
-            this.universalFileInput.value = '';
           }
+        }
+      });
+
+      const stageDropZone = document.getElementById('main-stage') || document.body;
+      stageDropZone.addEventListener('dragover', (e) => {
+        if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files')) {
+          e.preventDefault();
+          e.dataTransfer.dropEffect = 'copy';
+        }
+      });
+      stageDropZone.addEventListener('drop', (e) => {
+        if (!e.dataTransfer || !e.dataTransfer.files || e.dataTransfer.files.length === 0) return;
+        const droppedFile = e.dataTransfer.files[0];
+        if (!droppedFile) return;
+        const fname = (droppedFile.name || '').toLowerCase();
+        const isFont = /\.(ttf|otf|woff2?)$/i.test(fname);
+        if (isFont && typeof this.handleFontUpload === 'function') {
+          e.preventDefault();
+          this.handleFontUpload(droppedFile);
+          return;
+        }
+        const isSupportedSchedule = droppedFile.type.startsWith('image/') ||
+          droppedFile.type === 'application/pdf' ||
+          /\.(png|jpe?g|webp|gif|bmp|pdf|csv|ics)$/i.test(fname);
+        if (isSupportedSchedule) {
+          e.preventDefault();
+          this.processUniversalScheduleFile(droppedFile);
         }
       });
     }
@@ -11454,14 +11721,14 @@ class SchedullyApp {
           }
         });
 
-        // Filter the master list with flexible group matching
+        // Filter the master list with normalized group matching ('Default' matches empty c.group === '')
         const filteredEvents = this.pendingCsvClasses.filter(c => {
           if (courseCodesInModal.has(c.code)) {
-             if (!selectedOCCs[c.code]) return false; // User deselected this subject! Drop it.
-             const cGroupNorm = (c.group || '').trim().toLowerCase();
+             if (!selectedOCCs[c.code]) return false;
+             const cGroupNorm = ((c.group || '').trim() || 'Default').toLowerCase();
              return cGroupNorm === selectedOCCs[c.code];
           }
-          return true; // Not in modal (shouldn't happen, but safe fallback)
+          return true;
         });
 
         this.importClassesDirectly(filteredEvents);
@@ -11584,7 +11851,11 @@ class SchedullyApp {
         }
         if (this.pendingOcrResult) {
           const isPeriodBased = Boolean(this.pendingOcrResult.isPeriodBased);
-          const scheduleMap = PERIOD_SCHEDULES[this.selectedOcrPeriodPreset] || PERIOD_SCHEDULES['90m-900'];
+          const allSchedules = typeof this.getCanonicalPeriodSchedules === 'function'
+            ? this.getCanonicalPeriodSchedules()
+            : PERIOD_SCHEDULES;
+          const scheduleMap = allSchedules[this.selectedOcrPeriodPreset] || allSchedules['90m-900'];
+          let maxDetectedPeriod = 0;
           const courses = this.pendingOcrResult.courses.map(c => {
             const isTranslated = (this.selectedOcrLangChoice === 'translated');
             const mappedTitle = isTranslated ? (c.translatedTitle || c.title) : (c.originalTitle || c.title);
@@ -11598,8 +11869,13 @@ class SchedullyApp {
             let sTime = c.startTime;
             let eTime = c.endTime;
 
-            // Only apply PERIOD_SCHEDULES mapping if the schedule was detected as period-based OR user explicitly chose period axis
-            if (isPeriodBased && c.periodNumber && scheduleMap[c.periodNumber]) {
+            if (c.periodNumber !== undefined && c.periodNumber !== null && c.periodNumber !== '') {
+              const pNum = parseInt(c.periodNumber, 10);
+              if (!isNaN(pNum)) maxDetectedPeriod = Math.max(maxDetectedPeriod, pNum);
+            }
+
+            // Map period numbers to canonical clock times for the chosen preset
+            if (isPeriodBased && c.periodNumber && scheduleMap && scheduleMap[c.periodNumber]) {
               sTime = scheduleMap[c.periodNumber].start;
               eTime = scheduleMap[c.periodNumber].end;
             }
@@ -11614,7 +11890,13 @@ class SchedullyApp {
           });
 
           this.axisMode = this.selectedOcrAxisMode || (isPeriodBased ? 'period' : 'time');
+          if (this.axisMode === 'period' && maxDetectedPeriod > (parseInt(this.gridPeriodCount, 10) || 6)) {
+            this.gridPeriodCount = Math.min(12, maxDetectedPeriod);
+          }
           this.importClassesDirectly(courses, this.pendingOcrResult.gridBounds);
+          if (typeof window.showToast === 'function') {
+            window.showToast(_t('toastOcrScanSuccess', 'Timetable scanned & imported!'), 'success', 3200);
+          }
           this.pendingOcrResult = null;
         }
       });
@@ -11664,17 +11946,18 @@ class SchedullyApp {
           const fileToScan = this.pendingScanFile;
           this.pendingScanFile = null;
           this.setUploadBusy(true);
-          if (this.ocrLoadingBar) this.ocrLoadingBar.classList.remove('hidden');
-          if (this.ocrLoadingText) this.ocrLoadingText.innerText = _t('ocrStep1', "Reading timetable image...");
-          if (this.ocrParsingToast) {
-            this.ocrParsingToast.classList.remove('hidden');
-            if (this.ocrParsingToastText) this.ocrParsingToastText.innerText = _t('ocrStep1', "Reading timetable image...");
+          if (typeof this.updateOcrScanProgressHUD === 'function') {
+            this.updateOcrScanProgressHUD(true, _t('ocrStep1', "Reading timetable image..."), { step: 1, total: 5, percent: 12 });
           }
           try {
-            const scanResult = await window.ocrParser.scanWithCloudAPI(fileToScan, 'gemini', rawKey, (msg) => {
-              if (this.ocrLoadingText) this.ocrLoadingText.innerText = msg;
-              if (this.ocrParsingToastText) this.ocrParsingToastText.innerText = msg;
+            const scanResult = await window.ocrParser.scanWithCloudAPI(fileToScan, 'gemini', rawKey, (msg, meta) => {
+              if (typeof this.updateOcrScanProgressHUD === 'function') {
+                this.updateOcrScanProgressHUD(true, msg, meta);
+              }
             });
+            if (typeof this.updateOcrScanProgressHUD === 'function') {
+              this.updateOcrScanProgressHUD(true, _t('ocrStep5', "Finalizing timetable..."), { step: 5, total: 5, percent: 100 });
+            }
             const extracted = Array.isArray(scanResult) ? scanResult : (scanResult.courses || []);
             const detectedLang = scanResult.detectedLanguage || 'English';
             const hasNonEnglish = (scanResult && scanResult.hasNonEnglishText !== undefined) ? scanResult.hasNonEnglishText : (detectedLang.toLowerCase() !== 'english');
@@ -11685,13 +11968,20 @@ class SchedullyApp {
                 this.showOcrLanguageModal(extracted, detectedLang, isPeriodBased, hasNonEnglish, gridBounds);
               } else {
                 this.importClassesDirectly(extracted, gridBounds);
+                if (typeof window.showToast === 'function') {
+                  window.showToast(_t('toastOcrScanSuccess', 'Timetable scanned & imported!'), 'success', 3400);
+                }
               }
             }
           } catch (err) {
             console.error("Scan error after key save:", err);
+            if (typeof window.showToast === 'function') {
+              window.showToast(err?.message || _t('importMaintenanceDesc', 'Schedule reader is undergoing quick maintenance. Please try again shortly.'), 'error', 5200);
+            }
           } finally {
-            if (this.ocrLoadingBar) this.ocrLoadingBar.classList.add('hidden');
-            if (this.ocrParsingToast) this.ocrParsingToast.classList.add('hidden');
+            if (typeof this.updateOcrScanProgressHUD === 'function') {
+              this.updateOcrScanProgressHUD(false);
+            }
             this.setUploadBusy(false);
           }
         }
@@ -11752,18 +12042,71 @@ class SchedullyApp {
       });
     }
 
-    // Auto-Resolve Clash Button
+    // Smart Auto-Resolve Clash Engine (Resolves ALL overlaps onto conflict-free slots + Undo + Non-Blocking Toast)
     this.btnAutoResolve?.addEventListener('click', () => {
       const clashes = window.timetableEngine?.detectClashes ? window.timetableEngine.detectClashes(this.classes) : [];
-      if (clashes.length > 0) {
-        const target = clashes[0].c2;
-        target.day = 'Friday';
-        target.startTime = '14:00';
-        target.endTime = '16:00';
-        delete target.isClashing;
-        this.ignoreClashes = false;
-        this.renderAll();
-        alert(_t('alertClashResolved', "⚠️ Clash Auto-Resolved! Shifted overlapping slot to Friday 2:00 PM."));
+      if (clashes.length === 0) return;
+
+      this.recordHistoryState();
+      const candidateDays = (Array.isArray(this.activeDays) && this.activeDays.length > 0)
+        ? this.activeDays
+        : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+      const startBound = Math.max(7, parseInt(this.gridStartHour, 10) || 8);
+      const endBound = Math.min(22, parseInt(this.gridEndHour, 10) || 18);
+
+      let safetyGuard = 0;
+      let resolvedCount = 0;
+      while (safetyGuard < 25) {
+        safetyGuard++;
+        const currentClashes = window.timetableEngine.detectClashes(this.classes);
+        if (currentClashes.length === 0) break;
+
+        const target = currentClashes[0].c2;
+        const durMin = this.getCourseDurationMinutes(target);
+        let placed = false;
+
+        for (const day of candidateDays) {
+          for (let h = startBound; h <= endBound; h++) {
+            for (const m of [0, 30]) {
+              const candStartM = h * 60 + m;
+              const candEndM = candStartM + durMin;
+              if (candEndM > Math.max(endBound * 60, 20 * 60)) continue;
+
+              const hasOverlap = this.classes.some(other => {
+                if (!other || other === target) return false;
+                if (window.timetableEngine.normalizeDayCode(other.day) !== day) return false;
+                const os = window.timetableEngine.timeToMinutes(other.startTime);
+                let oe = window.timetableEngine.timeToMinutes(other.endTime);
+                if (oe <= os && (other.endTime === '00:00' || other.endTime === '24:00')) oe = 1440;
+                return candStartM < oe && os < candEndM;
+              });
+
+              if (!hasOverlap) {
+                target.day = day;
+                target.startTime = `${String(Math.floor(candStartM / 60)).padStart(2, '0')}:${String(candStartM % 60).padStart(2, '0')}`;
+                target.endTime = candEndM >= 1440
+                  ? '24:00'
+                  : `${String(Math.floor(candEndM / 60)).padStart(2, '0')}:${String(candEndM % 60).padStart(2, '0')}`;
+                delete target.isClashing;
+                placed = true;
+                resolvedCount++;
+                break;
+              }
+            }
+            if (placed) break;
+          }
+          if (placed) break;
+        }
+        if (!placed) break;
+      }
+
+      this.ignoreClashes = false;
+      this.updateHistoryButtonUI();
+      this._stagePending(true);
+      this.renderAll();
+      if (window.soundFX) window.soundFX.play('success');
+      if (typeof window.showToast === 'function') {
+        window.showToast(_t('alertClashResolved', 'Clash auto-resolved to an open time slot!'), 'success', 3400);
       }
     });
 
@@ -11968,14 +12311,19 @@ class SchedullyApp {
           nativeH = originalCanvas.offsetHeight || 690;
         }
       } else if (isWatch) {
+        // Match exact live CSS dimensions in styles.css (lines 5021-5115) for 1:1 Watch export fidelity
         if (originalCanvas.classList.contains('watch-shape-band') || ratio === 'android' || ratio === 'band') {
-          nativeW = 200; nativeH = 380; // Smart Band Format (1:1.9)
+          nativeW = originalCanvas.offsetWidth || 220;
+          nativeH = originalCanvas.offsetHeight || 418;
         } else if (originalCanvas.classList.contains('watch-shape-capsule') || ratio === 'ios' || ratio === 'capsule') {
-          nativeW = 200; nativeH = 500; // Pill Capsule Format (1:2.5)
+          nativeW = originalCanvas.offsetWidth || 195;
+          nativeH = originalCanvas.offsetHeight || 440;
         } else if (originalCanvas.classList.contains('watch-shape-round') || ratio === 'standard' || ratio === 'round') {
-          nativeW = 440; nativeH = 440; // Round Circular Format (1:1)
+          nativeW = originalCanvas.offsetWidth || 340;
+          nativeH = originalCanvas.offsetHeight || 340;
         } else {
-          nativeW = 410; nativeH = 502; // Squircle Format (4:5)
+          nativeW = originalCanvas.offsetWidth || 320;
+          nativeH = originalCanvas.offsetHeight || 390;
         }
       } else if (isPaper) {
         nativeW = 720;
@@ -12110,26 +12458,31 @@ class SchedullyApp {
         cloneGrid.style.setProperty('grid-template-columns', liveGridCols, 'important');
       }
 
-      // Apply resolved font-family directly onto every text element to prevent
-      // fallback to system fonts inside the rasterizer's detached document context
+      // Apply resolved font-family directly onto every text element (including Watch Glance cards)
       clone.querySelectorAll(
         '.exact-card-code, .exact-card-type, .exact-card-room, .exact-card-lecturer,' +
         '.exact-card-group, .exact-card-time, .exact-grid-cell-header, .exact-grid-cell-time,' +
-        '.exact-grid-cell-time span, .lock-grid-title-bar, #lock-title-text, #lock-trademark-text'
+        '.exact-grid-cell-time span, .lock-grid-title-bar, #lock-title-text, #lock-trademark-text,' +
+        '.watch-card-title, .watch-card-time-num, .watch-venue-badge, .watch-type-badge, .watch-submeta-item'
       ).forEach(el => {
         el.style.setProperty('font-family', resolvedFont, 'important');
       });
 
-      // Hide clock/date lockscreen widget while preserving exact layout height & Y-positioning
+      // On Phone/Tablet lockscreens, hide clock/date widget (since the real OS lockscreen draws its own clock),
+      // while on Smartwatch Glance faces keep the watch header visible and hide interactive day/page pills!
       const lockHeader = clone.querySelector('#phone-lock-header');
-      if (lockHeader) {
+      if (lockHeader && !isWatch) {
         lockHeader.style.setProperty('visibility', 'hidden', 'important');
         lockHeader.style.setProperty('opacity', '0', 'important');
-
+      }
+      if (isWatch) {
+        clone.querySelectorAll('#watch-nav-bar, #watch-day-selector, #watch-page-selector').forEach(el => {
+          el.style.setProperty('display', 'none', 'important');
+        });
       }
 
       // Completely remove hardware buttons, camera notch, straps, and nav bar from exported wallpaper
-      clone.querySelectorAll('.side-btn, .watch-strap, .watch-strap-top, .watch-strap-bottom, .phone-camera-dot, .phone-nav-bar, .phone-home-indicator, .phone-status-bar').forEach(el => {
+      clone.querySelectorAll('.side-btn, .watch-crown, .watch-side-button, .watch-speaker, .watch-strap, .watch-strap-top, .watch-strap-bottom, .phone-camera-dot, .phone-nav-bar, .phone-home-indicator, .phone-status-bar').forEach(el => {
         el.style.setProperty('display', 'none', 'important');
       });
 
@@ -12713,10 +13066,11 @@ class SchedullyApp {
         if (fsEl) fsEl.value = this.fontSizeVal;
       }
 
-      // 4. Clock Format
+      // 4. Clock Format (Normalize '12-hour' / '24-hour' legacy strings to canonical '12' / '24')
       if (settings.clockFormat) {
-        this.clockFormat = settings.clockFormat;
-        document.querySelectorAll('#toggle-clock-type .pill-btn, #toggle-floating-clock-type .pill-btn').forEach(b => {
+        this.clockFormat = String(settings.clockFormat).startsWith('24') ? '24' : '12';
+        this.clockType = this.clockFormat;
+        document.querySelectorAll('#toggle-clock-type .pill-btn, #toggle-floating-clock-type .pill-btn, #toggle-floating-wizard-clock-type .pill-btn').forEach(b => {
           b.classList.toggle('active', b.getAttribute('data-val') === this.clockFormat);
         });
       }
@@ -12752,7 +13106,7 @@ class SchedullyApp {
         this.applyFontFamily(settings.fontFamily, null, true);
       }
 
-      // 7. Timetable Opacity (Scoped: All / Grid / Header / Cards)
+      // 7. Timetable Opacity (Scoped: All / Grid / Header / Cards / Title / Trademark)
       if (settings.timetableOpacityAll !== undefined && this.setTimetableOpacityAll) {
         this.setTimetableOpacityAll(Number(settings.timetableOpacityAll));
       } else if (settings.timetableOpacity !== undefined && this.setTimetableOpacity) {
@@ -12766,6 +13120,12 @@ class SchedullyApp {
       }
       if (settings.timetableOpacityCards !== undefined && this.setTimetableOpacityCards) {
         this.setTimetableOpacityCards(Number(settings.timetableOpacityCards));
+      }
+      if (settings.timetableOpacityTitle !== undefined && this.setTimetableOpacityTitle) {
+        this.setTimetableOpacityTitle(Number(settings.timetableOpacityTitle), false);
+      }
+      if (settings.timetableOpacityTrademark !== undefined && this.setTimetableOpacityTrademark) {
+        this.setTimetableOpacityTrademark(Number(settings.timetableOpacityTrademark), false);
       }
 
       // 8. Title
@@ -12843,21 +13203,26 @@ class SchedullyApp {
       if (settings.axisMode) {
         this.axisMode = (settings.axisMode === 'both' || settings.axisMode === 'period') ? 'period' : 'time';
         try { localStorage.setItem('schedully_axis_mode', this.axisMode); } catch (e) {}
-        document.querySelectorAll('#toggle-axis-mode .pill-btn').forEach(b => {
+        document.querySelectorAll('#toggle-axis-mode .pill-btn, #toggle-floating-axis-mode .pill-btn, #toggle-floating-wizard-axis-mode .pill-btn').forEach(b => {
           b.classList.toggle('active', b.getAttribute('data-val') === this.axisMode);
         });
         if (typeof this.updateCourseFormMode === 'function') this.updateCourseFormMode();
       }
       if (settings.gridPeriodCount) {
         this.gridPeriodCount = Number(settings.gridPeriodCount);
-        const totalPeriodsSelect = document.getElementById('grid-total-periods-select');
-        if (totalPeriodsSelect) totalPeriodsSelect.value = String(this.gridPeriodCount);
+        ['grid-total-periods-select', 'floating-grid-total-periods', 'floating-wizard-grid-total-periods'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.value = String(this.gridPeriodCount);
+        });
       }
       if (settings.selectedOcrPeriodPreset) {
         this.selectedOcrPeriodPreset = settings.selectedOcrPeriodPreset;
-        const presetSelect = document.getElementById('grid-period-preset-select');
-        if (presetSelect) presetSelect.value = this.selectedOcrPeriodPreset;
+        ['grid-period-preset-select', 'floating-grid-period-preset', 'floating-wizard-grid-period-preset'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.value = this.selectedOcrPeriodPreset;
+        });
       }
+      if (typeof this.syncDaysAndTimeControlsUI === 'function') this.syncDaysAndTimeControlsUI();
 
       // 12. App-wide Cloud Preferences (Language, Time Mode, Screen Ratio, Device, Lock UI)
       if (settings.language && window.SchedullyI18n && typeof window.SchedullyI18n.setLanguage === 'function') {
@@ -12971,12 +13336,14 @@ class SchedullyApp {
       // 13b. Font Shadows, Grid Borders, Side Sliders, Sounds & Haptics
       if (settings.fontShadow !== undefined) {
         try { localStorage.setItem('schedully_font_shadow', settings.fontShadow ? 'yes' : 'no'); } catch (e) {}
-        const fontShadowToggle = document.getElementById('toggle-font-shadow');
-        if (fontShadowToggle) {
-          fontShadowToggle.querySelectorAll('.pill-btn').forEach(b => {
-            b.classList.toggle('active', b.getAttribute('data-val') === (settings.fontShadow ? 'yes' : 'no'));
-          });
-        }
+        ['toggle-font-shadow', 'toggle-floating-font-shadow'].forEach(tid => {
+          const fontShadowToggle = document.getElementById(tid);
+          if (fontShadowToggle) {
+            fontShadowToggle.querySelectorAll('.pill-btn').forEach(b => {
+              b.classList.toggle('active', b.getAttribute('data-val') === (settings.fontShadow ? 'yes' : 'no'));
+            });
+          }
+        });
         if (this.phoneCanvas) {
           this.phoneCanvas.classList.toggle('enable-text-shadow', !!settings.fontShadow);
         }
@@ -13323,22 +13690,29 @@ class SchedullyApp {
             cardCornerStyle: 'rounded',
             cardCornerRadiusVal: 6,
             currentMode: 'light',
-            currentPalette: 'nord',
+            currentPalette: 'indigo',
             gridWidthVal: 100,
             gridHeightVal: 49,
             gridYPosVal: 0,
             fontSizeVal: 9,
-            clockFormat: '12-hour',
+            clockFormat: '12',
             bgBlurEnabled: false,
             bgBlurIntensity: 10,
             fontFamily: 'default',
             timetableOpacity: 100,
+            timetableOpacityAll: 100,
+            timetableOpacityGrid: 100,
+            timetableOpacityHeader: 100,
+            timetableOpacityCards: 100,
+            timetableOpacityTitle: 100,
+            timetableOpacityTrademark: 100,
             showTitle: true,
             titleText: 'Untitled',
             showSideSliders: true,
             activeDays: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
             gridStartHour: 8,
-            gridEndHour: 20
+            gridEndHour: 20,
+            activeDevice: this.activeDevice || 'phone'
           };
 
           this.presets[key] = {
@@ -13389,7 +13763,6 @@ class SchedullyApp {
           this.removeWallpaper(true);
           if (this.phoneCanvas) {
             this.phoneCanvas.style.backgroundColor = '';
-            this.phoneCanvas.className = 'm3-phone-canvas';
           }
           this.applyHeaderColor('');
           this.applyFontColor('');
@@ -13400,22 +13773,29 @@ class SchedullyApp {
             cardCornerStyle: 'rounded',
             cardCornerRadiusVal: 6,
             currentMode: 'light',
-            currentPalette: 'nord',
+            currentPalette: 'indigo',
             gridWidthVal: 100,
             gridHeightVal: 49,
             gridYPosVal: 0,
             fontSizeVal: 9,
-            clockFormat: '12-hour',
+            clockFormat: '12',
             bgBlurEnabled: false,
             bgBlurIntensity: 10,
             fontFamily: 'default',
             timetableOpacity: 100,
+            timetableOpacityAll: 100,
+            timetableOpacityGrid: 100,
+            timetableOpacityHeader: 100,
+            timetableOpacityCards: 100,
+            timetableOpacityTitle: 100,
+            timetableOpacityTrademark: 100,
             showTitle: true,
             titleText: 'Untitled',
             showSideSliders: true,
             activeDays: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
             gridStartHour: 8,
-            gridEndHour: 20
+            gridEndHour: 20,
+            activeDevice: this.activeDevice || 'phone'
           };
           this.applyPresetSettings(freshSettings);
 
@@ -13637,22 +14017,29 @@ class SchedullyApp {
           cardCornerStyle: 'rounded',
           cardCornerRadiusVal: 6,
           currentMode: 'light',
-          currentPalette: 'nord',
+          currentPalette: 'indigo',
           gridWidthVal: 100,
           gridHeightVal: 49,
           gridYPosVal: 0,
           fontSizeVal: 9,
-          clockFormat: '12-hour',
+          clockFormat: '12',
           bgBlurEnabled: false,
           bgBlurIntensity: 10,
           fontFamily: 'default',
           timetableOpacity: 100,
+          timetableOpacityAll: 100,
+          timetableOpacityGrid: 100,
+          timetableOpacityHeader: 100,
+          timetableOpacityCards: 100,
+          timetableOpacityTitle: 100,
+          timetableOpacityTrademark: 100,
           showTitle: true,
           titleText: 'Untitled',
           showSideSliders: true,
           activeDays: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
           gridStartHour: 8,
-          gridEndHour: 20
+          gridEndHour: 20,
+          activeDevice: 'phone'
         };
 
         // 1. Reset All Local Storage
@@ -13689,12 +14076,12 @@ class SchedullyApp {
         this.removeWallpaper(true);
         if (this.phoneCanvas) {
           this.phoneCanvas.style.backgroundColor = '';
-          this.phoneCanvas.className = 'm3-phone-canvas';
         }
         this.applyHeaderColor('');
         this.applyFontColor('');
-        this.currentPalette = 'nord';
+        this.currentPalette = 'indigo';
         this.currentMode = 'light';
+        this.switchDevice('phone', false);
         this.applyThemeEngine();
 
         const freshStarterClasses = [];
@@ -13768,12 +14155,12 @@ class SchedullyApp {
         this.removeWallpaper(true);
         if (this.phoneCanvas) {
           this.phoneCanvas.style.backgroundColor = '';
-          this.phoneCanvas.className = 'm3-phone-canvas';
         }
         this.applyHeaderColor('');
         this.applyFontColor('');
-        this.currentPalette = 'nord';
+        this.currentPalette = 'indigo';
         this.currentMode = 'light';
+        this.switchDevice('phone', false);
         this.applyThemeEngine();
 
         const freshSettings = this.getPresetSettings();
@@ -14100,7 +14487,7 @@ class SchedullyApp {
       fontScaleTitle: this.fontScaleTitle !== undefined ? this.fontScaleTitle : 1.0,
       fontScaleTrademark: this.fontScaleTrademark !== undefined ? this.fontScaleTrademark : 1.0,
       fontSizeVal: this.gridFontSizeVal || this.fontSizeVal || 9,
-      clockFormat: this.clockFormat || '12-hour',
+      clockFormat: String(this.clockFormat || '12').startsWith('24') ? '24' : '12',
       bgBlurEnabled: !!this.bgBlurEnabled,
       bgBlurIntensity: this.bgBlurIntensity !== undefined ? this.bgBlurIntensity : 10,
       wallpaperDimIntensity: this.wallpaperDimIntensity !== undefined ? this.wallpaperDimIntensity : 0,
@@ -14110,6 +14497,9 @@ class SchedullyApp {
       timetableOpacityGrid: this.timetableOpacityGrid !== undefined ? this.timetableOpacityGrid : 100,
       timetableOpacityHeader: this.timetableOpacityHeader !== undefined ? this.timetableOpacityHeader : 100,
       timetableOpacityCards: this.timetableOpacityCards !== undefined ? this.timetableOpacityCards : 100,
+      timetableOpacityTitle: this.timetableOpacityTitle !== undefined ? this.timetableOpacityTitle : 100,
+      timetableOpacityTrademark: this.timetableOpacityTrademark !== undefined ? this.timetableOpacityTrademark : 100,
+      themeStyle: localStorage.getItem('schedully_theme_style') || 'default',
       showTitle: this.showTitle !== undefined ? this.showTitle : true,
       titleText: this.timetableTitleText || 'Untitled',
       showTrademark: this.showTrademark || false,
@@ -14403,11 +14793,16 @@ class SchedullyApp {
         }
       }
 
+      const parsedPeriod = (c.periodNumber !== undefined && c.periodNumber !== null && c.periodNumber !== '')
+        ? parseInt(c.periodNumber, 10)
+        : undefined;
+
       return {
-        id: Date.now() + i,
+        id: `${Date.now()}_${i}_${Math.random().toString(36).slice(2, 6)}`,
         code: c.code,
         title: c.title,
         day: normalizeDay(c.day),
+        periodNumber: (!isNaN(parsedPeriod) && parsedPeriod >= 1) ? parsedPeriod : undefined,
         startTime: sTime,
         endTime: eTime,
         type: c.type || '',
@@ -14834,6 +15229,10 @@ class SchedullyApp {
 
     this.renderTimetableGrid();
     this.renderClassList();
+    if (typeof this.setupWatchGlanceEvents === 'function') this.setupWatchGlanceEvents();
+    if (this.activeDevice === 'watch' && typeof this.renderWatchGlance === 'function') {
+      this.renderWatchGlance();
+    }
   }
 
   renderTimetableGrid() {
@@ -14960,44 +15359,12 @@ class SchedullyApp {
       const currentLang = window.SchedullyI18n ? window.SchedullyI18n.resolveLangCode(window.SchedullyI18n.currentLang) : 'ja';
       const periodSuffix = (currentLang === 'ja') ? '限' : (currentLang === 'ko' ? '교시' : (currentLang === 'zh-cn' ? '节' : (currentLang === 'zh-tw' ? '節' : '')));
       
-      const activePresetKey = this.selectedOcrPeriodPreset || '90m-900';
-      const periodSchedules = {
-        '90m-900': {
-          1: { start: '09:00', end: '10:30' },
-          2: { start: '10:40', end: '12:10' },
-          3: { start: '13:00', end: '14:30' },
-          4: { start: '14:40', end: '16:10' },
-          5: { start: '16:20', end: '17:50' },
-          6: { start: '18:00', end: '19:30' },
-          7: { start: '19:40', end: '21:10' }
-        },
-        '90m-850': {
-          1: { start: '08:50', end: '10:20' },
-          2: { start: '10:30', end: '12:00' },
-          3: { start: '12:50', end: '14:20' },
-          4: { start: '14:30', end: '16:00' },
-          5: { start: '16:10', end: '17:40' },
-          6: { start: '17:50', end: '19:20' },
-          7: { start: '19:30', end: '21:00' }
-        },
-        '50m-school': {
-          1: { start: '08:30', end: '09:20' },
-          2: { start: '09:30', end: '10:20' },
-          3: { start: '10:40', end: '11:30' },
-          4: { start: '11:40', end: '12:30' },
-          5: { start: '13:30', end: '14:20' },
-          6: { start: '14:30', end: '15:20' },
-          7: { start: '15:30', end: '16:20' }
-        }
-      };
-
-      const defaultSchedule = periodSchedules[activePresetKey] || periodSchedules['90m-900'];
-
       for (let p = 1; p <= periodCount; p++) {
-        const slotData = defaultSchedule[p] || { start: `${p + 8}:00`, end: `${p + 9}:30` };
+        const slotData = this.getPeriodTimeSlot(p);
         const label = periodSuffix ? `${p}${periodSuffix}` : `${p}`;
         timeSlots.push({
           period: p,
+          periodIndex: p,
           hour: parseInt(slotData.start.split(':')[0], 10),
           topText: label,
           bottomText: '',
@@ -15055,7 +15422,7 @@ class SchedullyApp {
         if (this.globalCourseRoom && c.room) lCount++;
         if (this.globalCourseLecturer && c.lecturer) lCount++;
         if (this.globalCourseGroup && c.group) lCount++;
-        const shouldShowT = (c.displayTime !== undefined) ? c.displayTime : this.globalCardTimes;
+        const shouldShowT = (c.displayTime !== undefined) ? (c.displayTime !== false && c.displayTime !== 'no') : this.globalCardTimes;
         const cTimeMode = c.timeFormat || this.cardTimeDisplayType || 'start';
         if (shouldShowT) lCount += (cTimeMode === 'both' ? 2 : 1);
 
@@ -15142,10 +15509,24 @@ class SchedullyApp {
           const dayMatch = (cDay === day) || (cDay.slice(0, 3).toLowerCase() === day.slice(0, 3).toLowerCase());
           if (!dayMatch) return false;
           if (tObj.isPeriod) {
-            const pIdx = c.periodIndex !== undefined ? c.periodIndex : c.period;
-            if (pIdx !== undefined && pIdx !== null) {
-              return Number(pIdx) === tObj.periodIndex;
+            const pIdx = c.periodNumber !== undefined ? c.periodNumber : (c.periodIndex !== undefined ? c.periodIndex : c.period);
+            if (pIdx !== undefined && pIdx !== null && pIdx !== '') {
+              return Number(pIdx) === tObj.period;
             }
+            // Fallback for clock-time courses when user switches to Period Mode: match closest period slot!
+            const [csh, csm] = String(c.startTime || c.start || '09:00').split(':').map(Number);
+            const cStartM = (csh * 60) + (csm || 0);
+            let bestP = 1, bestDiff = Infinity;
+            for (let p = 1; p <= timeSlots.length; p++) {
+              const ps = this.getPeriodTimeSlot(p);
+              const [psh, psm] = ps.start.split(':').map(Number);
+              const diff = Math.abs(cStartM - ((psh * 60) + (psm || 0)));
+              if (diff < bestDiff) {
+                bestDiff = diff;
+                bestP = p;
+              }
+            }
+            return bestP === tObj.period;
           }
           const sTime = String(c.startTime || c.start || '08:00');
           const [sh] = sTime.split(':').map(Number);
@@ -15222,8 +15603,10 @@ class SchedullyApp {
           // Compute exact pixel height based on duration ratio
           const cardHeightPx = Math.max(16, durationHours * rowH);
 
-          // Course-level time display and format configuration (Individual Course is the Boss)
-          const shouldShowTime = (matched.displayTime !== undefined) ? matched.displayTime : this.globalCardTimes;
+          // Course-level time display and format configuration (Individual Course is the Boss; normalize 'no' string)
+          const shouldShowTime = (matched.displayTime !== undefined)
+            ? (matched.displayTime !== false && matched.displayTime !== 'no')
+            : this.globalCardTimes;
           const courseTimeMode = matched.timeFormat || this.cardTimeDisplayType || 'start';
 
           // Count active text lines per card
@@ -15483,9 +15866,8 @@ class SchedullyApp {
     this.requestGridRender();
   }
 
-  getPeriodTimeSlot(periodNumber) {
-    const activePresetKey = this.selectedOcrPeriodPreset || '90m-900';
-    const periodSchedules = {
+  getCanonicalPeriodSchedules() {
+    return {
       '90m-900': {
         1: { start: '09:00', end: '10:30' },
         2: { start: '10:40', end: '12:10' },
@@ -15493,7 +15875,12 @@ class SchedullyApp {
         4: { start: '14:40', end: '16:10' },
         5: { start: '16:20', end: '17:50' },
         6: { start: '18:00', end: '19:30' },
-        7: { start: '19:40', end: '21:10' }
+        7: { start: '19:40', end: '21:10' },
+        8: { start: '21:20', end: '22:50' },
+        9: { start: '22:55', end: '23:55' },
+        10: { start: '23:00', end: '23:55' },
+        11: { start: '23:10', end: '23:55' },
+        12: { start: '23:20', end: '23:59' }
       },
       '90m-850': {
         1: { start: '08:50', end: '10:20' },
@@ -15502,20 +15889,77 @@ class SchedullyApp {
         4: { start: '14:30', end: '16:00' },
         5: { start: '16:10', end: '17:40' },
         6: { start: '17:50', end: '19:20' },
-        7: { start: '19:30', end: '21:00' }
+        7: { start: '19:30', end: '21:00' },
+        8: { start: '21:10', end: '22:40' },
+        9: { start: '22:45', end: '23:55' },
+        10: { start: '23:00', end: '23:55' },
+        11: { start: '23:10', end: '23:55' },
+        12: { start: '23:20', end: '23:59' }
+      },
+      '90m-830': {
+        1: { start: '08:30', end: '10:00' },
+        2: { start: '10:10', end: '11:40' },
+        3: { start: '12:30', end: '14:00' },
+        4: { start: '14:10', end: '15:40' },
+        5: { start: '15:50', end: '17:20' },
+        6: { start: '17:30', end: '19:00' },
+        7: { start: '19:10', end: '20:40' },
+        8: { start: '20:50', end: '22:20' },
+        9: { start: '22:30', end: '23:55' },
+        10: { start: '23:00', end: '23:55' },
+        11: { start: '23:10', end: '23:55' },
+        12: { start: '23:20', end: '23:59' }
+      },
+      '90m-800': {
+        1: { start: '08:00', end: '09:30' },
+        2: { start: '09:40', end: '11:10' },
+        3: { start: '11:20', end: '12:50' },
+        4: { start: '13:40', end: '15:10' },
+        5: { start: '15:20', end: '16:50' },
+        6: { start: '17:00', end: '18:30' },
+        7: { start: '18:40', end: '20:10' },
+        8: { start: '20:20', end: '21:50' },
+        9: { start: '22:00', end: '23:30' },
+        10: { start: '23:00', end: '23:55' },
+        11: { start: '23:10', end: '23:55' },
+        12: { start: '23:20', end: '23:59' }
       },
       '50m-school': {
-        1: { start: '08:30', end: '09:20' },
-        2: { start: '09:30', end: '10:20' },
-        3: { start: '10:40', end: '11:30' },
-        4: { start: '11:40', end: '12:30' },
+        1: { start: '08:00', end: '08:50' },
+        2: { start: '09:00', end: '09:50' },
+        3: { start: '10:10', end: '11:00' },
+        4: { start: '11:10', end: '12:00' },
         5: { start: '13:30', end: '14:20' },
         6: { start: '14:30', end: '15:20' },
-        7: { start: '15:30', end: '16:20' }
+        7: { start: '15:40', end: '16:30' },
+        8: { start: '16:40', end: '17:30' },
+        9: { start: '18:00', end: '18:50' },
+        10: { start: '19:00', end: '19:50' },
+        11: { start: '20:00', end: '20:50' },
+        12: { start: '21:00', end: '21:50' }
+      },
+      '60m-standard': {
+        1: { start: '08:00', end: '09:00' },
+        2: { start: '09:00', end: '10:00' },
+        3: { start: '10:00', end: '11:00' },
+        4: { start: '11:00', end: '12:00' },
+        5: { start: '13:00', end: '14:00' },
+        6: { start: '14:00', end: '15:00' },
+        7: { start: '15:00', end: '16:00' },
+        8: { start: '16:00', end: '17:00' },
+        9: { start: '17:00', end: '18:00' },
+        10: { start: '18:00', end: '19:00' },
+        11: { start: '19:00', end: '20:00' },
+        12: { start: '20:00', end: '21:00' }
       }
     };
-    const defaultSchedule = periodSchedules[activePresetKey] || periodSchedules['90m-900'];
-    return defaultSchedule[periodNumber] || { start: `${periodNumber + 8}:00`, end: `${periodNumber + 9}:30` };
+  }
+
+  getPeriodTimeSlot(periodNumber) {
+    const activePresetKey = this.selectedOcrPeriodPreset || '90m-900';
+    const schedules = this.getCanonicalPeriodSchedules();
+    const defaultSchedule = schedules[activePresetKey] || schedules['90m-900'];
+    return defaultSchedule[periodNumber] || defaultSchedule[Math.min(12, Math.max(1, Number(periodNumber) || 1))] || { start: '09:00', end: '10:30' };
   }
 
   positionNudgeActionPill(courseId, shouldAnimate = true) {
@@ -15580,9 +16024,7 @@ class SchedullyApp {
 
     this.recordHistoryState();
 
-    const [sh, sm] = course.startTime.split(':').map(Number);
-    const [eh, em] = course.endTime.split(':').map(Number);
-    const durationMinutes = ((eh * 60) + (em || 0)) - ((sh * 60) + (sm || 0));
+    const durationMinutes = this.getCourseDurationMinutes(course);
 
     // Save undo state
     this.lastSwapUndoState = {
@@ -15606,21 +16048,24 @@ class SchedullyApp {
       const localizedTargetDay = window.SchedullyI18n ? window.SchedullyI18n.getDayName(targetDay) : targetDay;
       this.showSwapToast(_t('toastMovedPeriod', { code: course.code, day: localizedTargetDay, period: targetPeriod }));
     } else {
+      const [, sm] = (course.startTime || '08:00').split(':').map(Number);
       const targetHour = (typeof slotTarget === 'object' && slotTarget.hour !== undefined) ? slotTarget.hour : Number(slotTarget);
       const newStartH = targetHour;
       const newStartM = sm || 0;
-      const newStartTotalM = (newStartH * 60) + newStartM;
-      const newEndTotalM = newStartTotalM + Math.max(15, durationMinutes);
+      const newStartTotalM = Math.min(24 * 60 - 15, (newStartH * 60) + newStartM);
+      const newEndTotalM = Math.min(24 * 60, newStartTotalM + Math.max(15, durationMinutes));
 
-      const formatTimeStr = (totalM) => {
-        const h = Math.min(23, Math.floor(totalM / 60)).toString().padStart(2, '0');
-        const m = (totalM % 60).toString().padStart(2, '0');
+      const formatTimeStr = (totalM, isEnd = false) => {
+        if (isEnd && totalM >= 1440) return '24:00';
+        const clamped = Math.max(0, Math.min(23 * 60 + 59, totalM));
+        const h = Math.floor(clamped / 60).toString().padStart(2, '0');
+        const m = (clamped % 60).toString().padStart(2, '0');
         return `${h}:${m}`;
       };
 
       course.day = targetDay;
-      course.startTime = formatTimeStr(newStartTotalM);
-      course.endTime = formatTimeStr(newEndTotalM);
+      course.startTime = formatTimeStr(newStartTotalM, false);
+      course.endTime = formatTimeStr(newEndTotalM, true);
       if (course.periodNumber !== undefined && this.axisMode !== 'period') {
         delete course.periodNumber;
       }
@@ -15708,14 +16153,13 @@ class SchedullyApp {
 
     // STANDARD TIME MODE NUDGE (offset in minutes, e.g. +30 or -30)
     const offsetMinutes = offsetUnits;
-    const [sh, sm] = course.startTime.split(':').map(Number);
-    const [eh, em] = course.endTime.split(':').map(Number);
+    const [sh, sm] = (course.startTime || '08:00').split(':').map(Number);
     const startM = (sh * 60) + (sm || 0);
-    const endM = (eh * 60) + (em || 0);
-    const duration = Math.max(15, endM - startM);
+    const duration = this.getCourseDurationMinutes(course);
 
-    const newStartM = Math.max(0, Math.min(23 * 60, startM + offsetMinutes));
-    const newEndM = newStartM + duration;
+    const maxStartM = Math.max(0, 1440 - duration);
+    const newStartM = Math.max(0, Math.min(maxStartM, startM + offsetMinutes));
+    const newEndM = Math.min(1440, newStartM + duration);
 
     // Save undo state
     this.lastSwapUndoState = {
@@ -15725,14 +16169,16 @@ class SchedullyApp {
       prevEnd: course.endTime
     };
 
-    const formatTimeStr = (totalM) => {
-      const h = Math.min(23, Math.floor(totalM / 60)).toString().padStart(2, '0');
-      const m = (totalM % 60).toString().padStart(2, '0');
+    const formatTimeStr = (totalM, isEnd = false) => {
+      if (isEnd && totalM >= 1440) return '24:00';
+      const clamped = Math.max(0, Math.min(23 * 60 + 59, totalM));
+      const h = Math.floor(clamped / 60).toString().padStart(2, '0');
+      const m = (clamped % 60).toString().padStart(2, '0');
       return `${h}:${m}`;
     };
 
-    course.startTime = formatTimeStr(newStartM);
-    course.endTime = formatTimeStr(newEndM);
+    course.startTime = formatTimeStr(newStartM, false);
+    course.endTime = formatTimeStr(newEndM, true);
 
     this.showSwapToast(_t('toastShiftedTime', { code: course.code, delta: offsetMinutes > 0 ? '+30m' : '-30m', time: course.startTime }));
     this.onCourseScheduleChanged();
@@ -15789,15 +16235,17 @@ class SchedullyApp {
 
   getCourseDurationMinutes(c) {
     const [sh, sm] = (c.startTime || '08:00').split(':').map(Number);
-    const [eh, em] = (c.endTime || '10:00').split(':').map(Number);
+    let [eh, em] = (c.endTime || '10:00').split(':').map(Number);
+    if ((eh === 0 || eh === 24) && sh >= 12) eh = 24;
     return Math.max(15, ((eh * 60) + (em || 0)) - ((sh * 60) + (sm || 0)));
   }
 
   calcEndTimeFromStart(startTimeStr, durationMinutes) {
     const [sh, sm] = startTimeStr.split(':').map(Number);
     const startM = (sh * 60) + (sm || 0);
-    const endM = startM + durationMinutes;
-    const h = Math.min(23, Math.floor(endM / 60)).toString().padStart(2, '0');
+    const endM = Math.min(1440, startM + durationMinutes);
+    if (endM >= 1440) return '24:00';
+    const h = Math.floor(endM / 60).toString().padStart(2, '0');
     const m = (endM % 60).toString().padStart(2, '0');
     return `${h}:${m}`;
   }
@@ -15934,12 +16382,8 @@ class SchedullyApp {
       if (typeof this.syncFloatingEditorUI === 'function') this.syncFloatingEditorUI();
       if (typeof this.syncDaysAndTimeControlsUI === 'function') this.syncDaysAndTimeControlsUI();
 
-      // 7. Render Timetable
-      this.renderTimetableGrid();
-      this.renderClassList();
-      if (this.timetableEngine && typeof this.timetableEngine.detectClashes === 'function') {
-        this.checkClashes();
-      }
+      // 7. Render Timetable & Re-evaluate Clashes cleanly
+      this.renderAll();
       this._stagePending(false);
     } catch (e) {
       console.error('Error restoring unified history snapshot:', e);
@@ -15999,11 +16443,7 @@ class SchedullyApp {
     }
     this.updateHistoryButtonUI();
     this._stagePending();
-    this.renderTimetableGrid();
-    this.renderClassList();
-    if (this.timetableEngine && typeof this.timetableEngine.detectClashes === 'function') {
-      this.checkClashes();
-    }
+    this.renderAll();
   }
 
   showSwapToast(msg) {
@@ -16074,12 +16514,20 @@ class SchedullyApp {
       const pageSelector = document.getElementById('watch-page-selector');
       if (pageSelector) pageSelector.classList.add('hidden');
       listContainer.className = `watch-cards-list density-0`;
+      const hasPhotoWp = this.phoneCanvas?.classList.contains('has-photo-wallpaper');
+      const isWatchDark = hasPhotoWp ||
+                          document.body.classList.contains('dark-mode') ||
+                          document.documentElement.classList.contains('dark') ||
+                          this.currentMode === 'dark' ||
+                          (this.currentMode === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      const emptyMainColor = isWatchDark ? '#F8FAFC' : '#0F172A';
+      const emptySubColor = isWatchDark ? '#CBD5E1' : '#475569';
       const localizedDayName = window.SchedullyI18n ? window.SchedullyI18n.getDayName(selectedDay, true) : selectedDay;
       listContainer.innerHTML = `
         <div class="watch-empty-state">
           <div class="watch-empty-pill">${_t('watchFreeSchedule', 'Free Schedule')}</div>
-          <div style="font-weight: 800; font-size: 13px; color: #0F172A;">${_t('watchNoClassesOn', { day: localizedDayName })}</div>
-          <div style="font-size: 10px; opacity: 0.7; color: #475569;">${_t('watchEnjoyBreak', 'Enjoy your study break')}</div>
+          <div style="font-weight: 800; font-size: 13px; color: ${emptyMainColor};">${_t('watchNoClassesOn', { day: localizedDayName })}</div>
+          <div style="font-size: 10px; opacity: 0.8; color: ${emptySubColor};">${_t('watchEnjoyBreak', 'Enjoy your study break')}</div>
         </div>
       `;
       return;
@@ -16181,8 +16629,8 @@ class SchedullyApp {
         ? (courseSwatches[colorIdx % courseSwatches.length] || primaryAdaptive)
         : (c.customColor || courseSwatches[colorIdx % courseSwatches.length] || '#6366F1');
       
-      // Time Formatting (Start Only, Start & End, End Only, or Off)
-      let showTime = (this.globalCardTimes !== false && c.displayTime !== false);
+      // Time Formatting (Start Only, Start & End, End Only, or Off; normalize 'no' string)
+      let showTime = (this.globalCardTimes !== false && c.displayTime !== false && c.displayTime !== 'no');
       let timeBoxHtml = '';
       if (showTime) {
         let formatStart = c.startTime || '00:00';
@@ -16202,42 +16650,14 @@ class SchedullyApp {
           const startM = (sh * 60) + (sm || 0);
           
           const activePresetKey = this.selectedOcrPeriodPreset || '90m-900';
-          const periodSchedules = {
-            '90m-900': {
-              1: { startM: 9 * 60, endM: 10 * 60 + 30 },
-              2: { startM: 10 * 60 + 40, endM: 12 * 60 + 10 },
-              3: { startM: 13 * 60, endM: 14 * 60 + 30 },
-              4: { startM: 14 * 60 + 40, endM: 16 * 60 + 10 },
-              5: { startM: 16 * 60 + 20, endM: 17 * 60 + 50 },
-              6: { startM: 18 * 60, endM: 19 * 60 + 30 },
-              7: { startM: 19 * 60 + 40, endM: 21 * 60 + 10 }
-            },
-            '90m-850': {
-              1: { startM: 8 * 60 + 50, endM: 10 * 60 + 20 },
-              2: { startM: 10 * 60 + 30, endM: 12 * 60 },
-              3: { startM: 12 * 60 + 50, endM: 14 * 60 + 20 },
-              4: { startM: 14 * 60 + 30, endM: 16 * 60 },
-              5: { startM: 16 * 60 + 10, endM: 17 * 60 + 40 },
-              6: { startM: 17 * 60 + 50, endM: 19 * 60 + 20 },
-              7: { startM: 19 * 60 + 30, endM: 21 * 60 }
-            },
-            '50m-school': {
-              1: { startM: 8 * 60, endM: 8 * 60 + 50 },
-              2: { startM: 9 * 60, endM: 9 * 60 + 50 },
-              3: { startM: 10 * 60 + 10, endM: 11 * 60 },
-              4: { startM: 11 * 60 + 10, endM: 12 * 60 },
-              5: { startM: 13 * 60 + 30, endM: 14 * 60 + 20 },
-              6: { startM: 14 * 60 + 30, endM: 15 * 60 + 20 },
-              7: { startM: 15 * 60 + 40, endM: 16 * 60 + 30 },
-              8: { startM: 16 * 60 + 40, endM: 17 * 60 + 30 },
-              9: { startM: 18 * 60 + 30, endM: 19 * 60 + 20 },
-              10: { startM: 19 * 60 + 30, endM: 20 * 60 + 20 },
-              11: { startM: 20 * 60 + 30, endM: 21 * 60 + 20 },
-              12: { startM: 21 * 60 + 30, endM: 22 * 60 + 20 }
-            }
-          };
-
-          const activeSched = periodSchedules[activePresetKey] || periodSchedules['90m-900'];
+          const canonSchedules = this.getCanonicalPeriodSchedules();
+          const rawSched = canonSchedules[activePresetKey] || canonSchedules['90m-900'];
+          const activeSched = {};
+          for (const [p, sObj] of Object.entries(rawSched)) {
+            const [shP, smP] = sObj.start.split(':').map(Number);
+            const [ehP, emP] = sObj.end.split(':').map(Number);
+            activeSched[p] = { startM: shP * 60 + smP, endM: ehP * 60 + emP };
+          }
           for (const [p, slot] of Object.entries(activeSched)) {
             if (Math.abs(startM - slot.startM) <= 35 || (startM >= slot.startM - 15 && startM <= slot.endM)) {
               periodNum = parseInt(p, 10);
@@ -16428,27 +16848,28 @@ class SchedullyApp {
   updateCourseFormMode() {
     const isPeriod = (this.axisMode === 'period');
     const activePresetKey = this.selectedOcrPeriodPreset || '90m-900';
-    const is50m = (activePresetKey === '50m-school');
-    const maxAllowedPeriods = is50m ? 12 : 7;
+    const is50Or60 = (activePresetKey === '50m-school' || activePresetKey === '60m-standard');
+    const maxAllowedPeriods = is50Or60 ? 12 : 8;
     const minAllowedPeriods = 4;
 
-    // Clamp gridPeriodCount if switching from 50m to 90m
     if (this.gridPeriodCount > maxAllowedPeriods) {
       this.gridPeriodCount = maxAllowedPeriods;
     } else if (this.gridPeriodCount < minAllowedPeriods) {
       this.gridPeriodCount = minAllowedPeriods;
     }
 
-    // 1. Update #grid-total-periods-select dropdown options dynamically based on preset
-    const totalPeriodsSelect = document.getElementById('grid-total-periods-select');
-    if (totalPeriodsSelect) {
-      let optHtml = '';
-      for (let count = minAllowedPeriods; count <= maxAllowedPeriods; count++) {
-        optHtml += `<option value="${count}" ${count === (this.gridPeriodCount || 6) ? 'selected' : ''}>${_t('nPeriodsOption', { n: count })}</option>`;
+    // 1. Update total-periods dropdown options dynamically across all period selectors
+    ['grid-total-periods-select', 'floating-grid-total-periods', 'floating-wizard-grid-total-periods'].forEach(selId => {
+      const totalPeriodsSelect = document.getElementById(selId);
+      if (totalPeriodsSelect) {
+        let optHtml = '';
+        for (let count = minAllowedPeriods; count <= 12; count++) {
+          optHtml += `<option value="${count}" ${count === (this.gridPeriodCount || 6) ? 'selected' : ''}>${_t('nPeriodsOption', { n: count })}</option>`;
+        }
+        totalPeriodsSelect.innerHTML = optHtml;
+        totalPeriodsSelect.value = String(this.gridPeriodCount || 6);
       }
-      totalPeriodsSelect.innerHTML = optHtml;
-      totalPeriodsSelect.value = String(this.gridPeriodCount || 6);
-    }
+    });
 
     // 2. Add Course Form Rows & Period Dropdown Options
     if (this.rowPeriodSelect) this.rowPeriodSelect.style.display = isPeriod ? 'flex' : 'none';
@@ -16456,48 +16877,12 @@ class SchedullyApp {
     if (this.rowEndTime) this.rowEndTime.style.display = isPeriod ? 'none' : 'flex';
 
     if (this.inputPeriodSelect && isPeriod) {
-      const periodSchedules = {
-        '90m-900': {
-          1: { start: '09:00', end: '10:30' },
-          2: { start: '10:40', end: '12:10' },
-          3: { start: '13:00', end: '14:30' },
-          4: { start: '14:40', end: '16:10' },
-          5: { start: '16:20', end: '17:50' },
-          6: { start: '18:00', end: '19:30' },
-          7: { start: '19:40', end: '21:10' }
-        },
-        '90m-850': {
-          1: { start: '08:50', end: '10:20' },
-          2: { start: '10:30', end: '12:00' },
-          3: { start: '12:50', end: '14:20' },
-          4: { start: '14:30', end: '16:00' },
-          5: { start: '16:10', end: '17:40' },
-          6: { start: '17:50', end: '19:20' },
-          7: { start: '19:30', end: '21:00' }
-        },
-        '50m-school': {
-          1: { start: '08:00', end: '08:50' },
-          2: { start: '09:00', end: '09:50' },
-          3: { start: '10:10', end: '11:00' },
-          4: { start: '11:10', end: '12:00' },
-          5: { start: '13:30', end: '14:20' },
-          6: { start: '14:30', end: '15:20' },
-          7: { start: '15:40', end: '16:30' },
-          8: { start: '16:40', end: '17:30' },
-          9: { start: '18:30', end: '19:20' },
-          10: { start: '19:30', end: '20:20' },
-          11: { start: '20:30', end: '21:20' },
-          12: { start: '21:30', end: '22:20' }
-        }
-      };
-
-      const defaultSchedule = periodSchedules[activePresetKey] || periodSchedules['90m-900'];
-      const totalPeriods = Math.max(minAllowedPeriods, Math.min(maxAllowedPeriods, this.gridPeriodCount || 6));
+      const totalPeriods = Math.max(minAllowedPeriods, Math.min(12, this.gridPeriodCount || 6));
       const currentVal = this.inputPeriodSelect.value || '1';
 
       let html = '';
       for (let p = 1; p <= totalPeriods; p++) {
-        const slot = defaultSchedule[p] || { start: `${p + 8}:00`, end: `${p + 9}:30` };
+        const slot = this.getPeriodTimeSlot(p);
         const label = _t('periodSlotOption', { n: p, start: slot.start, end: slot.end });
         html += `<option value="${p}" data-start="${slot.start}" data-end="${slot.end}" ${String(p) === String(currentVal) ? 'selected' : ''}>${label}</option>`;
       }
@@ -16564,6 +16949,7 @@ class SchedullyApp {
       // Display Time Toggle (YES / NO)
       const displayTimeBtn = e.target.closest('.edit-display-time .pill-btn');
       if (displayTimeBtn) {
+        this.recordHistoryState();
         card.querySelectorAll('.edit-display-time .pill-btn').forEach(b => b.classList.remove('active'));
         displayTimeBtn.classList.add('active');
         const show = (displayTimeBtn.getAttribute('data-val') === 'yes');
@@ -16571,6 +16957,7 @@ class SchedullyApp {
         const timeFormatRow = card.querySelector('.edit-time-format-row');
         if (timeFormatRow) timeFormatRow.classList.toggle('hidden', !show);
         this.requestGridRender();
+        this._stagePending();
         window.syncGlassSliders?.();
         return;
       }
@@ -16578,6 +16965,7 @@ class SchedullyApp {
       // Course Time Format Selector (Start Only, Start & End, End Only)
       const timeModeBtn = e.target.closest('.edit-course-time-format .time-mode-btn');
       if (timeModeBtn) {
+        this.recordHistoryState();
         card.querySelectorAll('.edit-course-time-format .time-mode-btn').forEach(b => b.classList.remove('active'));
         timeModeBtn.classList.add('active');
         c.timeFormat = timeModeBtn.getAttribute('data-timemode') || 'start';
@@ -16587,6 +16975,7 @@ class SchedullyApp {
           timeBadge.innerText = c.timeFormat === 'both' ? _t('startAndEnd', 'Start & End') : (c.timeFormat === 'end' ? _t('endOnly', 'End Only') : _t('startOnly', 'Start Only'));
         }
         this.requestGridRender();
+        this._stagePending();
         window.syncGlassSliders?.();
         return;
       }
@@ -16682,15 +17071,41 @@ class SchedullyApp {
         }
       };
 
+      const refreshClashIndicators = () => {
+        this.classes.forEach(item => { if (item) item.isClashing = false; });
+        const clashes = window.timetableEngine?.detectClashes ? window.timetableEngine.detectClashes(this.classes) : [];
+        if (clashes.length > 0 && this.classes.length > 0 && !this.ignoreClashes) {
+          this.clashAlert?.classList.remove('hidden');
+          const clashDay = window.SchedullyI18n ? window.SchedullyI18n.getDayName(clashes[0].c1.day, true) : clashes[0].c1.day;
+          if (this.clashTitle) this.clashTitle.innerText = _t('clashDetectedCount', { n: clashes.length });
+          if (this.clashDesc) this.clashDesc.innerText = _t('clashDetectedDesc', { c1: clashes[0].c1.code, c2: clashes[0].c2.code, day: clashDay, time: clashes[0].c1.startTime });
+          clashes.forEach(pair => {
+            pair.c1.isClashing = true;
+            pair.c2.isClashing = true;
+          });
+        } else {
+          this.clashAlert?.classList.add('hidden');
+        }
+      };
+
+      if (e.type === 'change') {
+        this.recordHistoryState();
+      }
+
       if (e.target.classList.contains('edit-code')) {
+        const prevCode = c.code;
         c.code = val.toUpperCase() || 'COURSE';
-        c.title = c.code;
+        if (!c.title || c.title === prevCode) {
+          c.title = c.code;
+        }
         const titleEl = card.querySelector('.item-info h4');
         if (titleEl) titleEl.innerText = c.code;
         this.requestGridRender();
+        this._stagePending();
       } else if (e.target.classList.contains('edit-day')) {
         c.day = val;
         updateSubtext();
+        refreshClashIndicators();
         this.requestGridRender();
         this._stagePending();
       } else if (e.target.classList.contains('edit-period')) {
@@ -16706,34 +17121,41 @@ class SchedullyApp {
           c.endTime = slot.end;
         }
         updateSubtext();
+        refreshClashIndicators();
         this.requestGridRender();
         this._stagePending();
       } else if (e.target.classList.contains('edit-start')) {
         c.startTime = val;
         updateSubtext();
+        refreshClashIndicators();
         this.requestGridRender();
         this._stagePending();
       } else if (e.target.classList.contains('edit-end')) {
         c.endTime = val;
         updateSubtext();
+        refreshClashIndicators();
         this.requestGridRender();
         this._stagePending();
       } else if (e.target.classList.contains('edit-type')) {
         c.type = val;
         updateSubtext();
         this.requestGridRender();
+        this._stagePending();
       } else if (e.target.classList.contains('edit-room')) {
         c.room = val;
         updateSubtext();
         this.requestGridRender();
+        this._stagePending();
       } else if (e.target.classList.contains('edit-lecturer')) {
         c.lecturer = val;
         updateSubtext();
         this.requestGridRender();
+        this._stagePending();
       } else if (e.target.classList.contains('edit-group')) {
         c.group = val;
         updateSubtext();
         this.requestGridRender();
+        this._stagePending();
       }
     };
 
@@ -16947,28 +17369,60 @@ class SchedullyApp {
         <option value="${d}" ${c.day && c.day.startsWith(d) ? 'selected' : ''}>${i18n ? i18n.getDayName(d) : d}</option>
       `).join('');
 
+      const escAttr = (s) => String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+      const formatHalfHourOpt = (timeVal) => {
+        const [hh, mm] = String(timeVal || '09:00').split(':').map(Number);
+        const h = isNaN(hh) ? 9 : hh;
+        const m = isNaN(mm) ? 0 : mm;
+        const mPad = String(m).padStart(2, '0');
+        if (String(clockFmt).startsWith('24')) {
+          const hPad = h === 24 ? '24' : String(h).padStart(2, '0');
+          return `${hPad}:${mPad}`;
+        }
+        const dispH = h > 12 ? (h === 24 ? 12 : h - 12) : (h === 0 ? 12 : h);
+        const ampm = (h >= 12 && h < 24) ? 'PM' : 'AM';
+        return `${String(dispH).padStart(2, '0')}:${mPad} ${ampm}`;
+      };
+
+      const buildTimeOptions = (isEndSelect, currentVal, fallbackVal) => {
+        const slotSet = new Set();
+        for (let hr = 0; hr <= 24; hr++) {
+          if (!isEndSelect && hr === 24) continue;
+          const mins = (isEndSelect && hr === 0) ? [30] : (hr === 24 ? [0] : [0, 30]);
+          for (const mn of mins) {
+            slotSet.add(hr === 24 ? '24:00' : `${String(hr).padStart(2, '0')}:${String(mn).padStart(2, '0')}`);
+          }
+        }
+        const normalizedCurrent = (isEndSelect && currentVal === '00:00') ? '24:00' : currentVal;
+        if (normalizedCurrent && /^\d{2}:\d{2}$/.test(normalizedCurrent)) {
+          slotSet.add(normalizedCurrent);
+        }
+        const sortedSlots = Array.from(slotSet).sort();
+        const activeVal = normalizedCurrent || fallbackVal;
+        return sortedSlots.map(valStr => {
+          const isSel = valStr === activeVal;
+          return `<option value="${valStr}" ${isSel ? 'selected' : ''}>${formatHalfHourOpt(valStr)}</option>`;
+        }).join('');
+      };
+
       const periodSubtext = (isPeriodMode && c.periodNumber) ? `${_t('periodShortTag', { n: c.periodNumber })} • ` : '';
-      const startTimeOptionsHTML = Array.from({ length: 24 }, (_, hr) => {
-        const valStr = `${String(hr).padStart(2, '0')}:00`;
-        const isSel = c.startTime === valStr || (!c.startTime && hr === 9);
-        return `<option value="${valStr}" ${isSel ? 'selected' : ''}>${formatTimeOpt(hr)}</option>`;
-      }).join('');
-      const endTimeOptionsHTML = Array.from({ length: 24 }, (_, idx) => {
-        const hr = idx + 1;
-        const valStr = hr === 24 ? '24:00' : `${String(hr).padStart(2, '0')}:00`;
-        const isSel = c.endTime === valStr || (hr === 24 && c.endTime === '00:00') || (!c.endTime && hr === 17);
-        return `<option value="${valStr}" ${isSel ? 'selected' : ''}>${formatTimeOpt(hr)}</option>`;
-      }).join('');
+      const startTimeOptionsHTML = buildTimeOptions(false, c.startTime, '09:00');
+      const endTimeOptionsHTML = buildTimeOptions(true, c.endTime, '17:00');
+      const isCourseShowTime = (c.displayTime !== false && c.displayTime !== 'no');
 
       card.innerHTML = `
         <div class="class-card-header">
           <div class="item-info">
-            <h4>${c.code}</h4>
-            <p class="item-subtext">${c.type ? `${c.type} • ` : ''}${c.room ? `${c.room} • ` : ''}${c.lecturer ? `${c.lecturer} • ` : ''}${c.group ? `${c.group} • ` : ''}${localizedDay} (${periodSubtext}${c.startTime} - ${c.endTime})</p>
+            <h4>${escAttr(c.code)}</h4>
+            <p class="item-subtext">${c.type ? `${escAttr(c.type)} • ` : ''}${c.room ? `${escAttr(c.room)} • ` : ''}${c.lecturer ? `${escAttr(c.lecturer)} • ` : ''}${c.group ? `${escAttr(c.group)} • ` : ''}${localizedDay} (${periodSubtext}${c.startTime} - ${c.endTime})</p>
           </div>
           <div class="class-card-actions">
             <span class="material-symbols-outlined class-expand-arrow">expand_more</span>
-            <button type="button" class="btn-delete-pill" data-id="${c.id}" title="${_t('tipDeleteCourse', 'Delete Course')}">
+            <button type="button" class="btn-delete-pill" data-id="${escAttr(c.id)}" title="${_t('tipDeleteCourse', 'Delete Course')}">
               <span class="material-symbols-outlined icon-delete">delete</span>
             </button>
           </div>
@@ -16980,12 +17434,12 @@ class SchedullyApp {
             <div class="editor-row" style="margin: 0;">
               <span class="editor-swatch-title" style="font-size: 11px;">${_t('displayTime', 'Display Time')}</span>
               <div class="pill-toggle-group edit-display-time">
-                <button type="button" class="pill-btn ${c.displayTime !== false ? 'active' : ''}" data-val="yes">${_t('yes', 'YES')}</button>
-                <button type="button" class="pill-btn ${c.displayTime === false ? 'active' : ''}" data-val="no">${_t('no', 'NO')}</button>
+                <button type="button" class="pill-btn ${isCourseShowTime ? 'active' : ''}" data-val="yes">${_t('yes', 'YES')}</button>
+                <button type="button" class="pill-btn ${!isCourseShowTime ? 'active' : ''}" data-val="no">${_t('no', 'NO')}</button>
               </div>
             </div>
 
-            <div class="quick-time-submenu-box edit-time-format-row ${c.displayTime === false ? 'hidden' : ''}" style="padding: 6px 8px; border-radius: 10px; margin-top: 2px;">
+            <div class="quick-time-submenu-box edit-time-format-row ${!isCourseShowTime ? 'hidden' : ''}" style="padding: 6px 8px; border-radius: 10px; margin-top: 2px;">
               <div class="flex items-center justify-between w-full mb-1">
                 <span class="submenu-header-label" style="font-size: 9.5px;">${_t('cardTimeFormat', 'Card Time Format')}</span>
                 <span class="quick-time-badge edit-course-time-badge" style="font-size: 9.5px; padding: 1px 6px;">${c.timeFormat === 'both' ? _t('startAndEnd', 'Start & End') : (c.timeFormat === 'end' ? _t('endOnly', 'End Only') : _t('startOnly', 'Start Only'))}</span>
@@ -17002,7 +17456,7 @@ class SchedullyApp {
           <div class="editor-grid-2col">
             <div class="editor-field-cell" style="grid-column: span 1;">
               <label>${lblCourseCode}</label>
-              <input type="text" class="m3-input edit-code" value="${c.code}" placeholder="${_t('courseNamePlaceholder', 'e.g. CS101')}">
+              <input type="text" class="m3-input edit-code" value="${escAttr(c.code)}" placeholder="${_t('courseNamePlaceholder', 'e.g. CS101')}">
             </div>
             <div class="editor-field-cell" style="grid-column: span 1;">
               <label>${lblDay}</label>
@@ -17042,11 +17496,11 @@ class SchedullyApp {
           <div class="editor-grid-2col">
             <div class="editor-field-cell">
               <label>${lblType}</label>
-              <input type="text" class="m3-input edit-type" value="${c.type || ''}" placeholder="${_t('courseTypePlaceholder', 'e.g. Lecture')}">
+              <input type="text" class="m3-input edit-type" value="${escAttr(c.type || '')}" placeholder="${_t('courseTypePlaceholder', 'e.g. Lecture')}">
             </div>
             <div class="editor-field-cell">
               <label>${lblRoom}</label>
-              <input type="text" class="m3-input edit-room" value="${c.room || ''}" placeholder="${_t('locationPlaceholder', 'e.g. Hall A')}">
+              <input type="text" class="m3-input edit-room" value="${escAttr(c.room || '')}" placeholder="${_t('locationPlaceholder', 'e.g. Hall A')}">
             </div>
           </div>
 
@@ -17054,11 +17508,11 @@ class SchedullyApp {
           <div class="editor-grid-2col">
             <div class="editor-field-cell">
               <label>${lblLecturer}</label>
-              <input type="text" class="m3-input edit-lecturer" value="${c.lecturer || ''}" placeholder="${_t('instructorPlaceholder', 'Instructor')}">
+              <input type="text" class="m3-input edit-lecturer" value="${escAttr(c.lecturer || '')}" placeholder="${_t('instructorPlaceholder', 'Instructor')}">
             </div>
             <div class="editor-field-cell">
               <label>${lblGroup}</label>
-              <input type="text" class="m3-input edit-group" value="${c.group || ''}" placeholder="${_t('groupPlaceholder', 'e.g. G1 / Sec 2')}">
+              <input type="text" class="m3-input edit-group" value="${escAttr(c.group || '')}" placeholder="${_t('groupPlaceholder', 'e.g. G1 / Sec 2')}">
             </div>
           </div>
 
@@ -17902,7 +18356,7 @@ class SchedullyTourController {
       },
       {
         id: 'export',
-        target: '#mobile-export-dropdown, #mobile-export-bar, #header-desktop-bar',
+        target: '#mobile-export-dropdown, #unified-io-pill-bar, #center-action-container',
         title: '4K HD Export & Cloud Sync',
         tag: 'Header Export',
         iconSvg: '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>',
@@ -18143,22 +18597,16 @@ class SchedullyTourController {
       const isDesktopHeader = (window.innerWidth > 1024 && desktopBar && desktopBar.offsetWidth > 0);
 
       if (step.id === 'export') {
-        if (!isDesktopHeader) {
-          const mobileExportBar = document.getElementById('mobile-export-bar');
-          if (mobileExportBar) mobileExportBar.style.display = 'flex';
-          const mobileDropdown = document.getElementById('mobile-export-dropdown');
-          if (mobileDropdown) {
-            mobileDropdown.classList.remove('hidden');
-            mobileDropdown.style.display = 'block';
-            mobileDropdown.style.visibility = 'visible';
-            mobileDropdown.style.opacity = '1';
-          }
-          const chevron = document.getElementById('mobile-export-chevron');
-          if (chevron) chevron.classList.add('mobile-export-chevron-open');
-          targetEl = mobileDropdown || mobileExportBar;
-        } else {
-          targetEl = desktopBar;
+        const mobileDropdown = document.getElementById('mobile-export-dropdown');
+        if (mobileDropdown) {
+          mobileDropdown.classList.remove('hidden');
+          mobileDropdown.style.display = 'block';
+          mobileDropdown.style.visibility = 'visible';
+          mobileDropdown.style.opacity = '1';
         }
+        const chevron = document.getElementById('mobile-export-chevron');
+        if (chevron) chevron.classList.add('mobile-export-chevron-open');
+        targetEl = mobileDropdown || document.getElementById('unified-io-pill-bar') || document.getElementById('btn-mobile-export-toggle');
       } else if (step.id === 'controls') {
         const popover = document.getElementById('canvas-controls-popover');
         if (popover) {
@@ -18195,7 +18643,7 @@ class SchedullyTourController {
         } else if (step.target.includes('#right-sidebar')) {
           targetEl = document.querySelector('#btn-expand-right-floating') || targetEl;
         } else {
-          targetEl = document.querySelector('#mobile-export-bar') || targetEl;
+          targetEl = document.querySelector('#unified-io-pill-bar') || document.querySelector('#btn-mobile-export-toggle') || targetEl;
         }
       }
 
@@ -18414,42 +18862,142 @@ if (document.readyState === 'loading') {
 }
 
 // ═══════════════════════════════════════════════════════════════
-// GLOBAL FLOATING TOAST NOTIFICATION ENGINE (Bouncy + Haptic)
+// GLOBAL MATERIAL 3 ADAPTIVE TOAST ENGINE (Semantic Tones, Actions & Timer)
 // ═══════════════════════════════════════════════════════════════
-window.showToast = (msg, type = 'info', duration = 2800) => {
+window.showToast = (msg, type = 'info', duration = 3000, options = {}) => {
   let toastContainer = document.getElementById('schedully-global-toast-container');
   if (!toastContainer) {
     toastContainer = document.createElement('div');
     toastContainer.id = 'schedully-global-toast-container';
-    toastContainer.className = 'fixed bottom-6 right-6 z-[999999] flex flex-col gap-2 pointer-events-none';
+    toastContainer.className = 'fixed left-1/2 -translate-x-1/2 z-[999999] flex flex-col items-center gap-2 pointer-events-none max-w-[calc(100vw-24px)]';
+    toastContainer.style.top = '68px';
     document.body.appendChild(toastContainer);
   }
 
-  const toast = document.createElement('div');
-  toast.className = 'schedully-toast pointer-events-auto flex items-center gap-2.5 px-4 py-2.5 rounded-2xl shadow-xl text-xs font-bold border backdrop-blur-xl transition-all';
-  
-  let bgStyle = 'background: rgba(15, 23, 42, 0.88); color: #F8FAFC; border-color: rgba(255, 255, 255, 0.12);';
-  let iconSvg = '<svg class="w-4 h-4 text-sky-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><circle cx="12" cy="12" r="10" stroke-width="2"></circle><path stroke-linecap="round" stroke-width="2" d="M12 16v-4m0-4h.01"></path></svg>';
-  
-  if (type === 'success') {
-    bgStyle = 'background: rgba(6, 78, 59, 0.90); color: #ECFDF5; border-color: rgba(52, 211, 153, 0.35);';
-    iconSvg = '<svg class="w-4 h-4 text-emerald-300 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>';
-  } else if (type === 'warning' || type === 'delete') {
-    bgStyle = 'background: rgba(127, 29, 29, 0.90); color: #FEF2F2; border-color: rgba(248, 113, 113, 0.35);';
-    iconSvg = '<svg class="w-4 h-4 text-rose-300 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>';
+  // Cap stack to 2 simultaneous toasts so screen never clutters
+  while (toastContainer.children.length >= 2) {
+    toastContainer.firstElementChild?.remove();
   }
 
-  toast.style.cssText = bgStyle;
-  toast.innerHTML = `${iconSvg}<span>${msg}</span>`;
+  const normalizedTone = (type === 'success')
+    ? 'success'
+    : (type === 'error' || type === 'delete')
+      ? 'error'
+      : (type === 'warning')
+        ? 'warning'
+        : 'info';
+
+  const iconMap = {
+    info: '<svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"></circle><path stroke-linecap="round" d="M12 16v-4m0-4h.01"></path></svg>',
+    success: '<svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.6"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg>',
+    warning: '<svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m0 3.75h.008v.008H12v-.008zm8.303 1.492L13.68 4.49a1.95 1.95 0 00-3.36 0L3.697 17.992A1.95 1.95 0 005.377 21h13.246a1.95 1.95 0 001.68-3.008z"></path></svg>',
+    error: '<svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"></circle><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4.5m0 3.5h.01"></path></svg>'
+  };
+
+  // Strip leading emoji markers from legacy strings since each card already has a crisp Material 3 icon badge
+  const cleanMsg = String(msg || '').replace(/^(?:[✨⚠️📅📊]\s*)+/u, '').trim();
+  const titleText = options?.title ? String(options.title).trim() : '';
+
+  const toast = document.createElement('div');
+  toast.className = `schedully-toast schedully-toast-card pointer-events-auto${titleText ? ' has-title' : ''}`;
+  toast.setAttribute('data-tone', normalizedTone);
+  toast.setAttribute('role', normalizedTone === 'error' ? 'alert' : 'status');
+  toast.style.setProperty('--toast-duration', `${duration}ms`);
+
+  const bodyRow = document.createElement('div');
+  bodyRow.className = 'schedully-toast-body';
+
+  const iconBadge = document.createElement('div');
+  iconBadge.className = 'schedully-toast-icon-badge';
+  iconBadge.innerHTML = iconMap[normalizedTone] || iconMap.info;
+  bodyRow.appendChild(iconBadge);
+
+  const textWrap = document.createElement('div');
+  textWrap.className = 'schedully-toast-text-wrap';
+  if (titleText) {
+    const titleEl = document.createElement('div');
+    titleEl.className = 'schedully-toast-title';
+    titleEl.textContent = titleText;
+    textWrap.appendChild(titleEl);
+  }
+  const msgEl = document.createElement('div');
+  msgEl.className = 'schedully-toast-msg';
+  msgEl.textContent = cleanMsg;
+  textWrap.appendChild(msgEl);
+  bodyRow.appendChild(textWrap);
+
+  const actionsWrap = document.createElement('div');
+  actionsWrap.className = 'schedully-toast-actions';
+
+  let dismissTimeout = null;
+  let remainingMs = duration;
+  let startedAt = Date.now();
+
+  const dismissToast = () => {
+    if (toast.classList.contains('toast-hiding')) return;
+    if (dismissTimeout) clearTimeout(dismissTimeout);
+    toast.classList.add('toast-hiding');
+    setTimeout(() => toast.remove(), 250);
+  };
+
+  if (options?.actionLabel && typeof options?.onAction === 'function') {
+    const actionBtn = document.createElement('button');
+    actionBtn.type = 'button';
+    actionBtn.className = 'schedully-toast-action-btn';
+    actionBtn.textContent = options.actionLabel;
+    actionBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      dismissToast();
+      options.onAction();
+    });
+    actionsWrap.appendChild(actionBtn);
+  }
+
+  const closeBtn = document.createElement('button');
+  closeBtn.type = 'button';
+  closeBtn.className = 'schedully-toast-close-btn';
+  closeBtn.setAttribute('aria-label', 'Dismiss');
+  closeBtn.innerHTML = '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>';
+  closeBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    dismissToast();
+  });
+  actionsWrap.appendChild(closeBtn);
+  bodyRow.appendChild(actionsWrap);
+
+  const timerBar = document.createElement('div');
+  timerBar.className = 'schedully-toast-timer-bar';
+
+  toast.appendChild(bodyRow);
+  toast.appendChild(timerBar);
   toastContainer.appendChild(toast);
 
   if (window.haptics) {
-    window.haptics.trigger(type === 'success' ? 'success' : (type === 'warning' ? 'warning' : 'light'));
+    window.haptics.trigger(
+      normalizedTone === 'success'
+        ? 'success'
+        : (normalizedTone === 'error' || normalizedTone === 'warning' ? 'warning' : 'light')
+    );
   }
 
-  setTimeout(() => {
-    toast.classList.add('toast-hiding');
-    setTimeout(() => toast.remove(), 260);
-  }, duration);
+  const startTimer = () => {
+    startedAt = Date.now();
+    dismissTimeout = setTimeout(dismissToast, Math.max(250, remainingMs));
+  };
+
+  toast.addEventListener('mouseenter', () => {
+    if (dismissTimeout) {
+      clearTimeout(dismissTimeout);
+      dismissTimeout = null;
+      remainingMs = Math.max(400, remainingMs - (Date.now() - startedAt));
+    }
+  });
+  toast.addEventListener('mouseleave', () => {
+    if (!dismissTimeout && !toast.classList.contains('toast-hiding')) {
+      startTimer();
+    }
+  });
+
+  startTimer();
 };
 

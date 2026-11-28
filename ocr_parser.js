@@ -7,35 +7,320 @@
 class OCRTimetableParser {
   constructor() {
     this.isTesseractLoaded = typeof Tesseract !== 'undefined';
+    this._pdfJsLoadingPromise = null;
   }
 
   /**
-   * Universal Cloud Vision API Scanning (Supports Gemini 2.0/2.5/3.7 Flash & Fallbacks)
+   * Lazily load PDF.js from jsDelivr CDN only when a user uploads/drops a .pdf schedule
+   */
+  async ensurePdfJsLoaded() {
+    if (typeof window !== 'undefined' && window.pdfjsLib) {
+      return window.pdfjsLib;
+    }
+    if (this._pdfJsLoadingPromise) return this._pdfJsLoadingPromise;
+
+    this._pdfJsLoadingPromise = new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+      script.async = true;
+      script.onload = () => {
+        if (window.pdfjsLib) {
+          window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+          resolve(window.pdfjsLib);
+        } else {
+          reject(new Error('PDF reader failed to initialize.'));
+        }
+      };
+      script.onerror = () => {
+        this._pdfJsLoadingPromise = null;
+        reject(new Error('Unable to load PDF reader library. Please upload a screenshot image instead.'));
+      };
+      document.head.appendChild(script);
+    });
+
+    return this._pdfJsLoadingPromise;
+  }
+
+  /**
+   * Render page 1 of a PDF file into a crisp high-DPI JPEG payload for Gemini Vision
+   */
+  async preparePdfForVision(file) {
+    const pdfjsLib = await this.ensurePdfJsLoaded();
+    const arrayBuffer = await file.arrayBuffer();
+    const pdfDoc = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+    const page = await pdfDoc.getPage(1);
+
+    const baseViewport = page.getViewport({ scale: 1.0 });
+    const maxDim = Math.max(baseViewport.width, baseViewport.height, 1);
+    const targetScale = Math.min(2.6, Math.max(1.5, 2200 / maxDim));
+    const viewport = page.getViewport({ scale: targetScale });
+
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(viewport.width);
+    canvas.height = Math.round(viewport.height);
+    const ctx = canvas.getContext('2d', { alpha: false });
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    await page.render({ canvasContext: ctx, viewport }).promise;
+    const dataUrl = canvas.toDataURL('image/jpeg', 0.88);
+    return {
+      base64Data: dataUrl.split(',')[1],
+      mimeType: 'image/jpeg'
+    };
+  }
+
+  /**
+   * Smart Vision Payload Optimizer:
+   * - Supports PDF files natively (renders page 1 to crisp canvas)
+   * - Downscales oversized camera photos (> 2200px or > 1.8 MB) so mobile uploads never fail Vercel's 4.5 MB serverless body limit,
+   *   while keeping normal crisp screenshots untouched for maximum text sharpness!
+   */
+  async prepareMediaForVision(file) {
+    const fileName = (file && file.name ? file.name : '').toLowerCase();
+    const isPdf = (file && file.type === 'application/pdf') || fileName.endsWith('.pdf');
+    if (isPdf) {
+      return await this.preparePdfForVision(file);
+    }
+
+    const readRawBase64 = () => new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const res = String(reader.result || '');
+        const commaIdx = res.indexOf(',');
+        resolve({
+          base64Data: commaIdx !== -1 ? res.slice(commaIdx + 1) : res,
+          mimeType: file.type || 'image/jpeg'
+        });
+      };
+      reader.onerror = () => reject(new Error('Failed to read image file.'));
+      reader.readAsDataURL(file);
+    });
+
+    // Keep crisp screenshots under 1.6 MB untouched unless dimensions are huge or format is BMP/TIFF
+    const needsOptimization = (file.size > 1600 * 1024) || /\.(bmp|tiff?)$/i.test(fileName);
+
+    try {
+      const imgUrl = URL.createObjectURL(file);
+      const img = await new Promise((resolve, reject) => {
+        const el = new Image();
+        el.onload = () => resolve(el);
+        el.onerror = reject;
+        el.src = imgUrl;
+      });
+      URL.revokeObjectURL(imgUrl);
+
+      const origW = img.naturalWidth || img.width;
+      const origH = img.naturalHeight || img.height;
+      const MAX_EDGE = 2200;
+
+      if (!needsOptimization && origW <= MAX_EDGE && origH <= MAX_EDGE) {
+        return await readRawBase64();
+      }
+
+      const scale = Math.min(1, MAX_EDGE / Math.max(origW, origH, 1));
+      const targetW = Math.max(1, Math.round(origW * scale));
+      const targetH = Math.max(1, Math.round(origH * scale));
+
+      const canvas = document.createElement('canvas');
+      canvas.width = targetW;
+      canvas.height = targetH;
+      const ctx = canvas.getContext('2d', { alpha: false });
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, targetW, targetH);
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(img, 0, 0, targetW, targetH);
+
+      let quality = 0.88;
+      let dataUrl = canvas.toDataURL('image/jpeg', quality);
+      // Guarantee base64 stays comfortably below Vercel's 4.5MB JSON request limit (~3.2MB base64)
+      while (dataUrl.length > 3100000 && quality > 0.62) {
+        quality -= 0.1;
+        dataUrl = canvas.toDataURL('image/jpeg', quality);
+      }
+
+      return {
+        base64Data: dataUrl.split(',')[1],
+        mimeType: 'image/jpeg'
+      };
+    } catch (compressErr) {
+      // Safe fallback (e.g. HEIC on Safari where browser handles FileReader directly or unsupported canvas decode)
+      return await readRawBase64();
+    }
+  }
+
+  /**
+   * Sanitize & normalize AI-extracted course objects (day codes, 24h HH:MM times, multi-period spans, break filtering)
+   */
+  sanitizeExtractedCourses(rawCourses) {
+    if (!Array.isArray(rawCourses)) return [];
+
+    const dayMap = {
+      'mon': 'Mon', 'monday': 'Mon', 'isnin': 'Mon', 'senin': 'Mon', '月': 'Mon', '月曜': 'Mon', '月曜日': 'Mon', '월': 'Mon', '월요일': 'Mon', '周一': 'Mon', '星期一': 'Mon', '週一': 'Mon', 'lundi': 'Mon', 'lunes': 'Mon', 'จันทร์': 'Mon', 'الاثنين': 'Mon', 'الإثنين': 'Mon',
+      'tue': 'Tue', 'tues': 'Tue', 'tuesday': 'Tue', 'selasa': 'Tue', '火': 'Tue', '火曜': 'Tue', '火曜日': 'Tue', '화': 'Tue', '화요일': 'Tue', '周二': 'Tue', '星期二': 'Tue', '週二': 'Tue', 'mardi': 'Tue', 'martes': 'Tue', 'อังคาร': 'Tue', 'الثلاثاء': 'Tue',
+      'wed': 'Wed', 'wednesday': 'Wed', 'rabu': 'Wed', '水': 'Wed', '水曜': 'Wed', '水曜日': 'Wed', '수': 'Wed', '수요일': 'Wed', '周三': 'Wed', '星期三': 'Wed', '週三': 'Wed', 'mercredi': 'Wed', 'miércoles': 'Wed', 'miercoles': 'Wed', 'พุธ': 'Wed', 'الأربعاء': 'Wed',
+      'thu': 'Thu', 'thur': 'Thu', 'thurs': 'Thu', 'thursday': 'Thu', 'khamis': 'Thu', 'kamis': 'Thu', '木': 'Thu', '木曜': 'Thu', '木曜日': 'Thu', '목': 'Thu', '목요일': 'Thu', '周四': 'Thu', '星期四': 'Thu', '週四': 'Thu', 'jeudi': 'Thu', 'jueves': 'Thu', 'พฤหัส': 'Thu', 'พฤหัสบดี': 'Thu', 'الخميس': 'Thu',
+      'fri': 'Fri', 'friday': 'Fri', 'jumaat': 'Fri', 'jumat': 'Fri', '金': 'Fri', '金曜': 'Fri', '金曜日': 'Fri', '금': 'Fri', '금요일': 'Fri', '周五': 'Fri', '星期五': 'Fri', '週五': 'Fri', 'vendredi': 'Fri', 'viernes': 'Fri', 'ศุกร์': 'Fri', 'الجمعة': 'Fri',
+      'sat': 'Sat', 'saturday': 'Sat', 'sabtu': 'Sat', '土': 'Sat', '土曜': 'Sat', '土曜日': 'Sat', '토': 'Sat', '토요일': 'Sat', '周六': 'Sat', '星期六': 'Sat', '週六': 'Sat', 'samedi': 'Sat', 'sábado': 'Sat', 'sabado': 'Sat', 'เสาร์': 'Sat', 'السبت': 'Sat',
+      'sun': 'Sun', 'sunday': 'Sun', 'ahad': 'Sun', 'minggu': 'Sun', '日': 'Sun', '日曜': 'Sun', '日曜日': 'Sun', '일': 'Sun', '일요일': 'Sun', '周日': 'Sun', '星期日': 'Sun', '星期天': 'Sun', '週日': 'Sun', 'dimanche': 'Sun', 'domingo': 'Sun', 'อาทิตย์': 'Sun', 'الأحد': 'Sun'
+    };
+
+    const normTime = (val, isEnd = false) => {
+      if (!val) return '';
+      let s = String(val).trim().toUpperCase();
+      const isPM = s.includes('PM') || s.includes('PTG') || s.includes('MLM');
+      const isAM = s.includes('AM') || s.includes('PG');
+      s = s.replace(/[^0-9:.]/g, '');
+      if (!s) return '';
+      let h = 0, m = 0;
+      if (s.includes(':') || s.includes('.')) {
+        const parts = s.split(/[:.]/);
+        h = parseInt(parts[0], 10);
+        m = parseInt(parts[1] || '0', 10);
+      } else if (s.length === 4) {
+        h = parseInt(s.slice(0, 2), 10);
+        m = parseInt(s.slice(2, 4), 10);
+      } else if (s.length === 3) {
+        h = parseInt(s.slice(0, 1), 10);
+        m = parseInt(s.slice(1, 3), 10);
+      } else {
+        h = parseInt(s, 10);
+      }
+      if (isNaN(h)) return '';
+      if (isNaN(m)) m = 0;
+      if (isPM && h < 12) h += 12;
+      if (isAM && h === 12) h = 0;
+      if (isEnd && h === 24 && m === 0) return '24:00';
+      h = Math.max(0, Math.min(23, h));
+      m = Math.max(0, Math.min(59, m));
+      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+    };
+
+    const expanded = [];
+    rawCourses.forEach(raw => {
+      if (!raw || typeof raw !== 'object') return;
+      const titleCheck = String(raw.title || raw.code || '').trim();
+      if (!titleCheck) return;
+      if (/^(break|lunch|lunch break|rehat|istirahat|昼休み|休憩|점심)$/i.test(titleCheck)) return;
+
+      const rawDayKey = String(raw.day || 'Mon').trim().toLowerCase();
+      const cleanDay = dayMap[rawDayKey] || dayMap[rawDayKey.slice(0, 3)] || 'Mon';
+
+      let sTime = normTime(raw.startTime, false) || '08:00';
+      let eTime = normTime(raw.endTime, true);
+      if (!eTime) {
+        const [sh, sm] = sTime.split(':').map(Number);
+        eTime = (sh + 1 >= 24) ? '24:00' : `${String(sh + 1).padStart(2, '0')}:${String(sm || 0).padStart(2, '0')}`;
+      } else {
+        const [sh, sm] = sTime.split(':').map(Number);
+        let [eh, em] = eTime.split(':').map(Number);
+        if (eh === 0 && em === 0 && sh >= 12) {
+          eTime = '24:00';
+          eh = 24;
+        }
+        // Auto-correct afternoon end times accidentally emitted as 12-hour without PM (e.g. startTime 11:00 -> endTime 01:00 meaning 13:00)
+        if ((eh * 60 + em) <= (sh * 60 + sm)) {
+          if (eh > 0 && eh < 12 && (eh + 12) * 60 + em > (sh * 60 + sm) && (eh + 12) <= 24) {
+            eh += 12;
+            eTime = eh === 24 ? '24:00' : `${String(eh).padStart(2, '0')}:${String(em).padStart(2, '0')}`;
+          } else {
+            const fixedEndM = Math.min(1440, sh * 60 + sm + 60);
+            eTime = fixedEndM >= 1440 ? '24:00' : `${String(Math.floor(fixedEndM / 60)).padStart(2, '0')}:${String(fixedEndM % 60).padStart(2, '0')}`;
+          }
+        }
+      }
+
+      const codeOrTitle = ((raw.code || '') + ' ' + (raw.title || '')).toUpperCase();
+      if (codeOrTitle.includes('KO-KURIKULUM') || codeOrTitle.includes('KOKURIKULUM') || codeOrTitle.includes('KOKU')) {
+        if (sTime === '14:00' && ['17:00', '18:00', '19:00', '20:00', '21:00', '22:00'].includes(eTime)) {
+          eTime = '23:00';
+        }
+      }
+
+      // Normalize period numbers (including ranges like "1-2" -> separate period slots or clean integer)
+      let pNum = raw.periodNumber !== undefined && raw.periodNumber !== null && raw.periodNumber !== ''
+        ? raw.periodNumber
+        : undefined;
+
+      if (typeof pNum === 'string' && /^\s*(\d+)\s*[-–~]\s*(\d+)\s*$/.test(pNum)) {
+        const m = pNum.match(/^\s*(\d+)\s*[-–~]\s*(\d+)\s*$/);
+        const pStart = parseInt(m[1], 10);
+        const pEnd = parseInt(m[2], 10);
+        if (!isNaN(pStart) && !isNaN(pEnd) && pEnd >= pStart && (pEnd - pStart) <= 6) {
+          for (let p = pStart; p <= pEnd; p++) {
+            expanded.push({
+              ...raw,
+              day: cleanDay,
+              periodNumber: p,
+              startTime: sTime,
+              endTime: eTime
+            });
+          }
+          return;
+        }
+      }
+
+      if (pNum !== undefined) {
+        const parsedP = parseInt(String(pNum).replace(/[^0-9]/g, ''), 10);
+        pNum = (!isNaN(parsedP) && parsedP >= 1 && parsedP <= 14) ? parsedP : undefined;
+      }
+
+      expanded.push({
+        ...raw,
+        day: cleanDay,
+        periodNumber: pNum,
+        startTime: sTime,
+        endTime: eTime
+      });
+    });
+
+    return expanded;
+  }
+
+  /**
+   * Universal Cloud Vision API Scanning (Supports Gemini 2.0/2.5 Flash, Image Compression & PDF Schedules)
    */
   async scanWithCloudAPI(file, provider, apiKey, onProgress = () => {}) {
     const _t = (k, fb) => (typeof window !== 'undefined' && window.SchedullyI18n) ? window.SchedullyI18n.t(k, fb) : fb;
-    const statusMessages = [
-      _t('ocrStep1', "Reading timetable image..."),
-      _t('ocrStep2', "Mapping matrix grid and time columns..."),
-      _t('ocrStep3', "Extracting course names, codes, rooms & slots..."),
-      _t('ocrStep4', "Cross-referencing schedule blocks..."),
-      _t('ocrStep5', "Finalizing timetable...")
+    const stages = [
+      { step: 1, total: 5, percent: 16, text: _t('ocrStep1', "Reading timetable image...") },
+      { step: 2, total: 5, percent: 38, text: _t('ocrStep2', "Mapping matrix grid and time columns...") },
+      { step: 3, total: 5, percent: 62, text: _t('ocrStep3', "Extracting course names, codes, rooms & slots...") },
+      { step: 4, total: 5, percent: 84, text: _t('ocrStep4', "Cross-referencing schedule blocks...") },
+      { step: 5, total: 5, percent: 94, text: _t('ocrStep5', "Finalizing timetable...") }
     ];
-    let msgIdx = 0;
-    onProgress(statusMessages[0]);
+    let stageIdx = 0;
+    let currentPct = 12;
+    const emitProgress = (idx, overridePct = null) => {
+      const s = stages[Math.min(idx, stages.length - 1)];
+      const pct = overridePct !== null ? overridePct : s.percent;
+      onProgress(s.text, { step: s.step, total: s.total, percent: Math.round(pct), text: s.text });
+    };
+
+    emitProgress(0, 12);
     const progressTimer = setInterval(() => {
-      msgIdx = (msgIdx + 1) % statusMessages.length;
-      onProgress(statusMessages[msgIdx]);
-    }, 2200);
+      if (stageIdx < stages.length - 1) {
+        const targetNext = stages[stageIdx + 1].percent;
+        currentPct = Math.min(96, currentPct + 6.5);
+        if (currentPct >= targetNext - 2) {
+          stageIdx++;
+        }
+      } else {
+        currentPct = Math.min(96, currentPct + 1.2);
+      }
+      emitProgress(stageIdx, currentPct);
+    }, 850);
 
     try {
-      const base64Data = await new Promise((resolve) => {
-        const reader = new FileReader();
-        reader.onloadend = () => resolve(reader.result.split(',')[1]);
-        reader.readAsDataURL(file);
-      });
-
-      const mimeType = file.type || 'image/jpeg';
+      const prepared = await this.prepareMediaForVision(file);
+      if (stageIdx < 1) {
+        stageIdx = 1;
+        currentPct = Math.max(currentPct, 34);
+        emitProgress(stageIdx, currentPct);
+      }
+      const base64Data = prepared.base64Data;
+      const mimeType = prepared.mimeType || file.type || 'image/jpeg';
 
       // 1. Try Vercel Serverless Function First (/api/scan with secure process.env.GEMINI_API_KEY)
       let serverlessErrorMessage = null;
@@ -54,7 +339,8 @@ class OCRTimetableParser {
 
         if (response.ok && resData) {
           if (resData.success && (resData.data || resData.courses)) {
-            const courses = Array.isArray(resData.data) ? resData.data : (resData.courses || []);
+            const rawList = Array.isArray(resData.data) ? resData.data : (resData.courses || []);
+            const courses = this.sanitizeExtractedCourses(rawList);
             if (courses.length > 0) {
               return {
                 courses: courses,
@@ -77,10 +363,11 @@ class OCRTimetableParser {
         console.warn("/api/scan endpoint unavailable, checking client key...", apiErr);
       }
 
-      // 2. Direct Client-Side Gemini Vision Call (if key is in localStorage or passed)
+      // 2. Direct Client-Side Gemini Vision Call (checks all saved personal key slots)
       let effectiveApiKey = (
         apiKey ||
         localStorage.getItem('schedully_gemini_api_key') ||
+        localStorage.getItem('schedully_custom_gemini_key') ||
         localStorage.getItem('schedully_api_key') ||
         localStorage.getItem('gemini_api_key') ||
         ''
@@ -308,20 +595,30 @@ Respond ONLY with valid JSON. No markdown backticks outside JSON.`;
 
         const data = await res.json();
         if (data.candidates && data.candidates[0] && data.candidates[0].content) {
-          let text = data.candidates[0].content.parts[0].text;
-          text = text.replace(/```json/g, '').replace(/```/g, '').trim();
-          const parsed = JSON.parse(text);
-          const courses = Array.isArray(parsed) ? parsed : (parsed.courses || parsed.data || []);
-          if (courses.length > 0) {
-            courses.forEach(c => {
-              const codeOrTitle = ((c.code || '') + ' ' + (c.title || '')).toUpperCase();
-              if (codeOrTitle.includes('KO-KURIKULUM') || codeOrTitle.includes('KOKURIKULUM') || codeOrTitle.includes('KOKU')) {
-                if (c.startTime === '14:00' && (c.endTime === '19:00' || c.endTime === '20:00' || c.endTime === '21:00' || c.endTime === '22:00' || c.endTime === '17:00' || c.endTime === '18:00')) {
-                  c.endTime = '23:00';
-                }
+          let text = data.candidates[0].content.parts[0].text || '';
+          text = text.replace(/```json/gi, '').replace(/```/g, '').trim();
+          let parsed = null;
+          try {
+            parsed = JSON.parse(text);
+          } catch (jsonErr) {
+            // Truncated JSON / trailing comma recovery (matching api/scan.js resilience)
+            let repaired = text.replace(/,\s*([\]}])/g, '$1');
+            const openBraces = (repaired.match(/\{/g) || []).length - (repaired.match(/\}/g) || []).length;
+            const openBrackets = (repaired.match(/\[/g) || []).length - (repaired.match(/\]/g) || []).length;
+            if (openBraces > 0 || openBrackets > 0) {
+              const lastCompleteObj = repaired.lastIndexOf('}');
+              if (lastCompleteObj !== -1) {
+                repaired = repaired.substring(0, lastCompleteObj + 1);
+                const remBrackets = (repaired.match(/\[/g) || []).length - (repaired.match(/\]/g) || []).length;
+                const remBraces = (repaired.match(/\{/g) || []).length - (repaired.match(/\}/g) || []).length;
+                repaired += ']'.repeat(Math.max(0, remBrackets)) + '}'.repeat(Math.max(0, remBraces));
               }
-            });
-
+            }
+            parsed = JSON.parse(repaired);
+          }
+          const rawCourses = Array.isArray(parsed) ? parsed : (parsed.courses || parsed.slots || parsed.data || []);
+          const courses = this.sanitizeExtractedCourses(rawCourses);
+          if (courses.length > 0) {
             return {
               courses,
               detectedLanguage: parsed.detectedLanguage || 'English',

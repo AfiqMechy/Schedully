@@ -100,9 +100,9 @@
 <meta name="apple-mobile-web-app-title" content="Schedully">
 <!-- Performance Optimized Google Fonts & UI Icons (preconnect + preload + font-display=swap) -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preload" href="styles.css?v=20261127_v822" as="style">
-<link rel="preload" href="app_v3.js?v=20261127_v822" as="script">
-<link rel="stylesheet" href="styles.css?v=20261127_v822">
+<link rel="preload" href="styles.css?v=20261127_v828" as="style">
+<link rel="preload" href="app_v3.js?v=20261127_v828" as="script">
+<link rel="stylesheet" href="styles.css?v=20261127_v828">
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&family=Cinzel:wght@400..900&family=Comfortaa:wght@300..700&family=Dancing+Script:wght@400..700&family=Great+Vibes&family=Inter:wght@300..900&family=JetBrains+Mono:wght@400..800&family=Lexend:wght@300..800&family=Noto+Sans+Arabic:wght@400..800&family=Noto+Sans+Devanagari:wght@400..800&family=Noto+Sans+JP:wght@400..800&family=Noto+Sans+KR:wght@400..800&family=Noto+Sans+SC:wght@400..800&family=Noto+Sans+TC:wght@400..800&family=Noto+Sans+Thai:wght@400..800&family=Outfit:wght@300..900&family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Plus+Jakarta+Sans:wght@300..800&family=Roboto:ital,wght@0,400..700;1,400..700&family=Sacramento&family=Space+Grotesk:wght@300..700&family=Syne:wght@400..800&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript>
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&family=Cinzel:wght@400..900&family=Comfortaa:wght@300..700&family=Dancing+Script:wght@400..700&family=Great+Vibes&family=Inter:wght@300..900&family=JetBrains+Mono:wght@400..800&family=Lexend:wght@300..800&family=Noto+Sans+Arabic:wght@400..800&family=Noto+Sans+Devanagari:wght@400..800&family=Noto+Sans+JP:wght@400..800&family=Noto+Sans+KR:wght@400..800&family=Noto+Sans+SC:wght@400..800&family=Noto+Sans+TC:wght@400..800&family=Noto+Sans+Thai:wght@400..800&family=Outfit:wght@300..900&family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Plus+Jakarta+Sans:wght@300..800&family=Roboto:ital,wght@0,400..700;1,400..700&family=Sacramento&family=Space+Grotesk:wght@300..700&family=Syne:wght@400..800&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet">
@@ -115,7 +115,7 @@
   };
 </script>
 <!-- i18n Localization Engine -->
-<script src="i18n.js?v=20261127_v822"></script>
+<script src="i18n.js?v=20261127_v827"></script>
 <!-- html2canvas, dom-to-image-more & jsPDF (Deferred for Instant First Paint) -->
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/dom-to-image-more@2.8.0/dist/dom-to-image-more.min.js" defer></script>
@@ -175,8 +175,8 @@
         document.body.style.backgroundColor = bgColor;
       }
       
-      // 4. Instant Style Theme Class (Default Solid vs Liquid Glass)
-      var themeStyle = activePreset.themeStyle || localStorage.getItem('schedully_theme_style') || 'glass';
+      // 4. Instant Style Theme Class (Default Solid vs Liquid Glass — matches app_v3.js default)
+      var themeStyle = activePreset.themeStyle || localStorage.getItem('schedully_theme_style') || 'default';
       if (themeStyle === 'glass') {
         document.body.classList.remove('theme-style-default');
         document.body.classList.add('theme-style-glass');
@@ -766,7 +766,7 @@
     </div>
 
     <!-- Hidden Core File Inputs & Alerts Required by App Engine -->
-    <input type="file" id="universal-file-input" accept=".csv,.ics,text/csv,text/calendar,text/plain,application/ics,image/*,*/*" class="hidden">
+    <input type="file" id="universal-file-input" accept=".csv,.ics,.pdf,text/csv,text/calendar,text/plain,application/ics,application/pdf,image/*,*/*" class="hidden">
     <input type="file" id="wallpaper-image-input" accept="image/*" class="hidden">
     <input type="file" id="custom-font-upload" accept=".ttf,.otf,.woff,.woff2" class="hidden">
     <div id="ocr-loading-bar" class="m3-loading-banner hidden">
@@ -946,6 +946,11 @@
 
       <!-- Phone Navigation Bar Indicator -->
       <div class="phone-nav-bar"></div>
+
+      <!-- Subtle Canvas Laser Scan Sweep Overlay (Active While AI Reads Timetable) -->
+      <div id="canvas-ai-scan-beam" class="canvas-ai-scan-beam hidden" aria-hidden="true">
+        <div class="canvas-ai-scan-line"></div>
+      </div>
     </div>
   </div>
 </div>
@@ -2953,9 +2958,9 @@
   </div>
 
 
-<script src="timetable_engine.js?v=20261127_v822"></script>
-<script src="ocr_parser.js?v=20261127_v822"></script>
-<script src="ics_csv_parser_v3.js?v=20261127_v822"></script>
+<script src="timetable_engine.js?v=20261127_v823"></script>
+<script src="ocr_parser.js?v=20261127_v827"></script>
+<script src="ics_csv_parser_v3.js?v=20261127_v825"></script>
   <!-- Firebase Project Credentials Setup Modal -->
   <div id="firebase-config-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
     <div class="bg-white rounded-2xl shadow-2xl border border-gray-100 max-w-md w-full p-6 animate-scaleIn">
@@ -3150,8 +3155,17 @@
             <button type="button" data-preset="90m-850" class="period-preset-chip text-[11px] font-bold px-3 py-1.5 rounded-xl transition-all" data-i18n="preset90m850" title="1st period at 8:50 AM, each period is 90 min (some universities)">
               8:50 AM · 90 min
             </button>
-            <button type="button" data-preset="50m-school" class="period-preset-chip text-[11px] font-bold px-3 py-1.5 rounded-xl transition-all" data-i18n="preset50mSchool" title="Starts 8:30 AM, 50-minute classes with 10 min break (high school)">
-              8:30 AM · 50 min
+            <button type="button" data-preset="90m-830" class="period-preset-chip text-[11px] font-bold px-3 py-1.5 rounded-xl transition-all" data-i18n="preset90m830" title="1st period at 8:30 AM, each period is 90 min">
+              8:30 AM · 90 min
+            </button>
+            <button type="button" data-preset="90m-800" class="period-preset-chip text-[11px] font-bold px-3 py-1.5 rounded-xl transition-all" data-i18n="preset90m800" title="1st period at 8:00 AM, each period is 90 min">
+              8:00 AM · 90 min
+            </button>
+            <button type="button" data-preset="50m-school" class="period-preset-chip text-[11px] font-bold px-3 py-1.5 rounded-xl transition-all" data-i18n="preset50mSchool" title="Starts 8:00 AM, 50-minute classes with breaks (school)">
+              8:00 AM · 50 min
+            </button>
+            <button type="button" data-preset="60m-standard" class="period-preset-chip text-[11px] font-bold px-3 py-1.5 rounded-xl transition-all" data-i18n="preset60mStandard" title="Starts 8:00 AM, 1-hour slots">
+              8:00 AM · 60 min
             </button>
           </div>
         </div>
@@ -3307,7 +3321,7 @@
       <!-- 16:9 Recorded Live WebApp Video Stage + Compact Material You Caption Strip -->
       <div class="m3-tutorial-stage-frame flex flex-col rounded-2xl overflow-hidden border select-none">
         <div id="tutorial-video-stage-wrap" class="tutorial-video-viewport relative w-full overflow-hidden bg-slate-950 cursor-pointer group">
-          <video id="tutorial-video-player" src="tutorial.webm?v=20261127_v818" data-src-basic="tutorial.webm?v=20261127_v818" data-src-advanced="tutorial_advanced.webm?v=20261127_v818" preload="metadata" playsinline muted class="w-full h-auto block aspect-video object-cover bg-slate-950"></video>
+          <video id="tutorial-video-player" data-src-basic="tutorial.webm?v=20261127_v818" data-src-advanced="tutorial_advanced.webm?v=20261127_v818" preload="none" playsinline muted class="w-full h-auto block aspect-video object-cover bg-slate-950"></video>
 
           <!-- Center Play/Replay Overlay Indicator (Material You Primary) -->
           <div id="tutorial-center-play-overlay" class="absolute inset-0 flex items-center justify-center bg-slate-950/30 backdrop-blur-[2px] opacity-0 pointer-events-none transition-opacity duration-200">
@@ -3568,11 +3582,43 @@
     </div>
   </div>
 
-<!-- ═══ Universal Parsing Progress Toast — Floating Top Glass Pill ═══ -->
+<!-- ═══ Universal AI Timetable Scanning Progression Island (Material 3 Adaptive HUD) ═══ -->
 <div id="ocr-parsing-toast-banner" class="m3-parsing-toast-banner hidden" role="status" aria-live="polite">
-  <div class="m3-parsing-spinner"></div>
-  <span id="ocr-parsing-toast-text" data-i18n="ocrStep1">Reading timetable image...</span>
-  <div class="m3-parsing-pulse-dot"></div>
+  <div class="m3-parsing-top-row">
+    <!-- Animated AI Scanner Icon Badge -->
+    <div class="m3-parsing-icon-badge" aria-hidden="true">
+      <svg class="m3-parsing-ring-svg" viewBox="0 0 36 36" fill="none">
+        <circle class="m3-parsing-ring-track" cx="18" cy="18" r="15" stroke-width="3"></circle>
+        <circle id="ocr-parsing-ring-fill" class="m3-parsing-ring-progress" cx="18" cy="18" r="15" stroke-width="3" stroke-dasharray="94.25" stroke-dashoffset="80"></circle>
+      </svg>
+      <svg class="m3-parsing-center-sparkle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M4 7V5a1 1 0 011-1h2M20 7V5a1 1 0 00-1-1h-2M4 17v2a1 1 0 001 1h2M20 17v2a1 1 0 01-1 1h-2M7 12h10"/>
+      </svg>
+    </div>
+
+    <!-- Step Eyebrow + Active Stage Text -->
+    <div class="m3-parsing-copy-col">
+      <div class="m3-parsing-meta-row">
+        <span id="ocr-parsing-step-pill" class="m3-parsing-step-pill">STEP 1/5</span>
+        <span id="ocr-parsing-percent-label" class="m3-parsing-percent">12%</span>
+      </div>
+      <span id="ocr-parsing-toast-text" class="m3-parsing-stage-title" data-i18n="ocrStep1">Reading timetable image...</span>
+    </div>
+  </div>
+
+  <!-- 5-Stage Segmented Stepper + Smooth Continuous Fill Bar -->
+  <div class="m3-parsing-progress-wrap">
+    <div class="m3-parsing-bar-track">
+      <div id="ocr-parsing-bar-fill" class="m3-parsing-bar-fill" style="width: 12%;"></div>
+    </div>
+    <div class="m3-parsing-step-dots" aria-hidden="true">
+      <span class="m3-parsing-step-dot active" data-step="1"></span>
+      <span class="m3-parsing-step-dot" data-step="2"></span>
+      <span class="m3-parsing-step-dot" data-step="3"></span>
+      <span class="m3-parsing-step-dot" data-step="4"></span>
+      <span class="m3-parsing-step-dot" data-step="5"></span>
+    </div>
+  </div>
 </div>
 
 <!-- ═══ High-DPI Wallpaper Export Progress Modal (Material 3 Adaptive) ═══ -->
@@ -3718,24 +3764,32 @@
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
 <script src="firebase-config.js?v=20260923_v721"></script>
-<script src="app_v3.js?v=20261127_v822"></script>
+<script src="app_v3.js?v=20261127_v828"></script>
 
-<!-- Register PWA Service Worker + auto-reload on update (works on mobile too) -->
+<!-- Register PWA Service Worker + safe single-reload on genuine SW version upgrades only -->
 <script>
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('/sw.js?v=822').then(reg => {
+      let swReloading = false;
+      const triggerSafeSwReload = () => {
+        if (swReloading) return;
+        swReloading = true;
+        window.location.reload();
+      };
+      const hadExistingController = !!navigator.serviceWorker.controller;
+
+      navigator.serviceWorker.register('/sw.js?v=828').then(reg => {
         if (reg) {
           reg.update();
-          if (reg.waiting) {
+          if (reg.waiting && hadExistingController) {
             reg.waiting.postMessage({ type: 'SKIP_WAITING' });
           }
           reg.addEventListener('updatefound', () => {
             const newWorker = reg.installing;
             if (newWorker) {
               newWorker.addEventListener('statechange', () => {
-                if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-                  window.location.reload();
+                if (newWorker.state === 'installed' && navigator.serviceWorker.controller && hadExistingController) {
+                  triggerSafeSwReload();
                 }
               });
             }
@@ -3744,12 +3798,15 @@
       }).catch((err) => console.log('SW reg error:', err));
 
       navigator.serviceWorker.addEventListener('controllerchange', () => {
-        window.location.reload();
+        // Never force-reload a first-time visitor when initial SW claims the page!
+        if (hadExistingController) {
+          triggerSafeSwReload();
+        }
       });
 
       navigator.serviceWorker.addEventListener('message', (event) => {
-        if (event.data && event.data.type === 'SW_UPDATED') {
-          window.location.reload();
+        if (event.data && event.data.type === 'SW_UPDATED' && hadExistingController) {
+          triggerSafeSwReload();
         }
       });
     });
