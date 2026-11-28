@@ -104,81 +104,225 @@ class TimetableEngine {
   }
 
   /**
-   * Helper: Direct native file download (Canva-style across Mobile, Tablet, iOS, Android & Desktop)
+   * Environment detection helpers for bulletproof iOS / Android / In-App / Desktop export
    */
-  async downloadOrShareFile(blob, filename, mimeType = 'image/png') {
-    // 1. Direct Blob URL Download (Standard Canva / Web App flow across iOS, Android & Desktop)
+  getExportEnv() {
+    const ua = navigator.userAgent || '';
+    const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const isAndroid = /Android/i.test(ua);
+    const isMobile = isIOS || isAndroid || /Mobile|Tablet/i.test(ua);
+    const isInAppWebView = /Instagram|FBAN|FBAV|Line\/|MicroMessenger|TikTok|BytedanceWebview|Twitter|Snapchat|Telegram|WhatsApp/i.test(ua);
+    return { isIOS, isAndroid, isMobile, isInAppWebView };
+  }
+
+  canNativeFileShare(file) {
+    try {
+      return !!(navigator.share && navigator.canShare && file && navigator.canShare({ files: [file] }));
+    } catch (_) {
+      return false;
+    }
+  }
+
+  async shareFileNatively(blob, filename, mimeType = 'image/png', title = 'Schedully') {
+    const file = new File([blob], filename, { type: mimeType, lastModified: Date.now() });
+    if (!this.canNativeFileShare(file)) return { shared: false, cancelled: false };
+    try {
+      await navigator.share({
+        files: [file],
+        title: title || filename
+      });
+      return { shared: true, cancelled: false };
+    } catch (err) {
+      if (err && err.name === 'AbortError') {
+        return { shared: false, cancelled: true };
+      }
+      return { shared: false, cancelled: false, error: err };
+    }
+  }
+
+  /**
+   * Direct native file download across Desktop, Android Chrome, iOS Safari & Fallbacks
+   */
+  async downloadBlobDirect(blob, filename) {
+    // 1. Direct Object URL Download (Retained 60s so iOS Safari / Android Download Manager never revokes mid-write)
     try {
       const url = window.URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
       link.download = filename;
+      link.rel = 'noopener';
       link.style.display = 'none';
       document.body.appendChild(link);
       link.click();
       setTimeout(() => {
         if (document.body.contains(link)) document.body.removeChild(link);
-        window.URL.revokeObjectURL(url);
       }, 1500);
-      return;
+      setTimeout(() => {
+        try { window.URL.revokeObjectURL(url); } catch (_) {}
+      }, 60000);
+      return true;
     } catch (e) {
-      console.warn("Direct blob download failed, trying data URL:", e);
+      console.warn('Direct blob download failed, trying data URL:', e);
     }
 
     // 2. Base64 Data URL Fallback
-    const reader = new FileReader();
-    reader.onloadend = function () {
-      const dataUrl = reader.result;
-      const a = document.createElement('a');
-      a.href = dataUrl;
-      a.download = filename;
-      a.style.display = 'none';
-      document.body.appendChild(a);
-      a.click();
-      setTimeout(() => {
-        if (document.body.contains(a)) document.body.removeChild(a);
-      }, 1500);
-    };
-    reader.readAsDataURL(blob);
+    return new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onloadend = function () {
+        try {
+          const dataUrl = reader.result;
+          const a = document.createElement('a');
+          a.href = dataUrl;
+          a.download = filename;
+          a.style.display = 'none';
+          document.body.appendChild(a);
+          a.click();
+          setTimeout(() => {
+            if (document.body.contains(a)) document.body.removeChild(a);
+          }, 1500);
+          resolve(true);
+        } catch (_) {
+          resolve(false);
+        }
+      };
+      reader.onerror = () => resolve(false);
+      reader.readAsDataURL(blob);
+    });
   }
 
   /**
-   * Generates downloadable .ics (iCalendar) string for Google/Apple Calendar
+   * Helper: Smart cross-platform file delivery (iOS, Android, In-App WebViews & Desktop)
+   * - Synchronously invoked gestures (.ics / .csv) can trigger native Share Sheet on mobile if desired,
+   *   while desktop & standard browsers receive instant direct file downloads.
+   * - Images on iOS / In-App WebViews (where async html2canvas expires user-gesture activation or `<a download>` is blocked)
+   *   open the interactive Quick-Save & Share Sheet modal so users can 1-tap Share ("Save Image" to Photos) or long-press save!
    */
-  exportToICal(courses, filename = 'university_schedule.ics') {
+  async downloadOrShareFile(blob, filename, mimeType = 'image/png', options = {}) {
+    const env = this.getExportEnv();
+    const isImage = /^image\//i.test(mimeType);
+
+    // If running on iOS or inside an In-App WebView (Instagram/LINE/TikTok/WeChat) for an exported wallpaper image,
+    // show the interactive Save & Share Sheet (fresh user gesture for Web Share API -> "Save Image" to Camera Roll + Long-Press Image + Download)
+    if (isImage && (env.isIOS || env.isInAppWebView) && typeof window.openExportReadySheet === 'function' && !options.forceDirectDownload) {
+      window.openExportReadySheet(blob, filename, mimeType);
+      return { mode: 'sheet' };
+    }
+
+    // If caller explicitly requested native share (and user activation is still live)
+    if (options.preferNativeShare && env.isMobile) {
+      const res = await this.shareFileNatively(blob, filename, mimeType, options.title || filename);
+      if (res.shared || res.cancelled) return { mode: 'share', ...res };
+    }
+
+    // Standard direct download (Desktop Chrome/Edge/Firefox/Safari, Android Chrome, etc.)
+    await this.downloadBlobDirect(blob, filename);
+
+    // On Android / Mobile for images, also show a non-intrusive toast or allow quick share if in-app browser
+    return { mode: 'download' };
+  }
+
+  /**
+   * Resolves a course day string ('Mon', 'Monday', 'Tue', etc.) to JS weekday index (0=Sun .. 6=Sat)
+   */
+  resolveDayIndex(dayStr) {
+    const norm = String(dayStr || 'Mon').trim().toLowerCase();
+    if (norm.startsWith('sun')) return 0;
+    if (norm.startsWith('mon')) return 1;
+    if (norm.startsWith('tue')) return 2;
+    if (norm.startsWith('wed')) return 3;
+    if (norm.startsWith('thu')) return 4;
+    if (norm.startsWith('fri')) return 5;
+    if (norm.startsWith('sat')) return 6;
+    return 1;
+  }
+
+  /**
+   * Formats a local Date + "HH:MM" string into floating iCalendar local datetime "YYYYMMDDTHHMMSS"
+   */
+  formatICalLocalDateTime(dateObj, timeStr) {
+    const yyyy = dateObj.getFullYear();
+    const mm = String(dateObj.getMonth() + 1).padStart(2, '0');
+    const dd = String(dateObj.getDate()).padStart(2, '0');
+    const parts = String(timeStr || '09:00').split(':');
+    let h = parseInt(parts[0], 10);
+    let m = parseInt(parts[1], 10) || 0;
+    if (isNaN(h)) h = 9;
+    if (h >= 24) { h = 23; m = 59; }
+    return `${yyyy}${mm}${dd}T${String(h).padStart(2, '0')}${String(m).padStart(2, '0')}00`;
+  }
+
+  escapeICalText(str) {
+    return String(str || '')
+      .replace(/\\/g, '\\\\')
+      .replace(/;/g, '\\;')
+      .replace(/,/g, '\\,')
+      .replace(/\r?\n/g, '\\n');
+  }
+
+  /**
+   * Generates RFC-5545 compliant .ics (iCalendar) file for Apple Calendar, Google Calendar & Outlook
+   * Uses accurate per-weekday upcoming dates and user's local timezone (no hardcoded timezone shift!)
+   */
+  exportToICal(courses, filename = 'schedully_schedule.ics') {
+    const dayCodes = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
+    const now = new Date();
+    const stamp = now.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
+
+    // Anchor to Monday of the current week so every course lands on its exact weekday
+    const currentDay = now.getDay(); // 0=Sun..6=Sat
+    const diffToMonday = currentDay === 0 ? -6 : (1 - currentDay);
+    const baseMonday = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToMonday);
+
     let icsData = [
       'BEGIN:VCALENDAR',
       'VERSION:2.0',
-      'PRODID:-//Schedully//University Timetable Generator//EN',
+      'PRODID:-//Schedully//Class Timetable & Lockscreen Maker//EN',
       'CALSCALE:GREGORIAN',
-      'METHOD:PUBLISH'
+      'METHOD:PUBLISH',
+      'X-WR-CALNAME:Schedully Class Timetable'
     ];
 
-    courses.forEach(c => {
-      const startClean = (c.startTime || '09:00').replace(':', '') + '00';
-      const endClean = (c.endTime || '10:00').replace(':', '') + '00';
+    courses.forEach((c, idx) => {
+      const targetDow = this.resolveDayIndex(c.day); // 0=Sun..6=Sat
+      const offsetFromMonday = targetDow === 0 ? 6 : (targetDow - 1);
+      const eventDate = new Date(baseMonday.getFullYear(), baseMonday.getMonth(), baseMonday.getDate() + offsetFromMonday);
+
+      const dtStart = this.formatICalLocalDateTime(eventDate, c.startTime || '09:00');
+      const dtEnd = this.formatICalLocalDateTime(eventDate, c.endTime || '10:00');
+      const byDay = dayCodes[targetDow] || 'MO';
+
+      const summaryParts = [c.code, c.type || c.title].filter(Boolean);
+      const summary = this.escapeICalText(summaryParts.join(' - ') || 'Class');
+      const location = this.escapeICalText(c.room || c.location || '');
+      const descItems = [];
+      if (c.lecturer) descItems.push(`Lecturer: ${c.lecturer}`);
+      if (c.group) descItems.push(`Group: ${c.group}`);
+      descItems.push('Generated by Schedully');
+      const description = this.escapeICalText(descItems.join('\n'));
 
       icsData.push('BEGIN:VEVENT');
-      icsData.push(`SUMMARY:${c.code || ''} - ${c.title || 'Course'}`);
-      icsData.push(`LOCATION:${c.room || c.location || ''}`);
-      icsData.push(`DESCRIPTION:Generated by Schedully`);
-      icsData.push(`DTSTART;TZID=Asia/Kuala_Lumpur:20260901T${startClean}`);
-      icsData.push(`DTEND;TZID=Asia/Kuala_Lumpur:20260901T${endClean}`);
-      icsData.push('RRULE:FREQ=WEEKLY;COUNT=14'); // 14 weeks semester
+      icsData.push(`UID:schedully-${Date.now()}-${idx}@myschedully.app`);
+      icsData.push(`DTSTAMP:${stamp}`);
+      icsData.push(`SUMMARY:${summary}`);
+      if (location) icsData.push(`LOCATION:${location}`);
+      icsData.push(`DESCRIPTION:${description}`);
+      icsData.push(`DTSTART:${dtStart}`);
+      icsData.push(`DTEND:${dtEnd}`);
+      icsData.push(`RRULE:FREQ=WEEKLY;BYDAY=${byDay};COUNT=16`);
       icsData.push('END:VEVENT');
     });
 
     icsData.push('END:VCALENDAR');
 
     const blob = new Blob([icsData.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
-    this.downloadOrShareFile(blob, filename, 'text/calendar');
+    return this.downloadOrShareFile(blob, filename, 'text/calendar');
   }
 
   exportToCSV(courses, filename = 'schedully_schedule.csv') {
-    let csvData = ['Course Code,Course Name,Day,Start Time,End Time,Location,Lecturer,Group'];
+    let csvData = ['Course Code,Course Type,Day,Start Time,End Time,Location,Lecturer,Group'];
     courses.forEach(c => {
       const code = `"${(c.code || '').replace(/"/g, '""')}"`;
-      const title = `"${(c.title || '').replace(/"/g, '""')}"`;
+      const title = `"${(c.type || c.title || '').replace(/"/g, '""')}"`;
       const day = `"${(c.day || '').replace(/"/g, '""')}"`;
       const startTime = `"${(c.startTime || '').replace(/"/g, '""')}"`;
       const endTime = `"${(c.endTime || '').replace(/"/g, '""')}"`;
@@ -188,8 +332,9 @@ class TimetableEngine {
       csvData.push(`${code},${title},${day},${startTime},${endTime},${location},${lecturer},${group}`);
     });
 
-    const blob = new Blob([csvData.join('\n')], { type: 'text/csv;charset=utf-8' });
-    this.downloadOrShareFile(blob, filename, 'text/csv');
+    // Prepend UTF-8 BOM (\uFEFF) so Microsoft Excel, Numbers & WPS open Japanese/Chinese/Arabic/Korean/Thai text without mojibake
+    const blob = new Blob(['\uFEFF' + csvData.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    return this.downloadOrShareFile(blob, filename, 'text/csv');
   }
 }
 

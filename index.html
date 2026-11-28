@@ -100,9 +100,9 @@
 <meta name="apple-mobile-web-app-title" content="Schedully">
 <!-- Performance Optimized Google Fonts & UI Icons (preconnect + preload + font-display=swap) -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preload" href="styles.css?v=20261127_v813" as="style">
-<link rel="preload" href="app_v3.js?v=20261127_v813" as="script">
-<link rel="stylesheet" href="styles.css?v=20261127_v813">
+<link rel="preload" href="styles.css?v=20261127_v822" as="style">
+<link rel="preload" href="app_v3.js?v=20261127_v822" as="script">
+<link rel="stylesheet" href="styles.css?v=20261127_v822">
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&family=Cinzel:wght@400..900&family=Comfortaa:wght@300..700&family=Dancing+Script:wght@400..700&family=Great+Vibes&family=Inter:wght@300..900&family=JetBrains+Mono:wght@400..800&family=Lexend:wght@300..800&family=Noto+Sans+Arabic:wght@400..800&family=Noto+Sans+Devanagari:wght@400..800&family=Noto+Sans+JP:wght@400..800&family=Noto+Sans+KR:wght@400..800&family=Noto+Sans+SC:wght@400..800&family=Noto+Sans+TC:wght@400..800&family=Noto+Sans+Thai:wght@400..800&family=Outfit:wght@300..900&family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Plus+Jakarta+Sans:wght@300..800&family=Roboto:ital,wght@0,400..700;1,400..700&family=Sacramento&family=Space+Grotesk:wght@300..700&family=Syne:wght@400..800&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript>
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&family=Cinzel:wght@400..900&family=Comfortaa:wght@300..700&family=Dancing+Script:wght@400..700&family=Great+Vibes&family=Inter:wght@300..900&family=JetBrains+Mono:wght@400..800&family=Lexend:wght@300..800&family=Noto+Sans+Arabic:wght@400..800&family=Noto+Sans+Devanagari:wght@400..800&family=Noto+Sans+JP:wght@400..800&family=Noto+Sans+KR:wght@400..800&family=Noto+Sans+SC:wght@400..800&family=Noto+Sans+TC:wght@400..800&family=Noto+Sans+Thai:wght@400..800&family=Outfit:wght@300..900&family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Plus+Jakarta+Sans:wght@300..800&family=Roboto:ital,wght@0,400..700;1,400..700&family=Sacramento&family=Space+Grotesk:wght@300..700&family=Syne:wght@400..800&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet">
@@ -115,7 +115,7 @@
   };
 </script>
 <!-- i18n Localization Engine -->
-<script src="i18n.js?v=20261127_v813"></script>
+<script src="i18n.js?v=20261127_v822"></script>
 <!-- html2canvas, dom-to-image-more & jsPDF (Deferred for Instant First Paint) -->
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/dom-to-image-more@2.8.0/dist/dom-to-image-more.min.js" defer></script>
@@ -227,7 +227,6 @@
       background-color: #2563EB;
     }
   </style>
-<link rel="stylesheet" href="styles.css?v=20261127_v807">
 <script>
   (function() {
     try {
@@ -501,6 +500,17 @@
           <div class="min-w-0 flex-1">
             <p data-i18n="downloadImage" class="mobile-export-primary-title font-extrabold text-[13px] leading-snug break-words">Download Image</p>
             <p data-i18n="downloadImageSub" class="mobile-export-primary-sub text-[11px] font-medium leading-tight">Save as wallpaper PNG</p>
+          </div>
+        </button>
+
+        <!-- Share / Save to Photos (Shown automatically when Web Share API or Mobile is detected) -->
+        <button id="btn-share-wallpaper-mobile" type="button" class="mobile-export-option hidden items-center gap-3 w-full px-3.5 py-2.5 rounded-2xl text-left">
+          <span class="mobile-export-icon-share w-8 h-8 rounded-xl flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"></path></svg>
+          </span>
+          <div class="min-w-0 flex-1">
+            <p data-i18n="shareOrSavePhotos" class="mobile-export-title font-extrabold text-[13px] leading-snug break-words">Share / Save to Photos</p>
+            <p data-i18n="shareOrSavePhotosSub" class="mobile-export-desc text-[11px] font-medium leading-tight">iOS Photos, AirDrop &amp; Apps</p>
           </div>
         </button>
 
@@ -1281,14 +1291,52 @@
     </div>
   </div>
 
-  <!-- Center Floating Action Island: Morphing Interactive Circle FAB (+ ⟷ ✕) -->
+  <!-- Center Floating Action Island: Morphing Interactive Circle FAB (+ ⟷ ✕) + Material 3 Speed-Dial Menu -->
   <div id="floating-add-course-circle-island" class="floating-circle-island flex items-center justify-center rounded-full shadow-lg pointer-events-auto" title="Add Course" data-i18n-title="addCourse">
-    <button id="btn-floating-add-course-toggle" type="button" class="w-7 h-7 flex items-center justify-center text-white adaptive-icon-btn rounded-full transition-colors" title="Add Course" aria-label="Add Course" data-i18n-title="addCourse">
+    <button id="btn-floating-add-course-toggle" type="button" class="w-7 h-7 flex items-center justify-center text-white adaptive-icon-btn rounded-full transition-colors" title="Add Course" aria-label="Add Course" data-i18n-title="addCourse" aria-expanded="false">
       <div class="morph-fab-icon-wrapper flex items-center justify-center">
         <svg class="morph-fab-plus-icon w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6" d="M12 4v16m8-8H4"/>
         </svg>
       </div>
+    </button>
+  </div>
+
+  <!-- Material 3 Expressive Speed-Dial Menu (Pops up above (+) FAB: AI Screenshot Scan vs Add Manually) -->
+  <div id="fab-speed-dial-menu" class="fab-speed-dial-menu hidden pointer-events-auto" role="menu" aria-label="Add Schedule Options">
+    <!-- Primary Hero Action: AI Screenshot Scan (OCR + CSV/ICS) -->
+    <button type="button" id="btn-fab-speed-ai-scan" class="fab-speed-dial-item fab-speed-dial-ai group" role="menuitem">
+      <div class="fab-speed-dial-icon-box fab-speed-icon-ai shrink-0">
+        <!-- Viewfinder Frame + AI Sparkle Icon -->
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 8V6a2 2 0 0 1 2-2h2M4 16v2a2 2 0 0 0 2 2h2m8-16h2a2 2 0 0 1 2 2v2m-4 12h2a2 2 0 0 0 2-2v-2"/>
+          <path d="M12 7.5l1.1 2.9 2.9 1.1-2.9 1.1-1.1 2.9-1.1-2.9-2.9-1.1 2.9-1.1L12 7.5z" fill="currentColor" stroke="none"/>
+        </svg>
+      </div>
+      <div class="fab-speed-dial-text min-w-0 flex-1 text-left">
+        <span class="fab-speed-dial-title block truncate" data-i18n="fabSpeedAiTitle">Scan Screenshot (AI)</span>
+        <span class="fab-speed-dial-sub block truncate" data-i18n="fabSpeedAiSub">Auto-fill from image, CSV or .ics</span>
+      </div>
+      <svg class="fab-speed-dial-chevron w-3.5 h-3.5 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/>
+      </svg>
+    </button>
+
+    <!-- Secondary Action: Add Manually (Opens 3-Step Course Wizard) -->
+    <button type="button" id="btn-fab-speed-manual" class="fab-speed-dial-item fab-speed-dial-manual group" role="menuitem">
+      <div class="fab-speed-dial-icon-box fab-speed-icon-manual shrink-0">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 20h9"/>
+          <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+        </svg>
+      </div>
+      <div class="fab-speed-dial-text min-w-0 flex-1 text-left">
+        <span class="fab-speed-dial-title block truncate" data-i18n="fabSpeedManualTitle">Add Manually</span>
+        <span class="fab-speed-dial-sub block truncate" data-i18n="fabSpeedManualSub">Set up days, time &amp; course cards</span>
+      </div>
+      <svg class="fab-speed-dial-chevron w-3.5 h-3.5 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/>
+      </svg>
     </button>
   </div>
 
@@ -2018,15 +2066,15 @@
        FLOATING ADD COURSE CARD (3-Step Wizard with Vertical Left Rail)
        ═══════════════════════════════════════════════════════════════ -->
   <div id="floating-add-course-card" class="floating-font-card floating-add-course-card hidden pointer-events-auto" aria-label="Add A Course Wizard">
-    <!-- Header: Exit (X) & Section Title + Quick Reset -->
-    <div class="flex items-center justify-between mb-2.5 gap-2">
+    <!-- Header: Symmetrical Material 3 Bar (Close, Crisp Title, Quick Reset) -->
+    <div class="floating-add-course-header flex items-center justify-between mb-2.5 gap-2">
       <button type="button" id="btn-close-floating-add-course" class="floating-card-close-btn" title="Exit" aria-label="Exit" data-i18n-title="close">
         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg>
       </button>
-      <div class="floating-card-title-pill flex-1 text-center">
-        <span id="floating-add-course-title-text" class="text-xs font-bold text-gray-800 dark:text-gray-100" data-i18n="addCourse">Add A Course</span>
+      <div class="floating-add-course-title-wrap flex-1 text-center min-w-0 px-1">
+        <span id="floating-add-course-title-text" class="floating-add-course-heading text-[13px] font-extrabold tracking-tight text-slate-900 dark:text-slate-100" data-i18n="addCourse">Add A Course</span>
       </div>
-      <button type="button" id="btn-floating-course-quick-reset" class="floating-card-reset-pill-btn flex items-center justify-center p-1.5 rounded-full text-gray-400 hover:text-red-500 hover:bg-red-500/10 dark:hover:text-red-400 dark:hover:bg-red-500/20 transition-all cursor-pointer" title="Reset Course Form" aria-label="Reset Course Form" data-i18n-title="tipResetCourseForm">
+      <button type="button" id="btn-floating-course-quick-reset" class="floating-card-close-btn floating-card-reset-pill-btn" title="Reset Course Form" aria-label="Reset Course Form" data-i18n-title="tipResetCourseForm">
         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
         </svg>
@@ -2066,7 +2114,7 @@
             </svg>
           </div>
           <p class="floating-wizard-info-text" data-i18n="oneTimeSetupNote">
-            One-Time Setup: Configure your timetable days &amp; hours once. Afterwards, just use Step 2 &amp; 3 to add each course!
+            One-time setup: Set your timetable days &amp; hours once — next time starts right at Step 2!
           </p>
         </div>
 
@@ -2228,15 +2276,18 @@
 
         <!-- ═══ STEP 2: COURSE INFO & COLORS ═══ -->
         <div id="floating-course-step-2" class="floating-course-wizard-step hidden">
-          <!-- Fast-Track Import Timetable Banner -->
+          <!-- Fast-Track AI Scan & Import Timetable Banner -->
           <button type="button" id="btn-add-course-quick-import" class="add-course-import-banner w-full flex items-center justify-between p-1.5 mb-1.5 rounded-xl border transition-all cursor-pointer group">
             <div class="flex items-center gap-1.5 min-w-0">
               <div class="add-course-import-icon-circle w-5 h-5 rounded-md flex items-center justify-center shrink-0 transition-transform group-hover:scale-105">
-                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+                <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 8V6a2 2 0 0 1 2-2h2M4 16v2a2 2 0 0 0 2 2h2m8-16h2a2 2 0 0 1 2 2v2m-4 12h2a2 2 0 0 0 2-2v-2"/>
+                  <path d="M12 7.5l1.1 2.9 2.9 1.1-2.9 1.1-1.1 2.9-1.1-2.9-2.9-1.1 2.9-1.1L12 7.5z" fill="currentColor" stroke="none"/>
+                </svg>
               </div>
               <div class="text-left min-w-0">
-                <div class="add-course-import-title text-[10px] font-extrabold leading-tight" data-i18n="importTimetable">Import Timetable</div>
-                <div class="add-course-import-subtitle text-[8.5px] truncate" data-i18n="importTimetableSub">CSV / PNG / ICS</div>
+                <div class="add-course-import-title text-[10px] font-extrabold leading-tight" data-i18n="fabSpeedAiTitle">Scan Screenshot (AI)</div>
+                <div class="add-course-import-subtitle text-[8.5px] truncate" data-i18n="fabSpeedAiSub">Auto-fill from image, CSV or .ics</div>
               </div>
             </div>
             <div class="add-course-import-action-pill text-[9px] font-extrabold px-1.5 py-0.5 rounded-md shrink-0 flex items-center gap-0.5 group-hover:translate-x-0.5 transition-transform">
@@ -2427,7 +2478,7 @@
               <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg>
               <span data-i18n="back">Back</span>
             </button>
-            <button type="button" id="btn-floating-save-course" class="floating-save-course-btn flex-1 flex items-center justify-center gap-1 py-1.5 px-3 rounded-xl text-xs font-extrabold text-white transition-all cursor-pointer">
+            <button type="button" id="btn-floating-save-course" class="floating-save-course-btn flex-1 flex items-center justify-center gap-1 py-1.5 px-3 rounded-xl text-xs font-extrabold transition-all cursor-pointer">
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
               <span data-i18n="saveToTimetable">Save to Timetable</span>
             </button>
@@ -2902,9 +2953,9 @@
   </div>
 
 
-<script src="timetable_engine.js?v=20261127_v807"></script>
-<script src="ocr_parser.js?v=20261127_v807"></script>
-<script src="ics_csv_parser_v3.js?v=20261127_v807"></script>
+<script src="timetable_engine.js?v=20261127_v822"></script>
+<script src="ocr_parser.js?v=20261127_v822"></script>
+<script src="ics_csv_parser_v3.js?v=20261127_v822"></script>
   <!-- Firebase Project Credentials Setup Modal -->
   <div id="firebase-config-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
     <div class="bg-white rounded-2xl shadow-2xl border border-gray-100 max-w-md w-full p-6 animate-scaleIn">
@@ -3256,7 +3307,7 @@
       <!-- 16:9 Recorded Live WebApp Video Stage + Compact Material You Caption Strip -->
       <div class="m3-tutorial-stage-frame flex flex-col rounded-2xl overflow-hidden border select-none">
         <div id="tutorial-video-stage-wrap" class="tutorial-video-viewport relative w-full overflow-hidden bg-slate-950 cursor-pointer group">
-          <video id="tutorial-video-player" src="tutorial.webm?v=20261127_v813" data-src-basic="tutorial.webm?v=20261127_v813" data-src-advanced="tutorial_advanced.webm?v=20261127_v813" preload="metadata" playsinline muted class="w-full h-auto block aspect-video object-cover bg-slate-950"></video>
+          <video id="tutorial-video-player" src="tutorial.webm?v=20261127_v818" data-src-basic="tutorial.webm?v=20261127_v818" data-src-advanced="tutorial_advanced.webm?v=20261127_v818" preload="metadata" playsinline muted class="w-full h-auto block aspect-video object-cover bg-slate-950"></video>
 
           <!-- Center Play/Replay Overlay Indicator (Material You Primary) -->
           <div id="tutorial-center-play-overlay" class="absolute inset-0 flex items-center justify-center bg-slate-950/30 backdrop-blur-[2px] opacity-0 pointer-events-none transition-opacity duration-200">
@@ -3316,7 +3367,7 @@
               <span id="lbl-tutorial-play-pause" data-i18n="tutorialPause">Pause</span>
             </button>
 
-            <span id="tutorial-time-display" class="m3-tutorial-time text-[11px] font-bold tabular-nums">0:00 / 0:45</span>
+            <span id="tutorial-time-display" class="m3-tutorial-time text-[11px] font-bold tabular-nums">0:00 / 1:15</span>
           </div>
 
           <div class="flex items-center gap-1.5">
@@ -3524,14 +3575,14 @@
   <div class="m3-parsing-pulse-dot"></div>
 </div>
 
-<!-- ═══ High-DPI Wallpaper Export Progress Modal ═══ -->
-<div id="export-progress-modal" class="fixed inset-0 z-[999999999] flex items-center justify-center p-4 bg-black/60 backdrop-blur-md hidden transition-all duration-300" role="dialog" aria-modal="true" aria-labelledby="export-progress-title">
-  <div class="bg-white/95 dark:bg-slate-900/95 backdrop-blur-2xl border border-slate-200/80 dark:border-slate-700/80 rounded-3xl p-6 shadow-2xl max-w-xs w-full flex flex-col items-center text-center gap-4 transition-all transform scale-100">
+<!-- ═══ High-DPI Wallpaper Export Progress Modal (Material 3 Adaptive) ═══ -->
+<div id="export-progress-modal" class="fixed inset-0 z-[999999999] flex items-center justify-center p-4 bg-black/55 backdrop-blur-md hidden" role="dialog" aria-modal="true" aria-labelledby="export-progress-title">
+  <div class="export-progress-dialog bg-white/95 dark:bg-slate-900/95 backdrop-blur-2xl border border-slate-200/80 dark:border-slate-700/80 rounded-3xl p-6 shadow-2xl max-w-xs w-full flex flex-col items-center text-center gap-4">
     <!-- Animated Processing Icon -->
-    <div class="w-12 h-12 rounded-2xl bg-blue-500/10 dark:bg-blue-400/10 flex items-center justify-center text-blue-600 dark:text-blue-400">
+    <div class="export-progress-icon-wrap w-12 h-12 rounded-2xl flex items-center justify-center">
       <svg class="w-6 h-6 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
         <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor"></circle>
-        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+        <path class="opacity-85" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
       </svg>
     </div>
     
@@ -3541,12 +3592,57 @@
       <p id="export-progress-desc" class="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400" data-i18n="exportPrepLayout">Preparing high-resolution layout...</p>
     </div>
 
-    <!-- Progress Bar Track & Indicator Fill -->
+    <!-- Progress Bar Track & Adaptive Primary Fill -->
     <div class="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-2.5 overflow-hidden p-0.5 border border-slate-200/50 dark:border-slate-700/50">
-      <div id="export-progress-fill" class="bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-600 h-full rounded-full transition-all duration-300 ease-out" style="width: 10%;"></div>
+      <div id="export-progress-fill" class="export-progress-bar-fill h-full rounded-full" style="width: 10%;"></div>
     </div>
 
     <span id="export-progress-percent" class="text-[11px] font-bold text-slate-400 dark:text-slate-500">10%</span>
+  </div>
+</div>
+
+<!-- ═══ Universal Mobile / iOS / In-App Quick-Save & Share Sheet Modal ═══ -->
+<div id="export-ready-sheet-modal" class="fixed inset-0 z-[999999999] flex items-end sm:items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-md hidden" role="dialog" aria-modal="true" aria-labelledby="export-ready-sheet-title">
+  <div class="export-ready-sheet-card relative w-full max-w-sm rounded-3xl p-4 sm:p-5 shadow-2xl flex flex-col gap-3.5">
+    <!-- Sheet Header -->
+    <div class="flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="export-ready-badge w-7 h-7 rounded-full flex items-center justify-center shrink-0">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+        </div>
+        <h3 id="export-ready-sheet-title" class="text-sm font-extrabold truncate text-slate-900 dark:text-white" data-i18n="exportReadyTitle">Wallpaper Ready!</h3>
+      </div>
+      <button type="button" id="btn-close-export-ready-sheet" class="floating-card-close-btn" aria-label="Close" title="Close" data-i18n-title="close">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <!-- Crisp Live Image Preview (Supports Native iOS / Android Long-Press "Save to Photos") -->
+    <div class="export-ready-preview-frame relative w-full rounded-2xl overflow-hidden flex items-center justify-center p-2.5">
+      <img id="export-ready-preview-img" src="" alt="Exported Timetable Wallpaper" class="max-h-[44vh] w-auto object-contain rounded-xl shadow-lg select-auto" />
+    </div>
+
+    <p id="export-ready-hint" class="text-[11px] font-semibold text-center text-slate-500 dark:text-slate-400 leading-snug" data-i18n="exportLongPressHint">
+      Tap Share to Save to Photos, or press &amp; hold the image above to save directly.
+    </p>
+
+    <!-- Primary & Secondary Actions (Fresh User Gesture for iOS Web Share & File Download) -->
+    <div class="flex flex-col gap-2">
+      <button type="button" id="btn-export-sheet-share" class="export-sheet-primary-btn w-full py-2.5 px-4 rounded-2xl text-xs font-extrabold flex items-center justify-center gap-2 cursor-pointer">
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+        <span data-i18n="shareOrSavePhotos">Share / Save to Photos</span>
+      </button>
+      <div class="grid grid-cols-2 gap-2" id="export-sheet-secondary-row">
+        <button type="button" id="btn-export-sheet-download" class="export-sheet-secondary-btn py-2 px-3 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1.5 cursor-pointer">
+          <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          <span data-i18n="downloadFileBtn">Download File</span>
+        </button>
+        <button type="button" id="btn-export-sheet-copy" class="export-sheet-secondary-btn py-2 px-3 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1.5 cursor-pointer">
+          <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+          <span data-i18n="copyImageBtn">Copy Image</span>
+        </button>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -3622,13 +3718,13 @@
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
 <script src="firebase-config.js?v=20260923_v721"></script>
-<script src="app_v3.js?v=20261127_v813"></script>
+<script src="app_v3.js?v=20261127_v822"></script>
 
 <!-- Register PWA Service Worker + auto-reload on update (works on mobile too) -->
 <script>
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('/sw.js?v=813').then(reg => {
+      navigator.serviceWorker.register('/sw.js?v=822').then(reg => {
         if (reg) {
           reg.update();
           if (reg.waiting) {

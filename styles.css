@@ -18198,7 +18198,7 @@ body.theme-style-glass .time-mode-btn.active,
 #device-type-toggles .capsule-btn.active span,
 .pill-toggle-group .pill-btn.active span,
 #canvas-controls-popover .pill-toggle-group .pill-btn.active span {
-  color: #FFFFFF !important;
+  color: var(--m3-sys-color-on-primary, #FFFFFF) !important;
   font-weight: 800 !important;
 }
 
@@ -18235,7 +18235,7 @@ body.dark-mode #canvas-controls-popover .pill-toggle-group .pill-btn.active span
 .theme-dark #device-type-toggles .capsule-btn.active span,
 .theme-dark .pill-toggle-group .pill-btn.active span,
 .theme-dark #canvas-controls-popover .pill-toggle-group .pill-btn.active span {
-  color: #0F172A !important;
+  color: var(--m3-sys-color-on-primary, #FFFFFF) !important;
   font-weight: 800 !important;
 }
 
@@ -18489,6 +18489,8 @@ body.ui-hidden-mode #side-right-slider-container,
 body.ui-hidden-mode #side-fx-slider-container,
 body.ui-hidden-mode #floating-undo-redo-row,
 body.ui-hidden-mode #floating-add-course-circle-island,
+body.ui-hidden-mode #fab-speed-dial-menu,
+body.ui-hidden-mode #floating-add-course-card,
 body.ui-hidden-mode #floating-add-course-wizard-card,
 body.ui-hidden-mode #floating-schedule-settings-card,
 body.ui-hidden-mode #floating-right-actions-column > div:not(#floating-hide-ui-island),
@@ -20139,31 +20141,43 @@ body.dark-mode .floating-course-rail-step-btn.rail-action-btn:hover svg,
   justify-content: center;
   font-size: 11px;
   font-weight: 700;
-  color: #64748B;
-  background: transparent;
-  border: 1.5px solid transparent;
+  color: #475569;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(148, 163, 184, 0.34);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
   transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
+body.dark-mode .floating-day-chip-pill,
+.theme-dark .floating-day-chip-pill,
+.dark .floating-day-chip-pill {
+  color: #94A3B8;
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.05);
+}
+
 .floating-day-chip-label:hover .floating-day-chip-pill {
-  background: rgba(0, 0, 0, 0.05);
-  color: #1E293B;
-  transform: scale(1.08);
+  background: #FFFFFF;
+  border-color: color-mix(in srgb, var(--m3-sys-color-primary, #2563EB) 45%, rgba(148, 163, 184, 0.4));
+  color: #0F172A;
+  transform: scale(1.06);
 }
 
 body.dark-mode .floating-day-chip-label:hover .floating-day-chip-pill,
 .theme-dark .floating-day-chip-label:hover .floating-day-chip-pill,
 .dark .floating-day-chip-label:hover .floating-day-chip-pill {
-  background: rgba(255, 255, 255, 0.08);
-  color: #F1F5F9;
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.24);
+  color: #F8FAFC;
 }
 
 .floating-day-chip-label input:checked + .floating-day-chip-pill {
   background: var(--m3-sys-color-primary, #2563EB) !important;
   color: var(--m3-sys-color-on-primary, #FFFFFF) !important;
   border-color: var(--m3-sys-color-primary, #2563EB) !important;
-  box-shadow: 0 3px 10px color-mix(in srgb, var(--m3-sys-color-primary, #2563EB) 40%, transparent) !important;
-  transform: scale(1.06);
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--m3-sys-color-primary, #2563EB) 38%, transparent) !important;
+  transform: scale(1.05);
 }
 
 body.dark-mode .floating-day-chip-label input:checked + .floating-day-chip-pill,
@@ -20171,7 +20185,7 @@ body.dark-mode .floating-day-chip-label input:checked + .floating-day-chip-pill,
 .dark .floating-day-chip-label input:checked + .floating-day-chip-pill {
   background: var(--m3-sys-color-primary, #3B82F6) !important;
   border-color: var(--m3-sys-color-primary, #3B82F6) !important;
-  color: #FFFFFF !important;
+  color: var(--m3-sys-color-on-primary, #FFFFFF) !important;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45) !important;
 }
 
@@ -20180,7 +20194,8 @@ body.theme-style-glass .floating-day-chip-label input:checked + .floating-day-ch
 }
 
 /* ── Wizard Time Select Input Formatting & Custom Arrow ── */
-#floating-add-course-card #floating-wizard-time-range-group {
+#floating-add-course-card #floating-wizard-time-range-group,
+#floating-add-course-card #floating-row-time-select {
   display: grid !important;
   grid-template-columns: 1fr 1fr !important;
   gap: 10px !important;
@@ -20188,10 +20203,11 @@ body.theme-style-glass .floating-day-chip-label input:checked + .floating-day-ch
 }
 
 #floating-add-course-card #row-floating-wizard-start-time,
-#floating-add-course-card #row-floating-wizard-end-time {
+#floating-add-course-card #row-floating-wizard-end-time,
+#floating-add-course-card #floating-row-time-select > div {
   display: flex !important;
   flex-direction: column !important;
-  align-items: flex-start !important;
+  align-items: stretch !important;
   width: 100% !important;
   min-width: 0 !important;
 }
@@ -20202,32 +20218,52 @@ body.theme-style-glass .floating-day-chip-label input:checked + .floating-day-ch
   margin-bottom: 4px !important;
 }
 
+#floating-add-course-card #floating-wizard-time-range-group select.m3-input-time,
+#floating-add-course-card #floating-row-time-select select.m3-input-time {
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+
 #floating-add-course-card select.m3-input-time {
-  padding: 6px 10px !important;
+  padding: 6.5px 11px !important;
   font-size: 11px !important;
   font-weight: 700 !important;
   line-height: 1.3 !important;
-  border-radius: 12px !important;
+  border-radius: 9999px !important;
   letter-spacing: -0.01em !important;
   cursor: pointer !important;
-  border: 1px solid rgba(226, 232, 240, 0.9) !important;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2364748B' stroke-width='2.2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E") !important;
-  background-repeat: no-repeat !important;
-  background-position: right 8px center !important;
-  background-size: 12px 12px !important;
-  padding-right: 24px !important;
-  -webkit-appearance: none !important;
-  -moz-appearance: none !important;
-  appearance: none !important;
+  background-color: rgba(248, 250, 252, 0.95) !important;
+  border: 1px solid rgba(203, 213, 225, 0.85) !important;
+  color: #1E293B !important;
+  background-image: none !important;
+  padding-right: 11px !important;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease !important;
+}
+
+#floating-add-course-card select.m3-input-time:hover,
+#floating-add-course-card select.m3-input-time:focus {
+  border-color: var(--m3-sys-color-primary, #2563EB) !important;
+  background-color: #FFFFFF !important;
 }
 
 body.dark-mode #floating-add-course-card select.m3-input-time,
 .theme-dark #floating-add-course-card select.m3-input-time,
 .dark #floating-add-course-card select.m3-input-time {
   border-color: rgba(255, 255, 255, 0.15) !important;
-  background-color: rgba(30, 41, 59, 0.75) !important;
+  background-color: rgba(30, 41, 59, 0.78) !important;
   color: #F8FAFC !important;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2394A3B8' stroke-width='2.2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E") !important;
+  background-image: none !important;
+}
+
+body.dark-mode #floating-add-course-card select.m3-input-time:hover,
+body.dark-mode #floating-add-course-card select.m3-input-time:focus,
+.theme-dark #floating-add-course-card select.m3-input-time:hover,
+.theme-dark #floating-add-course-card select.m3-input-time:focus,
+.dark #floating-add-course-card select.m3-input-time:hover,
+.dark #floating-add-course-card select.m3-input-time:focus {
+  border-color: var(--m3-sys-color-primary, #3B82F6) !important;
+  background-color: rgba(30, 41, 59, 0.95) !important;
 }
 
 /* Step 1 One-Time Config Info Callout Pill */
@@ -20235,10 +20271,10 @@ body.dark-mode #floating-add-course-card select.m3-input-time,
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 6px 10px;
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--m3-sys-color-primary, #2563EB) 8%, rgba(241, 245, 249, 0.9));
-  border: 1px solid color-mix(in srgb, var(--m3-sys-color-primary, #2563EB) 22%, rgba(226, 232, 240, 0.8));
+  padding: 6.5px 10px;
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--m3-sys-color-primary, #2563EB) 10%, rgba(248, 250, 252, 0.95));
+  border: 1px solid color-mix(in srgb, var(--m3-sys-color-primary, #2563EB) 24%, rgba(226, 232, 240, 0.85));
   margin-bottom: 10px;
   transition: all 0.2s ease;
 }
@@ -20246,7 +20282,7 @@ body.dark-mode #floating-add-course-card select.m3-input-time,
 body.dark-mode .floating-wizard-info-callout,
 .theme-dark .floating-wizard-info-callout,
 .dark .floating-wizard-info-callout {
-  background: color-mix(in srgb, var(--m3-sys-color-primary, #3B82F6) 12%, rgba(15, 23, 42, 0.7));
+  background: color-mix(in srgb, var(--m3-sys-color-primary, #3B82F6) 13%, rgba(15, 23, 42, 0.72));
   border-color: color-mix(in srgb, var(--m3-sys-color-primary, #3B82F6) 30%, rgba(255, 255, 255, 0.1));
 }
 
@@ -20259,19 +20295,20 @@ body.dark-mode .floating-wizard-info-callout,
   justify-content: center;
   flex-shrink: 0;
   background: var(--m3-sys-color-primary, #2563EB);
-  color: #FFFFFF;
-  box-shadow: 0 2px 6px color-mix(in srgb, var(--m3-sys-color-primary, #2563EB) 35%, transparent);
+  color: var(--m3-sys-color-on-primary, #FFFFFF);
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--m3-sys-color-primary, #2563EB) 32%, transparent);
 }
 
 body.dark-mode .floating-wizard-info-icon-circle,
 .theme-dark .floating-wizard-info-icon-circle,
 .dark .floating-wizard-info-icon-circle {
   background: var(--m3-sys-color-primary, #3B82F6);
+  color: var(--m3-sys-color-on-primary, #FFFFFF);
 }
 
 .floating-wizard-info-text {
-  font-size: 10px;
-  line-height: 1.35;
+  font-size: 9.8px;
+  line-height: 1.32;
   font-weight: 600;
   color: #334155;
   flex: 1;
@@ -20288,15 +20325,62 @@ body.dark-mode .floating-wizard-info-text,
   font-size: 10px !important;
   font-weight: 800 !important;
   letter-spacing: 0.02em !important;
-  padding: 4px 6px !important;
+  padding: 4.5px 6px !important;
 }
 
-/* Quick Reset Pill Header Button */
-.floating-card-reset-pill-btn {
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  line-height: 1;
+body #floating-add-course-card .pill-toggle-group .pill-btn.active,
+body.theme-style-default #floating-add-course-card .pill-toggle-group .pill-btn.active,
+body.theme-style-glass #floating-add-course-card .pill-toggle-group .pill-btn.active,
+body.dark-mode #floating-add-course-card .pill-toggle-group .pill-btn.active,
+body.theme-style-default.dark-mode #floating-add-course-card .pill-toggle-group .pill-btn.active,
+body.theme-style-glass.dark-mode #floating-add-course-card .pill-toggle-group .pill-btn.active,
+.theme-dark #floating-add-course-card .pill-toggle-group .pill-btn.active,
+body #floating-add-course-card .pill-toggle-group .pill-btn.active span,
+body.dark-mode #floating-add-course-card .pill-toggle-group .pill-btn.active span {
+  color: var(--m3-sys-color-on-primary, #FFFFFF) !important;
+}
+
+/* Symmetrical Material 3 Header & Reset Button inside Add Course Card */
+.floating-add-course-header {
+  padding: 1px 0 2px;
+}
+
+.floating-add-course-heading {
+  display: inline-block;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  color: var(--m3-sys-text-primary, #0F172A);
+}
+
+body.dark-mode .floating-add-course-heading,
+.theme-dark .floating-add-course-heading,
+.dark .floating-add-course-heading {
+  color: #F8FAFC;
+}
+
+#floating-add-course-card .floating-card-reset-pill-btn {
+  color: #64748B;
+}
+
+body.dark-mode #floating-add-course-card .floating-card-reset-pill-btn,
+.theme-dark #floating-add-course-card .floating-card-reset-pill-btn,
+.dark #floating-add-course-card .floating-card-reset-pill-btn {
+  color: #CBD5E1;
+}
+
+#floating-add-course-card .floating-card-reset-pill-btn:hover {
+  background: rgba(239, 68, 68, 0.12) !important;
+  border-color: rgba(239, 68, 68, 0.28) !important;
+  color: #EF4444 !important;
+  transform: rotate(-25deg) scale(1.06);
+}
+
+body.dark-mode #floating-add-course-card .floating-card-reset-pill-btn:hover,
+.theme-dark #floating-add-course-card .floating-card-reset-pill-btn:hover,
+.dark #floating-add-course-card .floating-card-reset-pill-btn:hover {
+  background: rgba(239, 68, 68, 0.2) !important;
+  border-color: rgba(248, 113, 113, 0.35) !important;
+  color: #F87171 !important;
 }
 
 /* Step Indicator Tabs Bar */
@@ -20359,23 +20443,23 @@ body.dark-mode .floating-course-step-tab .step-num-badge,
 }
 
 .floating-course-step-tab.active .step-num-badge {
-  background: rgba(255, 255, 255, 0.25) !important;
-  color: #FFFFFF !important;
+  background: color-mix(in srgb, var(--m3-sys-color-on-primary, #FFFFFF) 18%, transparent) !important;
+  color: var(--m3-sys-color-on-primary, #FFFFFF) !important;
 }
 
 body.dark-mode .floating-course-step-tab.active,
 .theme-dark .floating-course-step-tab.active,
 .dark .floating-course-step-tab.active {
   background: var(--m3-sys-color-primary, #3B82F6) !important;
-  color: #FFFFFF !important;
+  color: var(--m3-sys-color-on-primary, #FFFFFF) !important;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4) !important;
 }
 
 body.dark-mode .floating-course-step-tab.active .step-num-badge,
 .theme-dark .floating-course-step-tab.active .step-num-badge,
 .dark .floating-course-step-tab.active .step-num-badge {
-  background: rgba(255, 255, 255, 0.25) !important;
-  color: #FFFFFF !important;
+  background: color-mix(in srgb, var(--m3-sys-color-on-primary, #FFFFFF) 18%, transparent) !important;
+  color: var(--m3-sys-color-on-primary, #FFFFFF) !important;
 }
 
 .floating-step-next-btn {
@@ -20492,7 +20576,7 @@ body.dark-mode .add-course-import-banner .add-course-import-action-pill,
 .theme-dark .add-course-import-banner .add-course-import-action-pill,
 .dark .add-course-import-banner .add-course-import-action-pill {
   background: var(--m3-sys-color-primary, #3B82F6) !important;
-  color: #FFFFFF !important;
+  color: var(--m3-sys-color-on-primary, #FFFFFF) !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5) !important;
 }
 
@@ -20502,8 +20586,8 @@ body.dark-mode .add-course-import-banner .add-course-import-action-pill svg,
 .theme-dark .add-course-import-banner .add-course-import-action-pill svg,
 .dark .add-course-import-banner .add-course-import-action-pill span,
 .dark .add-course-import-banner .add-course-import-action-pill svg {
-  color: #FFFFFF !important;
-  stroke: #FFFFFF !important;
+  color: var(--m3-sys-color-on-primary, #FFFFFF) !important;
+  stroke: var(--m3-sys-color-on-primary, #FFFFFF) !important;
 }
 
 /* Glass Style (theme-style-glass) */
@@ -20521,7 +20605,40 @@ body.theme-style-glass .dark .add-course-import-banner {
 
 .floating-save-course-btn {
   background: var(--m3-sys-color-primary, #2563EB) !important;
+  color: var(--m3-sys-color-on-primary, #FFFFFF) !important;
   box-shadow: 0 4px 14px color-mix(in srgb, var(--m3-sys-color-primary, #2563EB) 35%, transparent) !important;
+}
+
+.floating-save-course-btn span,
+.floating-save-course-btn svg,
+.floating-step-next-btn span,
+.floating-step-next-btn svg {
+  color: var(--m3-sys-color-on-primary, #FFFFFF) !important;
+}
+
+.floating-card-back-btn {
+  background: rgba(241, 245, 249, 0.92);
+  border: 1px solid rgba(203, 213, 225, 0.85);
+  transition: all 0.18s ease;
+  cursor: pointer;
+}
+
+.floating-card-back-btn:hover {
+  background: rgba(226, 232, 240, 0.95);
+  transform: translateX(-1px);
+}
+
+body.dark-mode .floating-card-back-btn,
+.theme-dark .floating-card-back-btn,
+.dark .floating-card-back-btn {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+body.dark-mode .floating-card-back-btn:hover,
+.theme-dark .floating-card-back-btn:hover,
+.dark .floating-card-back-btn:hover {
+  background: rgba(255, 255, 255, 0.13);
 }
 
 .floating-save-course-btn:hover {
@@ -20727,12 +20844,12 @@ body.theme-style-glass .dark .floating-card-title-pill {
 
 /* Glass Form Inputs, Dropdowns & Selects */
 body.theme-style-glass .floating-font-card input[type="text"],
-body.theme-style-glass .floating-font-card select,
+body.theme-style-glass .floating-font-card select:not(.m3-input-time),
 body.theme-style-glass .floating-add-course-input,
 body.theme-style-glass #floating-grid-start-time,
 body.theme-style-glass #floating-grid-end-time,
 body.theme-style-glass #btn-floating-font-trigger {
-  background: rgba(255, 255, 255, 0.65) !important;
+  background-color: rgba(255, 255, 255, 0.65) !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
   border: 1.2px solid rgba(255, 255, 255, 0.8) !important;
@@ -20742,9 +20859,9 @@ body.theme-style-glass #btn-floating-font-trigger {
 body.theme-style-glass.dark-mode .floating-font-card input[type="text"],
 body.theme-style-glass.theme-dark .floating-font-card input[type="text"],
 body.theme-style-glass .dark .floating-font-card input[type="text"],
-body.theme-style-glass.dark-mode .floating-font-card select,
-body.theme-style-glass.theme-dark .floating-font-card select,
-body.theme-style-glass .dark .floating-font-card select,
+body.theme-style-glass.dark-mode .floating-font-card select:not(.m3-input-time),
+body.theme-style-glass.theme-dark .floating-font-card select:not(.m3-input-time),
+body.theme-style-glass .dark .floating-font-card select:not(.m3-input-time),
 body.theme-style-glass.dark-mode .floating-add-course-input,
 body.theme-style-glass.theme-dark .floating-add-course-input,
 body.theme-style-glass .dark .floating-add-course-input,
@@ -20757,7 +20874,7 @@ body.theme-style-glass .dark #floating-grid-end-time,
 body.theme-style-glass.dark-mode #btn-floating-font-trigger,
 body.theme-style-glass.theme-dark #btn-floating-font-trigger,
 body.theme-style-glass .dark #btn-floating-font-trigger {
-  background: rgba(255, 255, 255, 0.08) !important;
+  background-color: rgba(255, 255, 255, 0.08) !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
   border: 1.2px solid rgba(255, 255, 255, 0.12) !important;
@@ -23470,3 +23587,500 @@ body.dark-mode .m3-tutorial-tonal-icon-btn {
     line-height: 1.32 !important;
   }
 }
+
+/* ═══════════════════════════════════════════════════════════════
+   MATERIAL 3 EXPRESSIVE (+) FAB SPEED-DIAL MENU
+   ("✨ Scan Screenshot (AI)" vs "✏️ Add Manually")
+   Standardized Material You Dynamic Tokens + Liquid Glass + Mobile Adaptive
+   ═══════════════════════════════════════════════════════════════ */
+.fab-speed-dial-menu,
+#fab-speed-dial-menu {
+  position: fixed !important;
+  left: 50% !important;
+  bottom: max(70px, calc(env(safe-area-inset-bottom, 16px) + 56px)) !important;
+  transform: translateX(-50%);
+  width: min(286px, calc(100vw - 24px)) !important;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  border-radius: 24px;
+  background-color: var(--m3-sys-color-surface, #FFFFFF);
+  border: 1.5px solid color-mix(in srgb, var(--m3-sys-color-primary, #2563EB) 18%, var(--m3-sys-color-outline, #E2E8F0));
+  box-shadow:
+    0 20px 44px -10px rgba(15, 23, 42, 0.20),
+    0 6px 16px -4px rgba(15, 23, 42, 0.08);
+  z-index: 99998 !important;
+  transform-origin: bottom center;
+  box-sizing: border-box;
+}
+
+#fab-speed-dial-menu.hidden {
+  display: none !important;
+}
+
+#fab-speed-dial-menu:not(.hidden) {
+  display: flex !important;
+  animation: fabSpeedDialPop 0.28s cubic-bezier(0.22, 1.28, 0.36, 1) both;
+}
+
+@keyframes fabSpeedDialPop {
+  0% {
+    opacity: 0;
+    transform: translateX(-50%) translateY(18px) scale(0.88);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
+}
+
+/* Speed-Dial Item Shared Base */
+.fab-speed-dial-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 10px 12px;
+  border-radius: 18px;
+  cursor: pointer;
+  border: 1.5px solid transparent;
+  transition: transform 0.18s cubic-bezier(0.2, 0.9, 0.3, 1),
+              background-color 0.18s ease,
+              border-color 0.18s ease,
+              box-shadow 0.18s ease;
+  text-align: left;
+}
+
+.fab-speed-dial-item:active {
+  transform: scale(0.975) !important;
+}
+
+.fab-speed-dial-icon-box {
+  width: 36px;
+  height: 36px;
+  border-radius: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.fab-speed-dial-item:hover .fab-speed-dial-icon-box {
+  transform: scale(1.06);
+}
+
+.fab-speed-dial-title {
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.fab-speed-dial-sub {
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  margin-top: 2px;
+}
+
+/* 1. Primary Hero Item: ✨ Scan Screenshot (AI) — Filled Material You Primary */
+.fab-speed-dial-ai {
+  background-color: var(--m3-sys-color-primary, #2563EB);
+  background-image: none !important;
+  color: var(--m3-sys-color-on-primary, #FFFFFF);
+  border-color: color-mix(in srgb, var(--m3-sys-color-primary, #2563EB) 80%, #FFFFFF);
+  box-shadow: 0 6px 18px -4px color-mix(in srgb, var(--m3-sys-color-primary, #2563EB) 45%, transparent);
+}
+
+.fab-speed-dial-ai:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.05);
+  box-shadow: 0 10px 22px -4px color-mix(in srgb, var(--m3-sys-color-primary, #2563EB) 55%, transparent);
+}
+
+.fab-speed-dial-ai .fab-speed-icon-ai {
+  background-color: color-mix(in srgb, var(--m3-sys-color-on-primary, #FFFFFF) 20%, transparent);
+  color: var(--m3-sys-color-on-primary, #FFFFFF);
+}
+
+.fab-speed-dial-ai .fab-speed-dial-title {
+  color: var(--m3-sys-color-on-primary, #FFFFFF) !important;
+}
+
+.fab-speed-dial-ai .fab-speed-dial-sub {
+  color: color-mix(in srgb, var(--m3-sys-color-on-primary, #FFFFFF) 86%, transparent) !important;
+}
+
+.fab-speed-dial-ai .fab-speed-dial-chevron {
+  color: color-mix(in srgb, var(--m3-sys-color-on-primary, #FFFFFF) 88%, transparent) !important;
+}
+
+/* 2. Secondary Tonal Item: ✏️ Add Manually — Material You Tonal Container */
+.fab-speed-dial-manual {
+  background-color: color-mix(in srgb, var(--m3-sys-color-primary, #2563EB) 8%, var(--m3-sys-color-surface, #FFFFFF));
+  border-color: color-mix(in srgb, var(--m3-sys-color-primary, #2563EB) 18%, var(--m3-sys-color-outline, #E2E8F0));
+  color: var(--m3-sys-text-primary, #0F172A);
+}
+
+.fab-speed-dial-manual:hover {
+  transform: translateY(-1px);
+  background-color: color-mix(in srgb, var(--m3-sys-color-primary, #2563EB) 14%, var(--m3-sys-color-surface, #FFFFFF));
+  border-color: color-mix(in srgb, var(--m3-sys-color-primary, #2563EB) 38%, transparent);
+}
+
+.fab-speed-dial-manual .fab-speed-icon-manual {
+  background-color: color-mix(in srgb, var(--m3-sys-color-primary, #2563EB) 15%, var(--m3-sys-color-surface, #FFFFFF));
+  color: var(--m3-sys-color-primary, #2563EB);
+}
+
+.fab-speed-dial-manual .fab-speed-dial-title {
+  color: var(--m3-sys-text-primary, #0F172A);
+}
+
+.fab-speed-dial-manual .fab-speed-dial-sub {
+  color: var(--m3-sys-text-secondary, #64748B);
+}
+
+.fab-speed-dial-manual .fab-speed-dial-chevron {
+  color: var(--m3-sys-color-primary, #2563EB);
+}
+
+/* Dark Mode Surfaces */
+html.dark #fab-speed-dial-menu,
+body.dark-mode #fab-speed-dial-menu,
+.theme-dark #fab-speed-dial-menu {
+  background-color: color-mix(in srgb, var(--m3-sys-color-primary, #60A5FA) 8%, #0F172A);
+  border-color: color-mix(in srgb, var(--m3-sys-color-primary, #60A5FA) 26%, rgba(255, 255, 255, 0.12));
+  box-shadow:
+    0 24px 50px -8px rgba(0, 0, 0, 0.72),
+    0 6px 16px -2px rgba(0, 0, 0, 0.40);
+}
+
+html.dark .fab-speed-dial-manual,
+body.dark-mode .fab-speed-dial-manual,
+.theme-dark .fab-speed-dial-manual {
+  background-color: color-mix(in srgb, var(--m3-sys-color-primary, #60A5FA) 12%, rgba(30, 41, 59, 0.85));
+  border-color: color-mix(in srgb, var(--m3-sys-color-primary, #60A5FA) 24%, rgba(255, 255, 255, 0.10));
+}
+
+html.dark .fab-speed-dial-manual:hover,
+body.dark-mode .fab-speed-dial-manual:hover,
+.theme-dark .fab-speed-dial-manual:hover {
+  background-color: color-mix(in srgb, var(--m3-sys-color-primary, #60A5FA) 20%, rgba(30, 41, 59, 0.95));
+  border-color: color-mix(in srgb, var(--m3-sys-color-primary, #60A5FA) 45%, rgba(255, 255, 255, 0.18));
+}
+
+html.dark .fab-speed-dial-manual .fab-speed-icon-manual,
+body.dark-mode .fab-speed-dial-manual .fab-speed-icon-manual,
+.theme-dark .fab-speed-dial-manual .fab-speed-icon-manual {
+  background-color: color-mix(in srgb, var(--m3-sys-color-primary, #60A5FA) 22%, rgba(15, 23, 42, 0.8));
+  color: var(--m3-sys-color-primary, #60A5FA);
+}
+
+html.dark .fab-speed-dial-manual .fab-speed-dial-title,
+body.dark-mode .fab-speed-dial-manual .fab-speed-dial-title,
+.theme-dark .fab-speed-dial-manual .fab-speed-dial-title {
+  color: #F8FAFC;
+}
+
+html.dark .fab-speed-dial-manual .fab-speed-dial-sub,
+body.dark-mode .fab-speed-dial-manual .fab-speed-dial-sub,
+.theme-dark .fab-speed-dial-manual .fab-speed-dial-sub {
+  color: #94A3B8;
+}
+
+/* Liquid Glass Style Adaptation */
+body.theme-style-glass #fab-speed-dial-menu {
+  background: color-mix(in srgb, var(--m3-sys-color-surface, #FFFFFF) 76%, transparent) !important;
+  backdrop-filter: blur(36px) saturate(200%) !important;
+  -webkit-backdrop-filter: blur(36px) saturate(200%) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.85) !important;
+}
+
+body.theme-style-glass.dark-mode #fab-speed-dial-menu,
+body.theme-style-glass .dark #fab-speed-dial-menu {
+  background: rgba(15, 23, 42, 0.72) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.18) !important;
+}
+
+  @media (max-width: 640px) {
+    #fab-speed-dial-menu {
+      width: min(276px, calc(100vw - 24px)) !important;
+      bottom: max(68px, calc(env(safe-area-inset-bottom, 14px) + 54px)) !important;
+      padding: 7px;
+      gap: 7px;
+      border-radius: 22px;
+    }
+    .fab-speed-dial-item {
+      padding: 9.5px 11px;
+      border-radius: 16px;
+    }
+  }
+
+  /* ═══════════════════════════════════════════════════════════════════════════
+     v822 PERFORMANCE, 120FPS EXPRESSIVE MOTION & UNIVERSAL EXPORT SHEET POLISH
+     ═══════════════════════════════════════════════════════════════════════════ */
+
+  /* 1. Material 3 Adaptive Export Progress Modal (Zero Purple Gradient) */
+  #export-progress-modal:not(.hidden) .export-progress-dialog {
+    animation: m3PopoverSpringIn 0.32s cubic-bezier(0.22, 1.25, 0.36, 1) both;
+  }
+
+  .export-progress-icon-wrap {
+    background: color-mix(in srgb, var(--m3-sys-color-primary, #2563EB) 15%, transparent);
+    color: var(--m3-sys-color-primary, #2563EB);
+  }
+
+  body.dark-mode .export-progress-icon-wrap,
+  .theme-dark .export-progress-icon-wrap,
+  .dark .export-progress-icon-wrap {
+    background: color-mix(in srgb, var(--m3-sys-color-primary, #60A5FA) 20%, rgba(15, 23, 42, 0.6));
+    color: var(--m3-sys-color-primary, #60A5FA);
+  }
+
+  .export-progress-bar-fill {
+    background: var(--m3-sys-color-primary, #2563EB) !important;
+    transition: width 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    box-shadow: 0 0 10px color-mix(in srgb, var(--m3-sys-color-primary, #2563EB) 45%, transparent);
+  }
+
+  /* 2. Universal Mobile / iOS / In-App Quick-Save & Share Sheet */
+  #export-ready-sheet-modal:not(.hidden) .export-ready-sheet-card {
+    animation: exportSheetSpringUp 0.36s cubic-bezier(0.22, 1.18, 0.36, 1) both;
+  }
+
+  @keyframes exportSheetSpringUp {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 22px, 0) scale(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+  }
+
+  .export-ready-sheet-card {
+    background: rgba(255, 255, 255, 0.98);
+    border: 1px solid rgba(226, 232, 240, 0.92);
+  }
+
+  body.dark-mode .export-ready-sheet-card,
+  .theme-dark .export-ready-sheet-card,
+  .dark .export-ready-sheet-card {
+    background: rgba(15, 23, 42, 0.96);
+    border-color: rgba(255, 255, 255, 0.14);
+  }
+
+  .export-ready-badge {
+    background: color-mix(in srgb, var(--m3-sys-color-primary, #2563EB) 16%, transparent);
+    color: var(--m3-sys-color-primary, #2563EB);
+  }
+
+  .export-ready-preview-frame {
+    background: color-mix(in srgb, var(--m3-sys-color-primary, #2563EB) 6%, rgba(241, 245, 249, 0.9));
+    border: 1px solid rgba(203, 213, 225, 0.65);
+  }
+
+  body.dark-mode .export-ready-preview-frame,
+  .theme-dark .export-ready-preview-frame,
+  .dark .export-ready-preview-frame {
+    background: rgba(2, 6, 23, 0.65);
+    border-color: rgba(255, 255, 255, 0.1);
+  }
+
+  #export-ready-preview-img {
+    -webkit-touch-callout: default !important;
+    user-select: auto !important;
+    -webkit-user-select: auto !important;
+  }
+
+  .export-sheet-primary-btn {
+    background: var(--m3-sys-color-primary, #2563EB) !important;
+    color: var(--m3-sys-color-on-primary, #FFFFFF) !important;
+    box-shadow: 0 6px 18px color-mix(in srgb, var(--m3-sys-color-primary, #2563EB) 36%, transparent);
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), filter 0.18s ease;
+  }
+
+  .export-sheet-primary-btn span,
+  .export-sheet-primary-btn svg {
+    color: var(--m3-sys-color-on-primary, #FFFFFF) !important;
+  }
+
+  .export-sheet-primary-btn:hover {
+    transform: translateY(-1px) scale(1.01);
+    filter: brightness(1.04);
+  }
+
+  .export-sheet-primary-btn:active {
+    transform: scale(0.975);
+  }
+
+  .export-sheet-secondary-btn {
+    background: rgba(241, 245, 249, 0.95);
+    border: 1px solid rgba(203, 213, 225, 0.85);
+    color: #1E293B;
+    transition: transform 0.16s ease, background-color 0.16s ease;
+  }
+
+  .export-sheet-secondary-btn:hover {
+    background: rgba(226, 232, 240, 0.95);
+    transform: translateY(-1px);
+  }
+
+  .export-sheet-secondary-btn:active {
+    transform: scale(0.975);
+  }
+
+  body.dark-mode .export-sheet-secondary-btn,
+  .theme-dark .export-sheet-secondary-btn,
+  .dark .export-sheet-secondary-btn {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.14);
+    color: #F1F5F9;
+  }
+
+  body.dark-mode .export-sheet-secondary-btn:hover,
+  .theme-dark .export-sheet-secondary-btn:hover,
+  .dark .export-sheet-secondary-btn:hover {
+    background: rgba(255, 255, 255, 0.14);
+  }
+
+  .mobile-export-icon-share {
+    background: color-mix(in srgb, var(--m3-sys-color-primary, #2563EB) 15%, transparent);
+    color: var(--m3-sys-color-primary, #2563EB);
+  }
+
+  body.dark-mode .mobile-export-icon-share,
+  .theme-dark .mobile-export-icon-share,
+  .dark .mobile-export-icon-share {
+    background: color-mix(in srgb, var(--m3-sys-color-primary, #60A5FA) 22%, rgba(15, 23, 42, 0.6));
+    color: var(--m3-sys-color-primary, #60A5FA);
+  }
+
+  /* 3. Spring-Physics Entrance Animations for Top Dropdowns & Floating Cards */
+  @keyframes m3DropdownSpringIn {
+    from {
+      opacity: 0;
+      transform: translate3d(-50%, -8px, 0) scale(0.95);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(-50%, 0, 0) scale(1);
+    }
+  }
+
+  @keyframes m3PopoverSpringIn {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 8px, 0) scale(0.95);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+  }
+
+  #import-menu-popover:not(.hidden),
+  #mobile-export-dropdown:not(.hidden) {
+    animation: m3DropdownSpringIn 0.26s cubic-bezier(0.22, 1.22, 0.36, 1) both;
+  }
+
+  #floating-font-style-card:not(.hidden),
+  #floating-days-time-card:not(.hidden):not(.from-fab-center),
+  #schedule-quick-settings:not(.hidden),
+  #canvas-controls-popover:not(.hidden),
+  #canvas-ratio-popover:not(.hidden) {
+    animation: m3PopoverSpringIn 0.26s cubic-bezier(0.22, 1.2, 0.36, 1) both;
+  }
+
+  /* Wizard step switch smooth micro-fade */
+  .floating-course-wizard-step:not(.hidden) {
+    animation: wizardStepFadeIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  @keyframes wizardStepFadeIn {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 4px, 0);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  /* Global Toast Spring Entrance & Exit */
+  .schedully-toast {
+    animation: m3PopoverSpringIn 0.28s cubic-bezier(0.22, 1.25, 0.36, 1) both;
+  }
+  .schedully-toast.toast-hiding {
+    opacity: 0 !important;
+    transform: translate3d(0, 8px, 0) scale(0.95) !important;
+    transition: opacity 0.22s ease, transform 0.22s ease !important;
+  }
+
+  /* 4. Zero-300ms Tap Delay & Compositor Smoothness Across Mobile Touch Screens */
+  button,
+  label,
+  select,
+  input[type="range"],
+  .pill-btn,
+  .capsule-btn,
+  .mobile-export-option,
+  .fab-speed-dial-item,
+  .floating-course-step-tab,
+  .floating-day-chip-label,
+  .m3-fx-mode-btn,
+  .m3-scope-btn {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Instant tactile press spring feedback on primary action pills */
+  .io-segmented-btn:active,
+  .top-action-pill:active,
+  .mobile-export-option:active {
+    transform: scale(0.965) !important;
+    transition-duration: 0.08s !important;
+  }
+
+  #main-phone-wrapper {
+    will-change: transform;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+
+  /* Remove GPU-heavy filter:grayscale() repaint on idle side sliders -> pure 120fps compositor opacity */
+  #side-fx-slider-container.side-slider-idle,
+  #side-right-slider-container.side-slider-idle,
+  .m3-expressive-fx-container.side-slider-idle,
+  .m3-expressive-zoom-container.side-slider-idle,
+  body.side-bars-idle #side-fx-slider-container,
+  body.side-bars-idle #side-right-slider-container {
+    filter: none !important;
+    transition: opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  }
+
+  /* Mobile GPU Compositor Budget: lighter backdrop blur on smartphones for locked 60–120fps scrolling & dragging */
+  @media (max-width: 768px) {
+    body.theme-style-glass #floating-add-course-card,
+    body.theme-style-glass #fab-speed-dial-menu,
+    body.theme-style-glass .mobile-export-dropdown,
+    body.theme-style-glass #left-sidebar:not(.sidebar-collapsed-left),
+    body.theme-style-glass #right-sidebar:not(.sidebar-collapsed-right) {
+      backdrop-filter: blur(14px) saturate(155%) !important;
+      -webkit-backdrop-filter: blur(14px) saturate(155%) !important;
+    }
+  }
+
+  /* Accessibility: Respect OS Reduced Motion Preference */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }

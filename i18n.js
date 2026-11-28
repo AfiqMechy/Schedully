@@ -1422,18 +1422,18 @@ const DICT = {
     'Créneau', 'Horario y Aula', 'เวลาเรียน', 'الموعد والقاعة'
   ],
   oneTimeSetupNote: [
-    'One-Time Setup: Configure your timetable days & hours once. Afterwards, just use Step 2 & 3 to add each course!',
-    '初回設定: 曜日と時間帯は最初に一度設定するだけです。以降はステップ2・3から講義をどんどん追加できます！',
-    'Tetapan Sekali Sahaja: Tetapkan hari & waktu jadual anda sekali. Selepas itu, terus guna Langkah 2 & 3 untuk menambah kursus!',
-    'Pengaturan Sekali Saja: Atur hari & jam jadwal sekali saja. Selanjutnya cukup gunakan Langkah 2 & 3 untuk menambah mata kuliah!',
-    'एक बार सेटअप: अपने दिन और समय एक बार सेट करें। इसके बाद हर कोर्स जोड़ने के लिए बस चरण 2 और 3 का उपयोग करें!',
-    '최초 1회 설정: 요일과 시간대를 한 번만 설정해 두면, 이후에는 2·3단계만으로 빠르게 수업을 추가할 수 있습니다!',
-    '一次性设置：只需首次设定好上课星期与时间范围，之后直接通过第 2、3 步即可快速添加每门课程！',
-    '一次性設定：只需首次設定好上課星期與時間範圍，之後直接透過第 2、3 步即可快速新增每門課程！',
-    'Configuration unique : Réglez vos jours et heures une seule fois. Utilisez ensuite simplement les étapes 2 et 3 !',
-    'Configuración única: Ajusta tus días y horas una sola vez. ¡Después solo usa los pasos 2 y 3 para cada curso!',
-    'ตั้งค่าครั้งเดียว: กำหนดวันและเวลาเรียนเพียงครั้งแรก หลังจากนั้นใช้แค่ขั้นตอนที่ 2 และ 3 เพื่อเพิ่มวิชาได้เลย!',
-    'إعداد لمرة واحدة: اضبط أيام وساعات جدولك مرة واحدة، ثم استخدم الخطوتين 2 و3 لإضافة مقرراتك بسرعة!'
+    'One-time setup: Set your timetable days & hours once — next time starts right at Step 2!',
+    '初回のみ設定: 曜日と時間を一度設定すれば、次回からはステップ2から素早く追加できます！',
+    'Tetapan sekali: Tetapkan hari & waktu sekali — seterusnya terus bermula di Langkah 2!',
+    'Atur sekali saja: Pilih hari & jam sekali — berikutnya langsung mulai dari Langkah 2!',
+    'एक बार सेटअप: दिन व समय एक बार चुनें — अगली बार सीधे चरण 2 से शुरू होगा!',
+    '1회 설정: 요일과 시간을 한 번만 정하면 다음부터는 바로 2단계에서 시작됩니다!',
+    '仅需设置一次：设定好上课星期与时间后，下次将直接从第 2 步开始！',
+    '僅需設定一次：設定好上課星期與時間後，下次將直接從第 2 步開始！',
+    'Réglage unique : Configurez jours et heures une fois — la suite démarre à l’étape 2 !',
+    'Ajuste único: Configura días y horas una vez; ¡la próxima vez irás directo al Paso 2!',
+    'ตั้งค่าครั้งเดียว: กำหนดวันและเวลาแค่ครั้งแรก ครั้งต่อไปจะเริ่มที่ขั้นตอน 2 ทันที!',
+    'إعداد لمرة واحدة: اضبط الأيام والساعات مرة واحدة — وفي المرة القادمة ستبدأ مباشرة من الخطوة 2!'
   ],
   nextCourseInfo: [
     'Next: Course Info', '次へ: 科目情報', 'Seterusnya: Info Kursus', 'Lanjut: Info Kuliah',
@@ -1946,6 +1946,60 @@ const DICT = {
     'Rasterizing ultra HD canvas & small text...', '超高精細テキストを描画中...', 'Meraster teks & kanvas Ultra HD...', 'Merender teks & kanvas Ultra HD...',
     'अल्ट्रा HD टेक्स्ट रेंडर हो रहा है...', '초고화질 텍스트 및 그래픽 렌더링 중...', '正在渲染超清画质与精细文字...', '正在渲染超高畫質與精細文字...',
     'Rendu Ultra HD des textes et détails...', 'Renderizando texto y detalles Ultra HD...', 'กำลังเรนเดอร์ภาพและตัวอักษรคมชัดพิเศษ...', 'جارٍ معالجة النصوص والتفاصيل فائقة الدقة...'
+  ],
+  shareOrSavePhotos: [
+    'Share / Save to Photos', '共有・写真に保存', 'Kongsi / Simpan ke Foto', 'Bagikan / Simpan ke Foto',
+    'शेयर करें / फ़ोटो में सेव करें', '공유 / 사진 앱에 저장', '分享 / 保存到相册', '分享 / 儲存到相簿',
+    'Partager / Enregistrer dans Photos', 'Compartir / Guardar en Fotos', 'แชร์ / บันทึกลงอัลบั้มรูป', 'مشاركة / حفظ في الصور'
+  ],
+  shareOrSavePhotosSub: [
+    'iOS Photos, AirDrop & Apps', '写真アプリ・AirDrop・SNS', 'Foto iOS, AirDrop & Aplikasi', 'Foto iOS, AirDrop & Aplikasi',
+    'iOS फ़ोटो, AirDrop और ऐप्स', '사진 앱, AirDrop 및 메신저', '支持苹果相册、隔空投送与应用', '支援 iOS 相簿、AirDrop 與應用程式',
+    'Photos iOS, AirDrop et applis', 'Fotos iOS, AirDrop y apps', 'แอปรูปภาพ, AirDrop และโซเชียล', 'تطبيق الصور وAirDrop والتطبيقات'
+  ],
+  exportReadyTitle: [
+    'Wallpaper Ready!', '壁紙の準備ができました！', 'Kertas Dinding Siap!', 'Wallpaper Siap!',
+    'वॉलपेपर तैयार है!', '배경화면 준비 완료!', '高清壁纸已生成！', '高畫質桌布已產生！',
+    'Fond d’écran prêt !', '¡Fondo listo!', 'วอลเปเปอร์พร้อมแล้ว!', 'الخلفية جاهزة!'
+  ],
+  exportLongPressHint: [
+    'Tap Share to Save to Photos, or press & hold the image above to save directly.',
+    '「共有・写真に保存」をタップするか、上の画像を長押しして直接保存できます。',
+    'Ketik Kongsi untuk Simpan ke Foto, atau tekan lama imej di atas untuk simpan terus.',
+    'Ketuk Bagikan untuk Simpan ke Foto, atau tekan lama gambar di atas untuk menyimpan.',
+    'फ़ोटो में सेव करने के लिए शेयर टैप करें, या सीधे सेव करने के लिए ऊपर की छवि को दबाए रखें।',
+    '공유 버튼을 눌러 사진 앱에 저장하거나, 위 이미지를 길게 눌러 직접 저장하세요.',
+    '点击下方“分享 / 保存到相册”，或直接长按上方图片即可保存至手机相册。',
+    '點擊下方「分享 / 儲存到相簿」，或直接長按上方圖片即可儲存至手機相簿。',
+    'Appuyez sur Partager pour enregistrer dans Photos, ou maintenez l’image appuyée.',
+    'Toca Compartir para guardar en Fotos, o mantén presionada la imagen para guardarla.',
+    'แตะแชร์เพื่อบันทึกลงรูปภาพ หรือแตะค้างที่รูปด้านบนเพื่อบันทึกโดยตรง',
+    'اضغط على مشاركة للحفظ في الصور، أو اضغط مطولاً على الصورة أعلاه لحفظها مباشرة.'
+  ],
+  downloadFileBtn: [
+    'Download File', 'ファイルを保存', 'Muat Turun Fail', 'Unduh File',
+    'फ़ाइल डाउनलोड करें', '파일 다운로드', '下载文件', '下載檔案',
+    'Télécharger', 'Descargar archivo', 'ดาวน์โหลดไฟล์', 'تنزيل الملف'
+  ],
+  copyImageBtn: [
+    'Copy Image', '画像をコピー', 'Salin Imej', 'Salin Gambar',
+    'छवि कॉपी करें', '이미지 복사', '复制图片', '複製圖片',
+    'Copier l’image', 'Copiar imagen', 'คัดลอกรูปภาพ', 'نسخ الصورة'
+  ],
+  toastWallpaperSaved: [
+    'Wallpaper exported in crisp HD!', '高画質壁紙を保存しました！', 'Kertas dinding HD berjaya disimpan!', 'Wallpaper HD berhasil disimpan!',
+    'HD वॉलपेपर सेव हो गया!', '고화질 배경화면이 저장되었습니다!', '高清壁纸已成功导出！', '高畫質桌布已成功匯出！',
+    'Fond d’écran HD exporté !', '¡Fondo HD exportado con éxito!', 'ส่งออกวอลเปเปอร์ HD เรียบร้อยแล้ว!', 'تم تصدير الخلفية بدقة عالية!'
+  ],
+  toastPdfSaved: [
+    'PDF timetable saved!', 'PDF時間割を保存しました！', 'Jadual PDF berjaya disimpan!', 'Jadwal PDF berhasil disimpan!',
+    'PDF समय-सारणी सेव हो गई!', 'PDF 시간표가 저장되었습니다!', 'PDF 课表已导出！', 'PDF 課表已匯出！',
+    'emploi du temps PDF enregistré !', '¡Horario PDF guardado!', 'บันทึกไฟล์ตารางเรียน PDF แล้ว!', 'تم حفظ جدول PDF بنجاح!'
+  ],
+  toastImageCopied: [
+    'Wallpaper copied to clipboard!', '壁紙をクリップボードにコピーしました！', 'Kertas dinding disalin ke papan keratan!', 'Wallpaper disalin ke papan klip!',
+    'वॉलपेपर क्लिपबोर्ड पर कॉपी हो गया!', '배경화면이 클립보드에 복사되었습니다!', '壁纸已复制到剪贴板！', '桌布已複製到剪貼簿！',
+    'Image copiée dans le presse-papiers !', '¡Imagen copiada al portapapeles!', 'คัดลอกรูปวอลเปเปอร์ไปยังคลิปบอร์ดแล้ว!', 'تم نسخ الخلفية إلى الحافظة!'
   ],
 
   // Smartwatch Glance View
@@ -2563,18 +2617,18 @@ const DICT = {
     'Ajouter & Importer des cours (IA)', 'Añadir e Importar clases (IA)', 'เพิ่มและนำเข้ารายวิชา (AI OCR)', 'إضافة واستيراد المقررات (AI)'
   ],
   tutCh2Sub: [
-    'Tap the bottom "+" button to set days/hours and add courses, or click Import → Schedule to extract from a screenshot, CSV, or .ics!',
-    '下部の「＋」ボタンから曜日・時間と科目を追加、または「インポート」からスクショ画像・CSV・.icsを一括読み取り！',
-    'Tekan butang "+" di bawah untuk tambah kursus secara mudah, atau klik Import → Jadual untuk imbas tangkapan skrin, CSV atau .ics!',
-    'Ketuk tombol "+" di bawah untuk menambah mata kuliah, atau klik Impor → Jadwal untuk ekstrak otomatis dari screenshot, CSV, atau .ics!',
-    'नीचे "+" बटन दबाकर दिन/समय चुनें और कोर्स जोड़ें, या Import → Schedule से स्क्रीनशॉट, CSV या .ics तुरंत स्कैन करें!',
-    '하단 "+" 버튼으로 요일·시간과 수업을 추가하거나, 상단 가져오기에서 스크린샷·CSV·.ics 파일을 자동 추출하세요!',
-    '点击底部“+”按钮轻松设置天数并添加课程，或点击顶部“导入 → 课表”从截图、CSV 或 .ics 自动提取！',
-    '點擊底部「+」按鈕輕鬆設定天數並新增課程，或點擊頂部「匯入 → 課表」從截圖、CSV 或 .ics 自動擷取！',
-    'Appuyez sur « + » en bas pour créer un cours, ou sur Importer → Horaire pour scanner une capture d’écran, CSV ou .ics !',
-    '¡Pulsa el botón "+" abajo para agregar clases, o usa Importar → Horario para extraer desde una captura, CSV o .ics!',
-    'แตะปุ่ม "+" ด้านล่างเพื่อเพิ่มวิชาเรียน หรือกด นำเข้า → ตารางเรียน เพื่อดึงข้อมูลจากภาพถ่ายหน้าจอ CSV หรือ .ics ทันที!',
-    'اضغط زر "+" بالأسفل لإضافة مقرر، أو اختر استيراد ← الجدول لاستخراج جدولك تلقائياً من لقطة شاشة أو CSV أو .ics!'
+    'Tap the bottom "+" button to choose "Scan Screenshot (AI)" for instant OCR extraction (or CSV/.ics), or select "Add Manually" to set days & courses step by step!',
+    '下部の「＋」ボタンから「スクショAI自動読取」を選んで画像・CSV・.icsを一発入力、または「手動で講義を追加」から1科目ずつ設定できます！',
+    'Ketik butang "+" di bawah untuk memilih "Imbas Tangkapan Skrin (AI)" bagi ekstraksi pantas (atau CSV/.ics), atau pilih "Tambah Secara Manual"!',
+    'Ketuk tombol "+" di bawah untuk memilih "Scan Screenshot (AI)" guna ekstraksi otomatis (atau CSV/.ics), atau pilih "Tambah Manual"!',
+    'स्क्रीनशॉट, CSV या .ics तुरंत स्कैन करने के लिए नीचे "+" दबाकर "स्क्रीनशॉट स्कैन (AI)" चुनें, या "मैन्युअल रूप से जोड़ें" चुनें!',
+    '하단 "+" 버튼을 눌러 "스크린샷 AI 스캔"으로 시간표 이미지·CSV·.ics를 자동 입력하거나, "직접 수업 추가"로 과목을 등록하세요!',
+    '点击底部“+”按钮，选择“AI 截图智能识别”从截图、CSV 或 .ics 一键提取课表，或选择“手动添加课程”逐步创建！',
+    '點擊底部「+」按鈕，選擇「AI 截圖智慧辨識」從截圖、CSV 或 .ics 一鍵擷取課表，或選擇「手動新增課程」逐步建立！',
+    'Touchez « + » en bas puis choisissez « Scanner une capture (IA) » pour extraire vos cours d’une image/CSV/.ics, ou « Ajouter manuellement » !',
+    '¡Pulsa el botón "+" abajo y elige "Escanear captura (IA)" para autocompletar desde una foto, CSV o .ics, o "Añadir manualmente"!',
+    'แตะปุ่ม "+" ด้านล่างเพื่อเลือก "สแกนภาพตารางเรียน (AI)" ดึงวิชาจากรูปภาพ CSV หรือ .ics อัตโนมัติ หรือเลือก "เพิ่มวิชาด้วยตัวเอง"!',
+    'اضغط زر "+" بالأسفل واختر "مسح لقطة الشاشة (AI)" لاستخراج جدولك فوراً من صورة أو CSV أو .ics، أو اختر "إضافة يدوية"!'
   ],
   tutCh3Short: ['3. Theme', '3. テーマ', '3. Tema', '3. Tema', '3. थीम', '3. 테마 꾸미기', '3. 主题美化', '3. 主題美化', '3. Thèmes', '3. Diseño', '3. แต่งธีม', '3. التصميم'],
   tutCh3Title: [
@@ -2674,6 +2728,26 @@ const DICT = {
     'Advanced Guide', '上級ガイド', 'Panduan Lanjutan', 'Panduan Lanjutan',
     'एडवांस्ड गाइड', '고급 가이드', '进阶指南', '進階指南',
     'Guide avancé', 'Guía Avanzada', 'คู่มือขั้นสูง', 'الدليل المتقدم'
+  ],
+  fabSpeedAiTitle: [
+    'Scan Screenshot (AI)', 'スクショAI自動読取', 'Imbas Tangkapan Skrin (AI)', 'Scan Screenshot (AI)',
+    'स्क्रीनशॉट स्कैन (AI)', '스크린샷 AI 스캔', 'AI 截图智能识别', 'AI 截圖智慧辨識',
+    'Scanner une capture (IA)', 'Escanear captura (IA)', 'สแกนภาพตารางเรียน (AI)', 'مسح لقطة الشاشة (AI)'
+  ],
+  fabSpeedAiSub: [
+    'Auto-fill from image, CSV or .ics', '画像・CSV・.icsから講義を自動入力', 'Isi automatik dari gambar, CSV atau .ics', 'Isi otomatis dari gambar, CSV atau .ics',
+    'फ़ोटो, CSV या .ics से ऑटो-फ़िल करें', '이미지, CSV 또는 .ics로 자동 완성', '从图片、CSV 或 .ics 自动生成课表', '從圖片、CSV 或 .ics 自動產生課表',
+    'Remplissage auto via image, CSV ou .ics', 'Autocompletar desde foto, CSV o .ics', 'ดึงวิชาอัตโนมัติจากรูปภาพ CSV หรือ .ics', 'ملء تلقائي من صورة أو CSV أو .ics'
+  ],
+  fabSpeedManualTitle: [
+    'Add Manually', '手動で講義を追加', 'Tambah Secara Manual', 'Tambah Manual',
+    'मैन्युअल रूप से जोड़ें', '직접 수업 추가', '手动添加课程', '手動新增課程',
+    'Ajouter manuellement', 'Añadir manualmente', 'เพิ่มวิชาด้วยตัวเอง', 'إضافة يدوية'
+  ],
+  fabSpeedManualSub: [
+    'Set up days, time & course cards', '曜日・時間・講義カードを1つずつ作成', 'Tetapkan hari, masa & kad kursus', 'Atur hari, jam & kartu mata kuliah',
+    'दिन, समय और कोर्स कार्ड सेट करें', '요일, 시간 및 수업 카드 직접 입력', '自定义天数、时间段与课程卡片', '自訂天數、時段與課程卡片',
+    'Configurer jours, heures et cours', 'Configura días, horas y clases', 'ตั้งค่าวัน เวลา และการ์ดวิชาเอง', 'ضبط الأيام والأوقات وبطاقات المقررات'
   ],
 
   // 1. Grid Layout (Width, Height, X, Y & Days)

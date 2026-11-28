@@ -345,9 +345,19 @@ class SchedullyApp {
 
     this.wakeUpSideSliders = wakeUp;
 
-    // Listen to user interaction across the entire window
-    ['pointerdown', 'mousemove', 'keydown', 'touchstart', 'wheel', 'scroll'].forEach(evt => {
+    // Listen to user interaction across the entire window (throttled so 120Hz mousemove/scroll never thrashes DOM classes)
+    let lastWakeStamp = 0;
+    const throttledWakeUp = () => {
+      const now = performance.now();
+      if (now - lastWakeStamp < 220) return;
+      lastWakeStamp = now;
+      wakeUp();
+    };
+    ['pointerdown', 'keydown', 'touchstart'].forEach(evt => {
       window.addEventListener(evt, wakeUp, { passive: true });
+    });
+    ['mousemove', 'wheel', 'scroll'].forEach(evt => {
+      window.addEventListener(evt, throttledWakeUp, { passive: true });
     });
 
     // Listen directly on side controls to pause idle timer while hovering/touching
@@ -439,6 +449,7 @@ class SchedullyApp {
     this.inputGroup = document.getElementById('input-group');
 
     this.btnExportICAL = document.getElementById('btn-export-ical');
+    this.btnExportICal = this.btnExportICAL;
     this.btnExportCSV = document.getElementById('btn-export-csv');
     this.btnDownloadHD = document.getElementById('btn-download-hd');
     this.btnSavePdf   = document.getElementById('btn-save-pdf');
@@ -4359,18 +4370,18 @@ class SchedullyApp {
 
     const MODES = {
       basic: {
-        src: video.getAttribute('data-src-basic') || 'tutorial.webm?v=20261127_v813',
-        fallbackDuration: 45,
-        sceneDuration: 9,
+        src: video.getAttribute('data-src-basic') || 'tutorial.webm?v=20261127_v818',
+        fallbackDuration: 75,
+        sceneDuration: 15,
         totalChapters: 5,
         prefix: 'tutCh',
         headingKey: 'tutorialModalTitle',
         headingFallback: 'Quick Start'
       },
       advanced: {
-        src: video.getAttribute('data-src-advanced') || 'tutorial_advanced.webm?v=20261127_v813',
-        fallbackDuration: 72,
-        sceneDuration: 9,
+        src: video.getAttribute('data-src-advanced') || 'tutorial_advanced.webm?v=20261127_v818',
+        fallbackDuration: 120,
+        sceneDuration: 15,
         totalChapters: 8,
         prefix: 'advCh',
         headingKey: 'tutorialAdvModalTitle',
@@ -6951,9 +6962,10 @@ class SchedullyApp {
 
       if (sideZoomTrack) {
         let isDragging = false;
+        let cachedZoomTrackRect = null;
 
         const updateZoomFromPointer = (e, smooth = true) => {
-          const rect = sideZoomTrack.getBoundingClientRect();
+          const rect = cachedZoomTrackRect || sideZoomTrack.getBoundingClientRect();
           let clientY = e.clientY;
           if (clientY == null && e.touches && e.touches.length > 0) {
             clientY = e.touches[0].clientY;
@@ -6963,7 +6975,7 @@ class SchedullyApp {
           if (clientY == null) clientY = rect.top + rect.height / 2;
 
           const offsetY = rect.bottom - clientY;
-          const ratio = Math.max(0, Math.min(1, offsetY / rect.height));
+          const ratio = Math.max(0, Math.min(1, offsetY / Math.max(1, rect.height)));
 
           const minZ = 0.4;
           const maxZ = 1.5;
@@ -6981,6 +6993,7 @@ class SchedullyApp {
         const onDragStart = (e) => {
           if (e.button != null && e.button !== 0) return;
           isDragging = true;
+          cachedZoomTrackRect = sideZoomTrack.getBoundingClientRect();
           if (sideZoomContainer) sideZoomContainer.classList.add('active-drag');
           const rightSlider = document.getElementById('side-right-slider-container');
           if (rightSlider && (typeof rightSliderMode === 'undefined' || rightSliderMode === 'zoom')) {
@@ -7000,6 +7013,7 @@ class SchedullyApp {
         const onDragEnd = (e) => {
           if (isDragging) {
             isDragging = false;
+            cachedZoomTrackRect = null;
             if (sideZoomContainer) sideZoomContainer.classList.remove('active-drag');
             const rightSlider = document.getElementById('side-right-slider-container');
             if (rightSlider) rightSlider.classList.remove('active-drag');
@@ -8309,22 +8323,49 @@ class SchedullyApp {
 
       let isDragging = false;
       let activePointerId = null;
+      let cachedTrackRect = null;
+      let sliderDragRaf = null;
+      let pendingDragRatio = null;
 
-      const updateFromPointer = (e, animate = false) => {
+      const commitDragRatio = (ratio, animate = false) => {
         const activeTool = side === 'left' ? leftActiveTool : rightActiveTool;
-        const rect = track.getBoundingClientRect();
+        applyToolValueByRatio(activeTool, ratio, false);
+        updateSideSliderUI(side, animate);
+        showSideBadgeTemporarily(side);
+        window.haptics?.trigger?.('slider');
+      };
+
+      const updateFromPointer = (e, animate = false, immediate = false) => {
+        const rect = cachedTrackRect || track.getBoundingClientRect();
         let clientY = e.clientY;
         if (clientY == null && e.touches && e.touches.length > 0) clientY = e.touches[0].clientY;
         else if (clientY == null && e.changedTouches && e.changedTouches.length > 0) clientY = e.changedTouches[0].clientY;
         if (clientY == null) clientY = rect.top + rect.height / 2;
 
         const offsetY = rect.bottom - clientY;
-        const ratio = offsetY / rect.height;
+        const ratio = offsetY / Math.max(1, rect.height);
 
-        applyToolValueByRatio(activeTool, ratio, false);
-        updateSideSliderUI(side, animate);
-        showSideBadgeTemporarily(side);
-        window.haptics?.trigger?.('slider');
+        if (immediate) {
+          if (sliderDragRaf) {
+            cancelAnimationFrame(sliderDragRaf);
+            sliderDragRaf = null;
+          }
+          pendingDragRatio = null;
+          commitDragRatio(ratio, animate);
+          return;
+        }
+
+        pendingDragRatio = ratio;
+        if (!sliderDragRaf) {
+          sliderDragRaf = requestAnimationFrame(() => {
+            sliderDragRaf = null;
+            if (pendingDragRatio != null) {
+              const nextR = pendingDragRatio;
+              pendingDragRatio = null;
+              commitDragRatio(nextR, false);
+            }
+          });
+        }
       };
 
       const onDragStart = (e) => {
@@ -8335,25 +8376,35 @@ class SchedullyApp {
           this.recordHistoryState();
         }
         isDragging = true;
+        cachedTrackRect = track.getBoundingClientRect();
         activePointerId = e.pointerId ?? null;
         if (e.pointerId != null && track.setPointerCapture) {
           try { track.setPointerCapture(e.pointerId); } catch (_) {}
         }
         container.classList.add('active-drag');
         window.soundFX?.play?.('tap');
-        updateFromPointer(e, false);
+        updateFromPointer(e, false, true);
         if (e.cancelable) e.preventDefault();
       };
 
       const onDragMove = (e) => {
         if (!isDragging) return;
-        updateFromPointer(e, false);
+        updateFromPointer(e, false, false);
         if (e.cancelable) e.preventDefault();
       };
 
       const onDragEnd = (e) => {
         if (isDragging) {
           isDragging = false;
+          cachedTrackRect = null;
+          if (sliderDragRaf) {
+            cancelAnimationFrame(sliderDragRaf);
+            sliderDragRaf = null;
+          }
+          if (pendingDragRatio != null) {
+            commitDragRatio(pendingDragRatio, false);
+            pendingDragRatio = null;
+          }
           if (activePointerId != null && track.releasePointerCapture) {
             try { track.releasePointerCapture(activePointerId); } catch (_) {}
           }
@@ -9208,9 +9259,14 @@ class SchedullyApp {
         const willOpen = floatingPaletteModeCard.classList.contains('hidden');
         floatingPaletteModeCard.classList.toggle('hidden', !willOpen);
         btnFloatingPaletteToggle.classList.toggle('active', willOpen);
+        // Close other floating popovers to avoid collisions
         if (willOpen) {
           setPaletteCardPage(currentPalettePage || 1);
           // Close other floating popovers to avoid collisions
+          document.getElementById('fab-speed-dial-menu')?.classList.add('hidden');
+          document.getElementById('floating-add-course-card')?.classList.add('hidden');
+          document.getElementById('btn-floating-add-course-toggle')?.classList.remove('active');
+          document.getElementById('floating-add-course-circle-island')?.classList.remove('active');
           document.getElementById('floating-font-style-card')?.classList.add('hidden');
           document.getElementById('floating-days-time-card')?.classList.add('hidden');
           document.getElementById('canvas-controls-popover')?.classList.add('hidden');
@@ -9886,27 +9942,86 @@ class SchedullyApp {
     });
 
     if (btnFloatingAddCourseToggle && floatingAddCourseCard) {
+      const fabSpeedDialMenu = document.getElementById('fab-speed-dial-menu');
+      const btnFabSpeedAiScan = document.getElementById('btn-fab-speed-ai-scan');
+      const btnFabSpeedManual = document.getElementById('btn-fab-speed-manual');
+
+      const syncFabMorphActive = () => {
+        const isSpeedOpen = !!(fabSpeedDialMenu && !fabSpeedDialMenu.classList.contains('hidden'));
+        const isWizardOpen = !floatingAddCourseCard.classList.contains('hidden');
+        const isActive = isSpeedOpen || isWizardOpen;
+        btnFloatingAddCourseToggle.classList.toggle('active', isActive);
+        floatingAddCourseCircleIsland?.classList.toggle('active', isActive);
+        btnFloatingAddCourseToggle.setAttribute('aria-expanded', isActive ? 'true' : 'false');
+      };
+
+      const closeOtherStagePopovers = () => {
+        document.getElementById('floating-palette-mode-card')?.classList.add('hidden');
+        document.getElementById('btn-floating-palette-toggle')?.classList.remove('active');
+        document.getElementById('schedule-quick-settings')?.classList.add('hidden');
+        document.getElementById('floating-font-style-card')?.classList.add('hidden');
+        document.getElementById('floating-days-time-card')?.classList.add('hidden');
+        document.getElementById('floating-title-card')?.classList.add('hidden');
+        document.getElementById('canvas-controls-popover')?.classList.add('hidden');
+        document.getElementById('canvas-ratio-popover')?.classList.add('hidden');
+        document.getElementById('import-menu-popover')?.classList.add('hidden');
+        document.getElementById('mobile-export-dropdown')?.classList.add('hidden');
+      };
+
+      const openManualAddCourseWizard = () => {
+        fabSpeedDialMenu?.classList.add('hidden');
+        floatingAddCourseCard.classList.remove('hidden');
+        // True One-Time Setup: open Step 1 when schedule is empty, otherwise jump directly to Step 2
+        const hasCourses = Array.isArray(this.classes) && this.classes.length > 0;
+        setAddCourseStep(hasCourses ? 2 : 1);
+        closeOtherStagePopovers();
+        syncWizardStep3WithTimetable();
+        syncFabMorphActive();
+      };
+      this.openManualAddCourseWizard = openManualAddCourseWizard;
+
       btnFloatingAddCourseToggle.addEventListener('click', (e) => {
         e.stopPropagation();
-        const willOpen = floatingAddCourseCard.classList.contains('hidden');
-        floatingAddCourseCard.classList.toggle('hidden', !willOpen);
-        btnFloatingAddCourseToggle.classList.toggle('active', willOpen);
+        const isWizardOpen = !floatingAddCourseCard.classList.contains('hidden');
+        const isSpeedOpen = !!(fabSpeedDialMenu && !fabSpeedDialMenu.classList.contains('hidden'));
 
-        if (willOpen) {
-          setAddCourseStep(1);
-          // Close other floating popovers to keep screen clear
-          document.getElementById('floating-palette-mode-card')?.classList.add('hidden');
-          document.getElementById('btn-floating-palette-toggle')?.classList.remove('active');
-          document.getElementById('schedule-quick-settings')?.classList.add('hidden');
-          document.getElementById('floating-font-style-card')?.classList.add('hidden');
-          document.getElementById('floating-days-time-card')?.classList.add('hidden');
-          document.getElementById('floating-title-card')?.classList.add('hidden');
-          document.getElementById('canvas-controls-popover')?.classList.add('hidden');
-          document.getElementById('canvas-ratio-popover')?.classList.add('hidden');
-
-          // Sync period mode visibility, dropdown options & toggle state
-          syncWizardStep3WithTimetable();
+        if (isWizardOpen || isSpeedOpen) {
+          // Clicking (✕) closes whichever FAB panel is open
+          floatingAddCourseCard.classList.add('hidden');
+          fabSpeedDialMenu?.classList.add('hidden');
+          syncFabMorphActive();
+        } else if (fabSpeedDialMenu) {
+          // Pop up Material 3 Speed-Dial Menu ("✨ Scan Screenshot (AI)" vs "✏️ Add Manually")
+          closeOtherStagePopovers();
+          fabSpeedDialMenu.classList.remove('hidden');
+          syncFabMorphActive();
+        } else {
+          openManualAddCourseWizard();
         }
+
+        if (window.soundFX) window.soundFX.play('tap');
+        if (window.haptics) window.haptics.trigger('selection');
+      });
+
+      // Speed-Dial Option 1: ✨ Scan Screenshot (AI)
+      btnFabSpeedAiScan?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        fabSpeedDialMenu?.classList.add('hidden');
+        floatingAddCourseCard.classList.add('hidden');
+        syncFabMorphActive();
+        if (window.soundFX) window.soundFX.play('tap');
+        if (window.haptics) window.haptics.trigger('selection');
+        const universalInput = document.getElementById('universal-file-input');
+        if (universalInput) {
+          universalInput.value = '';
+          universalInput.click();
+        }
+      });
+
+      // Speed-Dial Option 2: ✏️ Add Manually
+      btnFabSpeedManual?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openManualAddCourseWizard();
         if (window.soundFX) window.soundFX.play('tap');
         if (window.haptics) window.haptics.trigger('selection');
       });
@@ -9914,7 +10029,8 @@ class SchedullyApp {
       btnCloseFloatingAddCourse?.addEventListener('click', (e) => {
         e.stopPropagation();
         floatingAddCourseCard.classList.add('hidden');
-        btnFloatingAddCourseToggle.classList.remove('active');
+        fabSpeedDialMenu?.classList.add('hidden');
+        syncFabMorphActive();
         if (window.soundFX) window.soundFX.play('tap');
         if (window.haptics) window.haptics.trigger('selection');
       });
@@ -9923,7 +10039,8 @@ class SchedullyApp {
       const handleAddCourseImportClick = (e) => {
         e.stopPropagation();
         floatingAddCourseCard.classList.add('hidden');
-        btnFloatingAddCourseToggle.classList.remove('active');
+        fabSpeedDialMenu?.classList.add('hidden');
+        syncFabMorphActive();
         if (window.soundFX) window.soundFX.play('tap');
         if (window.haptics) window.haptics.trigger('selection');
         const universalInput = document.getElementById('universal-file-input');
@@ -9972,15 +10089,20 @@ class SchedullyApp {
       // Quick Reset Form Button
       document.getElementById('btn-floating-course-quick-reset')?.addEventListener('click', (e) => {
         e.stopPropagation();
-        const nameInp = document.getElementById('floating-input-course-code');
-        if (nameInp) nameInp.value = '';
-        const roomInp = document.getElementById('floating-input-course-room');
-        if (roomInp) roomInp.value = '';
-        const teacherInp = document.getElementById('floating-input-course-teacher');
-        if (teacherInp) teacherInp.value = '';
-        const groupInp = document.getElementById('floating-input-course-group');
-        if (groupInp) groupInp.value = '';
-        
+        [
+          'floating-input-course-code',
+          'floating-input-type',
+          'floating-input-location',
+          'floating-input-lecturer',
+          'floating-input-group',
+          'floating-input-course-room',
+          'floating-input-course-teacher',
+          'floating-input-course-group'
+        ].forEach((id) => {
+          const inp = document.getElementById(id);
+          if (inp) inp.value = '';
+        });
+
         // Reset colors
         floatingCourseSelectedColor = '#D5C5B5';
         floatingCourseSelectedFont = '#FFFFFF';
@@ -9991,8 +10113,9 @@ class SchedullyApp {
           d.classList.toggle('active', idx === 0);
         });
 
-        // Jump to Step 1
-        setAddCourseStep(1);
+        // Jump to Step 2 if schedule already has courses, otherwise Step 1
+        const hasCourses = Array.isArray(this.classes) && this.classes.length > 0;
+        setAddCourseStep(hasCourses ? 2 : 1);
 
         if (window.soundFX) window.soundFX.play('pop');
         if (window.haptics) window.haptics.trigger('light');
@@ -10166,10 +10289,11 @@ class SchedullyApp {
         const grpInput = document.getElementById('floating-input-group');
         if (grpInput) grpInput.value = '';
 
-        // Close wizard card
+        // Close wizard card & reset FAB morph state
         floatingAddCourseCard.classList.add('hidden');
+        fabSpeedDialMenu?.classList.add('hidden');
         floatingAddCourseSetupIsland?.classList.add('hidden');
-        btnFloatingAddCourseToggle.classList.remove('active');
+        syncFabMorphActive();
 
         this.updateHistoryButtonUI();
         this.renderAll();
@@ -10182,14 +10306,28 @@ class SchedullyApp {
         }
       });
 
-      // Outside dismiss
+      // Outside dismiss & Escape key for Speed-Dial + Add Course Card
       document.addEventListener('click', (e) => {
-        if (floatingAddCourseCard && !floatingAddCourseCard.classList.contains('hidden')) {
-          const isInsideCard = floatingAddCourseCard.contains(e.target);
+        const isSpeedOpen = !!(fabSpeedDialMenu && !fabSpeedDialMenu.classList.contains('hidden'));
+        const isWizardOpen = !!(floatingAddCourseCard && !floatingAddCourseCard.classList.contains('hidden'));
+        if (isSpeedOpen || isWizardOpen) {
+          const isInsideCard = floatingAddCourseCard?.contains(e.target);
+          const isInsideSpeed = fabSpeedDialMenu?.contains(e.target);
           const isInsideToggle = floatingAddCourseCircleIsland?.contains(e.target);
-          if (!isInsideCard && !isInsideToggle) {
-            floatingAddCourseCard.classList.add('hidden');
-            btnFloatingAddCourseToggle.classList.remove('active');
+          if (!isInsideCard && !isInsideSpeed && !isInsideToggle) {
+            floatingAddCourseCard?.classList.add('hidden');
+            fabSpeedDialMenu?.classList.add('hidden');
+            syncFabMorphActive();
+          }
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          const isSpeedOpen = !!(fabSpeedDialMenu && !fabSpeedDialMenu.classList.contains('hidden'));
+          if (isSpeedOpen) {
+            fabSpeedDialMenu.classList.add('hidden');
+            syncFabMorphActive();
           }
         }
       });
@@ -11639,16 +11777,130 @@ class SchedullyApp {
       });
     }
 
-    // iCal Export Button
-    this.btnExportICal?.addEventListener('click', () => {
-      window.timetableEngine.exportToICal(this.classes, `schedully_schedule.ics`);
-      alert(_t('alertExportedIcs', "📅 Exported .ics Calendar File! Open this file to import into Google Calendar or Apple Calendar."));
+    // iCal Export Button (Fixed DOM ref + non-blocking Material 3 toast)
+    const triggerIcalExport = () => {
+      window.timetableEngine.exportToICal(this.classes, 'schedully_schedule.ics');
+      if (window.soundFX) window.soundFX.play('success');
+      if (typeof window.showToast === 'function') {
+        window.showToast(_t('alertExportedIcs', '📅 Exported .ics Calendar File! Open this file to import into Google Calendar or Apple Calendar.'), 'success', 3600);
+      }
+    };
+    this.btnExportICAL?.addEventListener('click', triggerIcalExport);
+
+    // CSV Export Button (Non-blocking Material 3 toast + UTF-8 BOM)
+    this.btnExportCSV?.addEventListener('click', () => {
+      window.timetableEngine.exportToCSV(this.classes, 'schedully_schedule.csv');
+      if (window.soundFX) window.soundFX.play('success');
+      if (typeof window.showToast === 'function') {
+        window.showToast(_t('alertExportedCsv', '📊 Exported CSV File!'), 'success', 3000);
+      }
     });
 
-    // CSV Export Button
-    this.btnExportCSV?.addEventListener('click', () => {
-      window.timetableEngine.exportToCSV(this.classes, `schedully_schedule.csv`);
-      alert(_t('alertExportedCsv', "📊 Exported CSV File!"));
+    // ── Universal Mobile / iOS / In-App Quick-Save & Share Sheet Controller ──
+    let activeExportSheetBlob = null;
+    let activeExportSheetUrl = null;
+    let activeExportSheetFilename = 'schedully_wallpaper.png';
+    let activeExportSheetMime = 'image/png';
+
+    const closeExportReadySheet = () => {
+      const sheetModal = document.getElementById('export-ready-sheet-modal');
+      if (sheetModal) sheetModal.classList.add('hidden');
+      if (activeExportSheetUrl) {
+        const oldUrl = activeExportSheetUrl;
+        activeExportSheetUrl = null;
+        setTimeout(() => {
+          try { window.URL.revokeObjectURL(oldUrl); } catch (_) {}
+        }, 5000);
+      }
+    };
+
+    window.openExportReadySheet = (blob, filename = 'schedully_wallpaper.png', mimeType = 'image/png') => {
+      const sheetModal = document.getElementById('export-ready-sheet-modal');
+      const previewImg = document.getElementById('export-ready-preview-img');
+      const btnShare = document.getElementById('btn-export-sheet-share');
+      const btnCopy = document.getElementById('btn-export-sheet-copy');
+      const secondaryRow = document.getElementById('export-sheet-secondary-row');
+      if (!sheetModal || !blob) {
+        window.timetableEngine?.downloadBlobDirect?.(blob, filename);
+        return;
+      }
+
+      if (activeExportSheetUrl) {
+        try { window.URL.revokeObjectURL(activeExportSheetUrl); } catch (_) {}
+      }
+      activeExportSheetBlob = blob;
+      activeExportSheetFilename = filename;
+      activeExportSheetMime = mimeType;
+      activeExportSheetUrl = window.URL.createObjectURL(blob);
+
+      if (previewImg) {
+        previewImg.src = activeExportSheetUrl;
+      }
+
+      // Check Web Share Level 2 support & Clipboard Image support
+      const testFile = new File([blob], filename, { type: mimeType });
+      const canShareFile = !!(window.timetableEngine?.canNativeFileShare?.(testFile));
+      const canCopyImg = !!(navigator.clipboard && typeof window.ClipboardItem !== 'undefined');
+
+      if (btnShare) {
+        btnShare.classList.toggle('hidden', !canShareFile);
+      }
+      if (btnCopy) {
+        btnCopy.classList.toggle('hidden', !canCopyImg);
+      }
+      if (secondaryRow) {
+        secondaryRow.className = canCopyImg ? 'grid grid-cols-2 gap-2' : 'grid grid-cols-1 gap-2';
+      }
+
+      sheetModal.classList.remove('hidden');
+      if (window.haptics) window.haptics.trigger('success');
+    };
+
+    document.getElementById('btn-close-export-ready-sheet')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      closeExportReadySheet();
+    });
+    document.getElementById('export-ready-sheet-modal')?.addEventListener('click', (e) => {
+      if (e.target.id === 'export-ready-sheet-modal') closeExportReadySheet();
+    });
+    document.getElementById('btn-export-sheet-share')?.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      if (!activeExportSheetBlob) return;
+      // Invoked directly inside fresh click gesture -> iOS Safari & Android Chrome open native Share Sheet ("Save Image") reliably!
+      const res = await window.timetableEngine.shareFileNatively(
+        activeExportSheetBlob,
+        activeExportSheetFilename,
+        activeExportSheetMime,
+        'Schedully Wallpaper'
+      );
+      if (res && res.shared) {
+        if (typeof window.showToast === 'function') {
+          window.showToast(_t('toastWallpaperSaved', 'Wallpaper exported in crisp HD!'), 'success');
+        }
+        closeExportReadySheet();
+      } else if (res && !res.cancelled) {
+        await window.timetableEngine.downloadBlobDirect(activeExportSheetBlob, activeExportSheetFilename);
+      }
+    });
+    document.getElementById('btn-export-sheet-download')?.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      if (!activeExportSheetBlob) return;
+      await window.timetableEngine.downloadBlobDirect(activeExportSheetBlob, activeExportSheetFilename);
+      if (typeof window.showToast === 'function') {
+        window.showToast(_t('toastWallpaperSaved', 'Wallpaper exported in crisp HD!'), 'success');
+      }
+    });
+    document.getElementById('btn-export-sheet-copy')?.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      if (!activeExportSheetBlob || !navigator.clipboard || typeof window.ClipboardItem === 'undefined') return;
+      try {
+        await navigator.clipboard.write([new window.ClipboardItem({ [activeExportSheetMime]: activeExportSheetBlob })]);
+        if (typeof window.showToast === 'function') {
+          window.showToast(_t('toastImageCopied', 'Wallpaper copied to clipboard!'), 'success');
+        }
+      } catch (_) {
+        await window.timetableEngine.downloadBlobDirect(activeExportSheetBlob, activeExportSheetFilename);
+      }
     });
 
     // Progress modal helpers for wallpaper & document export
@@ -11754,12 +12006,14 @@ class SchedullyApp {
         '--timetable-font-family', '--font-sans',
         '--m3-header-custom-bg', '--m3-header-text-color', '--m3-header-outline-color',
         '--m3-grid-surface-bg', '--m3-grid-border-color',
+        '--m3-sys-color-primary', '--m3-sys-color-on-primary',
         '--m3-sys-color-primary-container', '--m3-sys-color-surface',
         '--m3-sys-text-primary', '--m3-sys-text-secondary',
         '--m3-font-custom-color',
         '--timetable-corner-radius',
         '--timetable-opacity-all', '--timetable-opacity-title',
         '--timetable-opacity-header', '--timetable-opacity-grid', '--timetable-opacity-cards',
+        '--timetable-opacity-trademark'
       ];
       const cssVarSnapshot = {};
       snapshotVarNames.forEach(v => {
@@ -11887,16 +12141,89 @@ class SchedullyApp {
 
       stagingContainer.appendChild(clone);
 
-      // Extra delay on mobile: WebKit needs more time to complete font layout passes
-      const isLikelyMobile = /iPhone|iPad|Android/i.test(navigator.userAgent);
-      await new Promise(r => setTimeout(r, isLikelyMobile ? 500 : 250));
+      // Wait 2 animation frames + brief layout settle (snappy & flicker-free on both mobile WebKit and desktop)
+      const isLikelyMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+      await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+      await new Promise(r => setTimeout(r, isLikelyMobile ? 120 : 40));
       setExportProgress(65, titleText, _t('exportRasterizing', 'Rasterizing ultra HD canvas & small text...'));
 
-      const scale = 3;
+      // Smart GPU Memory Guard: iOS Safari enforces ~16.7MP canvas cap (4096x4096).
+      // Compute highest crisp integer/fractional scale (up to 3x) that stays safely within GPU limits!
+      const maxPixels = isLikelyMobile ? 12500000 : 24000000;
+      const maxDim = 4096;
+      let scale = 3;
+      if ((nativeW * scale) > maxDim || (nativeH * scale) > maxDim || (nativeW * nativeH * scale * scale) > maxPixels) {
+        const scaleByDim = Math.min(maxDim / nativeW, maxDim / nativeH);
+        const scaleByArea = Math.sqrt(maxPixels / Math.max(1, nativeW * nativeH));
+        scale = Math.max(1.5, Math.min(3, Math.floor(Math.min(scaleByDim, scaleByArea) * 4) / 4));
+      }
       let renderedCanvas = null;
 
-      // Build a :root CSS var block to inject into the html2canvas internal document
-      const cssVarRootBlock = ':root {\n' + Object.entries(cssVarSnapshot).map(([k, v]) => `  ${k}: ${v};`).join('\n') + '\n}';
+      // Helper: Pre-bake blurred + dimmed wallpaper onto a real <canvas> inside clone
+      // because iOS Safari / html2canvas ignores pseudo-element ::before CSS filter:blur()!
+      const liveWallpaperLayer = originalCanvas.querySelector('.phone-wallpaper-layer');
+      const liveWpCS = liveWallpaperLayer ? window.getComputedStyle(liveWallpaperLayer) : null;
+      const bgImageStr = liveWpCS ? liveWpCS.backgroundImage : '';
+      const urlMatch = bgImageStr && bgImageStr !== 'none' ? bgImageStr.match(/url\(["']?(.*?)["']?\)/) : null;
+      const bgImgUrl = urlMatch ? urlMatch[1] : null;
+      const blurPxNum = this.bgBlurEnabled ? (parseFloat(this.bgBlurIntensity) || 0) : 0;
+      const dimRatioNum = Math.max(0, Math.min(1, (parseFloat(this.wallpaperDimIntensity) || 0) / 100));
+
+      if (wallpaperLayer && bgImgUrl && (blurPxNum > 0 || dimRatioNum > 0)) {
+        try {
+          const wpImg = await new Promise((res, rej) => {
+            const im = new Image();
+            im.crossOrigin = 'anonymous';
+            im.onload = () => res(im);
+            im.onerror = rej;
+            im.src = bgImgUrl;
+          });
+          const wpBakedCanvas = document.createElement('canvas');
+          const bakeScale = Math.min(2, scale);
+          wpBakedCanvas.width = Math.round(nativeW * bakeScale);
+          wpBakedCanvas.height = Math.round(nativeH * bakeScale);
+          wpBakedCanvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;z-index:0;';
+          const wctx = wpBakedCanvas.getContext('2d');
+          if (wctx) {
+            // Compute CSS background-size: cover crop
+            const imgRatio = wpImg.width / Math.max(1, wpImg.height);
+            const boxRatio = wpBakedCanvas.width / Math.max(1, wpBakedCanvas.height);
+            let drawW = wpBakedCanvas.width, drawH = wpBakedCanvas.height, drawX = 0, drawY = 0;
+            if (imgRatio > boxRatio) {
+              drawH = wpBakedCanvas.height;
+              drawW = drawH * imgRatio;
+              drawX = (wpBakedCanvas.width - drawW) / 2;
+            } else {
+              drawW = wpBakedCanvas.width;
+              drawH = drawW / imgRatio;
+              drawY = (wpBakedCanvas.height - drawH) / 2;
+            }
+            if (blurPxNum > 0 && 'filter' in wctx) {
+              const bleed = Math.ceil(blurPxNum * bakeScale * 2.2);
+              wctx.filter = `blur(${(blurPxNum * bakeScale).toFixed(1)}px)`;
+              wctx.drawImage(wpImg, drawX - bleed, drawY - bleed, drawW + bleed * 2, drawH + bleed * 2);
+              wctx.filter = 'none';
+            } else {
+              wctx.drawImage(wpImg, drawX, drawY, drawW, drawH);
+            }
+            if (dimRatioNum > 0) {
+              wctx.fillStyle = `rgba(0, 0, 0, ${dimRatioNum.toFixed(3)})`;
+              wctx.fillRect(0, 0, wpBakedCanvas.width, wpBakedCanvas.height);
+            }
+            wallpaperLayer.dataset.wpPrebaked = '1';
+            wallpaperLayer.style.setProperty('background-image', 'none', 'important');
+            wallpaperLayer.style.setProperty('--wallpaper-blur-val', '0px', 'important');
+            wallpaperLayer.style.setProperty('--wallpaper-dim-val', '0', 'important');
+            wallpaperLayer.appendChild(wpBakedCanvas);
+          }
+        } catch (wpBakeErr) {
+          console.warn('Wallpaper canvas pre-bake skipped:', wpBakeErr);
+        }
+      }
+
+      // Build a :root CSS var block + pseudo-element suppressor for pre-baked wallpaper canvas
+      const cssVarRootBlock = ':root {\n' + Object.entries(cssVarSnapshot).map(([k, v]) => `  ${k}: ${v};`).join('\n') + '\n}\n'
+        + '.phone-wallpaper-layer[data-wp-prebaked="1"]::before, .phone-wallpaper-layer[data-wp-prebaked="1"]::after { display: none !important; content: none !important; }';
 
       try {
         if (typeof html2canvas === 'function') {
@@ -12008,11 +12335,11 @@ class SchedullyApp {
         }
       }
 
-      setExportProgress(90, titleText, _t('exportRasterizing', 'Optimizing image data & color profile...'));
-      await new Promise(r => setTimeout(r, 250));
+      setExportProgress(92, titleText, _t('exportRasterizing', 'Optimizing image data & color profile...'));
+      await new Promise(r => requestAnimationFrame(r));
 
       setExportProgress(100, _t('done', 'Done'), '');
-      await new Promise(r => setTimeout(r, 350));
+      await new Promise(r => setTimeout(r, 110));
       hideExportProgress();
 
       if (renderedCanvas && typeof onComplete === 'function') {
@@ -12020,39 +12347,79 @@ class SchedullyApp {
       }
     };
 
+    // Helper: Promise-based canvas.toBlob with synchronous dataURL fallback (prevents Safari null blob bug)
+    const canvasToBlobSafe = (canvas, mimeType = 'image/png', quality) => {
+      return new Promise((resolve) => {
+        try {
+          canvas.toBlob((b) => {
+            if (b) {
+              resolve(b);
+              return;
+            }
+            try {
+              const dataUrl = canvas.toDataURL(mimeType, quality);
+              const parts = dataUrl.split(',');
+              const byteStr = atob(parts[1]);
+              const ab = new ArrayBuffer(byteStr.length);
+              const ia = new Uint8Array(ab);
+              for (let i = 0; i < byteStr.length; i++) ia[i] = byteStr.charCodeAt(i);
+              resolve(new Blob([ab], { type: mimeType }));
+            } catch (_) {
+              resolve(null);
+            }
+          }, mimeType, quality);
+        } catch (_) {
+          resolve(null);
+        }
+      });
+    };
 
-    // Download Image Button — Pure clean wallpaper PNG export (Mobile & Desktop)
-    this.btnDownloadHD?.addEventListener('click', async () => {
+    // Download Image Button — Pure clean wallpaper PNG export (iOS, Android, In-App & Desktop)
+    const runWallpaperExport = async (options = {}) => {
       if (window.soundFX) window.soundFX.play('success');
       try {
-        await exportWallpaper((canvas) => {
-          canvas.toBlob(async (blob) => {
-            if (blob && window.timetableEngine?.downloadOrShareFile) {
-              await window.timetableEngine.downloadOrShareFile(blob, 'schedully_wallpaper.png', 'image/png');
-            } else {
-              const link = document.createElement('a');
-              link.download = 'schedully_wallpaper.png';
-              link.href = canvas.toDataURL('image/png');
-              link.style.display = 'none';
-              document.body.appendChild(link);
-              link.click();
-              setTimeout(() => {
-                if (document.body.contains(link)) document.body.removeChild(link);
-              }, 1500);
+        await exportWallpaper(async (canvas) => {
+          const blob = await canvasToBlobSafe(canvas, 'image/png');
+          if (blob && options.openShareSheet && typeof window.openExportReadySheet === 'function') {
+            window.openExportReadySheet(blob, 'schedully_wallpaper.png', 'image/png');
+          } else if (blob && window.timetableEngine?.downloadOrShareFile) {
+            const result = await window.timetableEngine.downloadOrShareFile(blob, 'schedully_wallpaper.png', 'image/png', options);
+            if (result?.mode === 'download' && typeof window.showToast === 'function') {
+              window.showToast(_t('toastWallpaperSaved', 'Wallpaper exported in crisp HD!'), 'success');
             }
-          }, 'image/png');
+          } else {
+            const link = document.createElement('a');
+            link.download = 'schedully_wallpaper.png';
+            link.href = canvas.toDataURL('image/png');
+            link.style.display = 'none';
+            document.body.appendChild(link);
+            link.click();
+            setTimeout(() => {
+              if (document.body.contains(link)) document.body.removeChild(link);
+            }, 1500);
+            if (typeof window.showToast === 'function') {
+              window.showToast(_t('toastWallpaperSaved', 'Wallpaper exported in crisp HD!'), 'success');
+            }
+          }
         }, 'image');
       } catch (err) {
         hideExportProgress();
-        console.error("Download HD error:", err);
-        alert(_t('alertExportImageFailed', "Failed to export image. Please try again."));
+        console.error('Download HD error:', err);
+        if (typeof window.showToast === 'function') {
+          window.showToast(_t('alertExportImageFailed', 'Failed to export image. Please try again.'), 'warning', 3500);
+        } else {
+          alert(_t('alertExportImageFailed', 'Failed to export image. Please try again.'));
+        }
       }
-    });
+    };
+
+    this.btnDownloadHD?.addEventListener('click', () => runWallpaperExport({}));
 
     // Save As PDF Button — Pure clean wallpaper PDF export (Mobile & Desktop)
     this.btnSavePdf?.addEventListener('click', async () => {
+      if (window.soundFX) window.soundFX.play('success');
       try {
-        await exportWallpaper((canvas) => {
+        await exportWallpaper(async (canvas) => {
           const { jsPDF } = window.jspdf;
           const imgData = canvas.toDataURL('image/png');
           
@@ -12060,34 +12427,54 @@ class SchedullyApp {
           const pdf = new jsPDF({
             orientation: canvas.width > canvas.height ? 'landscape' : 'portrait',
             unit: 'px',
-            format: [canvas.width, canvas.height]
+            format: [canvas.width, canvas.height],
+            compress: true
           });
 
-          pdf.addImage(imgData, 'PNG', 0, 0, canvas.width, canvas.height);
+          pdf.addImage(imgData, 'PNG', 0, 0, canvas.width, canvas.height, undefined, 'FAST');
           
           try {
             const pdfArrayBuffer = pdf.output('arraybuffer');
             const pdfBlob = new Blob([pdfArrayBuffer], { type: 'application/pdf' });
             if (window.timetableEngine?.downloadOrShareFile) {
-              window.timetableEngine.downloadOrShareFile(pdfBlob, 'schedully_wallpaper.pdf', 'application/pdf');
+              await window.timetableEngine.downloadOrShareFile(pdfBlob, 'schedully_wallpaper.pdf', 'application/pdf');
             } else {
               pdf.save('schedully_wallpaper.pdf');
             }
           } catch (pdfErr) {
             pdf.save('schedully_wallpaper.pdf');
           }
+          if (typeof window.showToast === 'function') {
+            window.showToast(_t('toastPdfSaved', 'PDF timetable saved!'), 'success');
+          }
         }, 'pdf');
       } catch (err) {
         hideExportProgress();
-        console.error("Save PDF error:", err);
-        alert(_t('alertExportPdfFailed', "Failed to export PDF. Please try again."));
+        console.error('Save PDF error:', err);
+        if (typeof window.showToast === 'function') {
+          window.showToast(_t('alertExportPdfFailed', 'Failed to export PDF. Please try again.'), 'warning', 3500);
+        } else {
+          alert(_t('alertExportPdfFailed', 'Failed to export PDF. Please try again.'));
+        }
       }
     });
 
-    // â”€â”€ Mobile Export Dropdown â”€â”€
+    // ── Mobile & Unified Export Dropdown ──
     const mobileExportToggle = document.getElementById('btn-mobile-export-toggle');
     const mobileExportDropdown = document.getElementById('mobile-export-dropdown');
     const mobileExportChevron = document.getElementById('mobile-export-chevron');
+    const btnShareWallpaperMobile = document.getElementById('btn-share-wallpaper-mobile');
+
+    // Reveal "Share / Save to Photos" option automatically on iOS / Android / Web Share capable browsers
+    const syncShareOptionVisibility = () => {
+      if (!btnShareWallpaperMobile) return;
+      const env = window.timetableEngine?.getExportEnv?.() || {};
+      const supportsWebShare = typeof navigator.share === 'function';
+      const shouldShow = !!(env.isMobile || env.isIOS || env.isAndroid || supportsWebShare);
+      btnShareWallpaperMobile.classList.toggle('hidden', !shouldShow);
+      btnShareWallpaperMobile.classList.toggle('flex', shouldShow);
+    };
+    syncShareOptionVisibility();
 
     const closeMobileDropdown = () => {
       mobileExportDropdown?.classList.add('hidden');
@@ -12115,14 +12502,18 @@ class SchedullyApp {
       }
     });
 
-    // Proxy mobile buttons â€” desktop button click handlers
+    // Proxy mobile buttons — desktop button click handlers
     document.getElementById('btn-download-hd-mobile')?.addEventListener('click', () => {
       closeMobileDropdown();
       this.btnDownloadHD?.click();
     });
+    document.getElementById('btn-share-wallpaper-mobile')?.addEventListener('click', () => {
+      closeMobileDropdown();
+      runWallpaperExport({ openShareSheet: true });
+    });
     document.getElementById('btn-export-ical-mobile')?.addEventListener('click', () => {
       closeMobileDropdown();
-      this.btnExportICal?.click();
+      this.btnExportICAL?.click();
     });
     document.getElementById('btn-export-csv-mobile')?.addEventListener('click', () => {
       closeMobileDropdown();
