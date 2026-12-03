@@ -22788,84 +22788,66 @@ body.dark-mode #title-trademark-mode-toggles .capsule-btn:not(.active):hover svg
     100% { opacity: 1; transform: translateY(0) scale(1); }
   }
 
-  /* Export & Import Dropdowns Pop-Up Centered Animation */
+  /* Export & Import Dropdowns Clean Non-Overshoot Entrance (Zero Scale/Backdrop Flicker) */
+  @keyframes cleanCenterDropdownIn {
+    0%   { opacity: 0; transform: translate3d(-50%, -6px, 0); }
+    100% { opacity: 1; transform: translate3d(-50%, 0, 0); }
+  }
+
+  @keyframes cleanDropdownIn {
+    0%   { opacity: 0; transform: translate3d(0, -6px, 0); }
+    100% { opacity: 1; transform: translate3d(0, 0, 0); }
+  }
+
+  @keyframes cleanPopoverUp {
+    0%   { opacity: 0; transform: translate3d(0, 8px, 0); }
+    100% { opacity: 1; transform: translate3d(0, 0, 0); }
+  }
+
+  @keyframes cleanAddCourseUp {
+    0%   { opacity: 0; transform: translate3d(-50%, 10px, 0); }
+    100% { opacity: 1; transform: translate3d(-50%, 0, 0); }
+  }
+
+  @keyframes cleanSideCardIn {
+    0%   { opacity: 0; transform: translateY(-50%) translateX(10px); }
+    100% { opacity: 1; transform: translateY(-50%) translateX(0); }
+  }
+
   #mobile-export-dropdown:not(.hidden),
   #import-menu-popover:not(.hidden) {
-    animation: menuCenterSpringDown 0.36s cubic-bezier(0.34, 1.56, 0.64, 1) both !important;
+    animation: cleanCenterDropdownIn 0.18s cubic-bezier(0.2, 0.9, 0.3, 1) both !important;
     transform-origin: top center !important;
   }
 
   /* Auth Menus Pop-Up Animation */
   #login-providers-menu:not(.hidden),
   #profile-settings-menu:not(.hidden) {
-    animation: menuSpringDown 0.36s cubic-bezier(0.34, 1.56, 0.64, 1) both !important;
+    animation: cleanDropdownIn 0.18s cubic-bezier(0.2, 0.9, 0.3, 1) both !important;
     transform-origin: top left !important;
   }
 
-  /* Floating Palette & Theme Mode Card (Pops up from Bottom-Left Circle Island) */
-  @keyframes paletteCardSpringUp {
-    0%   { opacity: 0; transform: translateY(18px) scale(0.88); }
-    55%  { opacity: 1; transform: translateY(-4px) scale(1.025); }
-    75%  { transform: translateY(2px) scale(0.992); }
-    100% { opacity: 1; transform: translateY(0) scale(1); }
-  }
-
-  /* Floating Add Course Card (Centered Bottom Spring Up) */
-  @keyframes addCourseCardCenterSpringUp {
-    0%   { opacity: 0; transform: translateX(-50%) translateY(20px) scale(0.92); }
-    55%  { opacity: 1; transform: translateX(-50%) translateY(-4px) scale(1.02); }
-    75%  { transform: translateX(-50%) translateY(2px) scale(0.99); }
-    100% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
-  }
-
-  /* Floating Style Cards (Pops in from Right Docked Button) */
-  @keyframes addCourseCardSpringIn {
-    0%   { opacity: 0; transform: translateY(-50%) translateX(24px) scale(0.86); }
-    55%  { opacity: 1; transform: translateY(-50%) translateX(-5px) scale(1.03); }
-    75%  { transform: translateY(-50%) translateX(2px) scale(0.99); }
-    100% { opacity: 1; transform: translateY(-50%) translateX(0) scale(1); }
-  }
-
   #floating-palette-mode-card:not(.hidden) {
-    animation: paletteCardSpringUp 0.38s cubic-bezier(0.34, 1.56, 0.64, 1) both !important;
+    animation: cleanPopoverUp 0.2s cubic-bezier(0.2, 0.9, 0.3, 1) both !important;
     transform-origin: bottom left !important;
   }
 
   #floating-add-course-card:not(.hidden) {
-    animation: addCourseCardCenterSpringUp 0.38s cubic-bezier(0.34, 1.56, 0.64, 1) both !important;
+    animation: cleanAddCourseUp 0.2s cubic-bezier(0.2, 0.9, 0.3, 1) both !important;
     transform-origin: bottom center !important;
   }
 
   #floating-font-style-card:not(.hidden),
   #floating-days-time-card:not(.hidden) {
-    animation: addCourseCardSpringIn 0.40s cubic-bezier(0.34, 1.56, 0.64, 1) both !important;
+    animation: cleanSideCardIn 0.2s cubic-bezier(0.2, 0.9, 0.3, 1) both !important;
     transform-origin: center right !important;
   }
 
-  /* Bottom-anchored main controls popover (slide up + spring bounce) */
-  @keyframes popoverSpringUp {
-    0%   { opacity: 0; transform: translateY(20px) scale(0.92); }
-    55%  { opacity: 1; transform: translateY(-4px) scale(1.02); }
-    75%  { transform: translateY(2px) scale(0.99); }
-    100% { opacity: 1; transform: translateY(0) scale(1); }
-  }
-
-  /* Twin-row popups (Title Card and Aspect Ratio) spring entrance */
-  @keyframes twinPopupSpringUp {
-    0%   { opacity: 0; transform: translateY(14px) scale(0.90); }
-    60%  { opacity: 1; transform: translateY(-3px) scale(1.02); }
-    80%  { transform: translateY(1px) scale(0.995); }
-    100% { opacity: 1; transform: translateY(0) scale(1); }
-  }
-
   #canvas-controls-popover:not(.hidden),
-  #schedule-quick-settings:not(.hidden) {
-    animation: popoverSpringUp 0.38s cubic-bezier(0.34, 1.56, 0.64, 1) both !important;
-  }
-
+  #schedule-quick-settings:not(.hidden),
   #floating-title-card:not(.hidden),
   #canvas-ratio-popover:not(.hidden) {
-    animation: twinPopupSpringUp 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both !important;
+    animation: cleanPopoverUp 0.18s cubic-bezier(0.2, 0.9, 0.3, 1) both !important;
   }
 
   /* ── 5. TOAST NOTIFICATIONS: Bounce In + Smooth Exit ───────────── */
@@ -24291,27 +24273,75 @@ body.theme-style-glass .dark #fab-speed-dial-menu {
      v822 PERFORMANCE, 120FPS EXPRESSIVE MOTION & UNIVERSAL EXPORT SHEET POLISH
      ═══════════════════════════════════════════════════════════════════════════ */
 
-  /* 1. Material 3 Adaptive Export Progress Modal (Zero Purple Gradient) */
-  #export-progress-modal:not(.hidden) .export-progress-dialog {
-    animation: m3PopoverSpringIn 0.32s cubic-bezier(0.22, 1.25, 0.36, 1) both;
+  .export-progress-dialog {
+    background: rgba(255, 255, 255, 0.98) !important;
+    border: 1px solid rgba(226, 232, 240, 0.95) !important;
+    box-shadow: 0 24px 60px -12px rgba(15, 23, 42, 0.25), 0 4px 16px rgba(15, 23, 42, 0.08) !important;
   }
 
-  .export-progress-icon-wrap {
-    background: color-mix(in srgb, var(--m3-sys-color-primary, #2563EB) 15%, transparent);
+  body.dark-mode .export-progress-dialog,
+  .theme-dark .export-progress-dialog,
+  .dark .export-progress-dialog {
+    background: rgba(15, 23, 42, 0.96) !important;
+    border-color: rgba(255, 255, 255, 0.14) !important;
+    box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.65) !important;
+  }
+
+  /* 1. Clean Minimalist Export Progress Modal (Crisp Vector Ring, Zero Blocky Wedge) */
+  #export-progress-modal:not(.hidden) .export-progress-dialog {
+    animation: exportModalCleanFade 0.2s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+  }
+
+  @keyframes exportModalCleanFade {
+    from {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  .export-progress-ring-shell {
+    border-radius: 9999px;
+    background: color-mix(in srgb, var(--m3-sys-color-primary, #2563EB) 6%, transparent);
+  }
+
+  body.dark-mode .export-progress-ring-shell,
+  .theme-dark .export-progress-ring-shell,
+  .dark .export-progress-ring-shell {
+    background: color-mix(in srgb, var(--m3-sys-color-primary, #60A5FA) 10%, rgba(15, 23, 42, 0.5));
+  }
+
+  .export-progress-ring-track {
+    stroke: color-mix(in srgb, var(--m3-sys-color-primary, #2563EB) 16%, rgba(148, 163, 184, 0.25));
+  }
+
+  body.dark-mode .export-progress-ring-track,
+  .theme-dark .export-progress-ring-track,
+  .dark .export-progress-ring-track {
+    stroke: rgba(255, 255, 255, 0.12);
+  }
+
+  .export-progress-ring-arc {
+    stroke: var(--m3-sys-color-primary, #2563EB);
+    transition: stroke-dashoffset 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .export-progress-center-glyph {
     color: var(--m3-sys-color-primary, #2563EB);
   }
 
-  body.dark-mode .export-progress-icon-wrap,
-  .theme-dark .export-progress-icon-wrap,
-  .dark .export-progress-icon-wrap {
-    background: color-mix(in srgb, var(--m3-sys-color-primary, #60A5FA) 20%, rgba(15, 23, 42, 0.6));
-    color: var(--m3-sys-color-primary, #60A5FA);
+  body.dark-mode .export-progress-center-glyph,
+  .theme-dark .export-progress-center-glyph,
+  .dark .export-progress-center-glyph {
+    color: #F8FAFC;
   }
 
   .export-progress-bar-fill {
     background: var(--m3-sys-color-primary, #2563EB) !important;
     transition: width 0.24s cubic-bezier(0.22, 1, 0.36, 1);
-    box-shadow: 0 0 10px color-mix(in srgb, var(--m3-sys-color-primary, #2563EB) 45%, transparent);
   }
 
   /* 2. Universal Mobile / iOS / In-App Quick-Save & Share Sheet */
@@ -24428,32 +24458,49 @@ body.theme-style-glass .dark #fab-speed-dial-menu {
     color: var(--m3-sys-color-primary, #60A5FA);
   }
 
-  /* 3. Spring-Physics Entrance Animations for Top Dropdowns & Floating Cards */
+  /* 3. Smooth Zero-Flicker Entrance Animations for Top Dropdowns & Floating Cards */
   @keyframes m3DropdownSpringIn {
     from {
       opacity: 0;
-      transform: translate3d(-50%, -8px, 0) scale(0.95);
+      transform: translate3d(-50%, -6px, 0);
     }
     to {
       opacity: 1;
-      transform: translate3d(-50%, 0, 0) scale(1);
+      transform: translate3d(-50%, 0, 0);
     }
   }
 
   @keyframes m3PopoverSpringIn {
     from {
       opacity: 0;
-      transform: translate3d(0, 8px, 0) scale(0.95);
+      transform: translate3d(0, 6px, 0);
     }
     to {
       opacity: 1;
-      transform: translate3d(0, 0, 0) scale(1);
+      transform: translate3d(0, 0, 0);
     }
+  }
+
+  /* Atomic Zero-Flash Theme & Palette Switching */
+  html.theme-switching-instant *,
+  html.theme-switching-instant *::before,
+  html.theme-switching-instant *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  /* Eliminate grid cell & card re-mount flashes when editing courses, nudging times, or scrubbing sliders */
+  .exact-grid-cell-course,
+  .exact-grid-cell-slot,
+  .exact-grid-cell-header,
+  .exact-grid-cell-time,
+  .exact-course-card {
+    animation: none !important;
   }
 
   #import-menu-popover:not(.hidden),
   #mobile-export-dropdown:not(.hidden) {
-    animation: m3DropdownSpringIn 0.26s cubic-bezier(0.22, 1.22, 0.36, 1) both;
+    animation: m3DropdownSpringIn 0.18s cubic-bezier(0.2, 0.9, 0.3, 1) both;
   }
 
   #floating-font-style-card:not(.hidden),
@@ -24461,7 +24508,7 @@ body.theme-style-glass .dark #fab-speed-dial-menu {
   #schedule-quick-settings:not(.hidden),
   #canvas-controls-popover:not(.hidden),
   #canvas-ratio-popover:not(.hidden) {
-    animation: m3PopoverSpringIn 0.26s cubic-bezier(0.22, 1.2, 0.36, 1) both;
+    animation: m3PopoverSpringIn 0.18s cubic-bezier(0.2, 0.9, 0.3, 1) both;
   }
 
   /* Wizard step switch smooth micro-fade */

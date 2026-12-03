@@ -1072,12 +1072,19 @@ class SchedullyApp {
         localStorage.setItem('schedully_theme_mode', mode);
       } catch (e) {}
     }
+    // Suppress staggered CSS background/border transitions for 1 frame so theme switch is atomic with zero flashing!
+    document.documentElement.classList.add('theme-switching-instant');
     // Sync UI mode dots
     document.querySelectorAll('.theme-mode-dot').forEach(d => {
       d.classList.toggle('active', d.getAttribute('data-mode') === mode);
     });
     this.applyThemeEngine();
     this.renderAll();
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        document.documentElement.classList.remove('theme-switching-instant');
+      });
+    });
     if (save && typeof this._stagePending === 'function') {
       this._stagePending(true);
     }
@@ -1094,12 +1101,18 @@ class SchedullyApp {
         localStorage.setItem('schedully_theme_palette', paletteKey);
       } catch (e) {}
     }
+    document.documentElement.classList.add('theme-switching-instant');
     // Sync palette dots in UI
     document.querySelectorAll('.palette-dot').forEach(d => {
       d.classList.toggle('active', d.getAttribute('data-palette') === paletteKey);
     });
     this.applyThemeEngine();
     this.renderAll();
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        document.documentElement.classList.remove('theme-switching-instant');
+      });
+    });
     if (save && typeof this._stagePending === 'function') {
       this._stagePending(true);
     }
@@ -2311,7 +2324,9 @@ class SchedullyApp {
       if (timetableContainer) {
         timetableContainer.style.marginTop = `${this.gridYPosVal}px`;
       }
-      this.renderTimetableGrid();
+      if (typeof this.updateMobilePip === 'function') {
+        this.updateMobilePip();
+      }
       if (syncSlider && typeof this.syncLeftFxSlider === 'function') {
         this.syncLeftFxSlider();
       }
@@ -2320,11 +2335,16 @@ class SchedullyApp {
     this.setTimetableOffsetX = (val, syncSlider = true) => {
       const xVal = Math.max(-150, Math.min(150, parseInt(val, 10) || 0));
       this.gridXPosVal = xVal;
+      const gridXPosValEl = document.getElementById('grid-xpos-val');
+      if (gridXPosValEl) gridXPosValEl.value = this.gridXPosVal;
+
       const timetableContainer = document.getElementById('lock-timetable-container');
       if (timetableContainer) {
         timetableContainer.style.marginLeft = `${this.gridXPosVal}px`;
       }
-      this.renderTimetableGrid();
+      if (typeof this.updateMobilePip === 'function') {
+        this.updateMobilePip();
+      }
       if (syncSlider && typeof this.syncLeftFxSlider === 'function') {
         this.syncLeftFxSlider();
       }
@@ -8781,19 +8801,20 @@ class SchedullyApp {
         }
       };
 
-      track.addEventListener('pointerdown', onDragStart, { passive: false });
-      track.addEventListener('mousedown', onDragStart);
-      track.addEventListener('touchstart', onDragStart, { passive: false });
-
-      window.addEventListener('pointermove', onDragMove, { passive: false });
-      window.addEventListener('mousemove', onDragMove);
-      window.addEventListener('touchmove', onDragMove, { passive: false });
-
-      window.addEventListener('pointerup', onDragEnd);
-      window.addEventListener('mouseup', onDragEnd);
-      window.addEventListener('touchend', onDragEnd);
-      window.addEventListener('pointercancel', onDragEnd);
-      window.addEventListener('touchcancel', onDragEnd);
+      if (window.PointerEvent) {
+        track.addEventListener('pointerdown', onDragStart, { passive: false });
+        window.addEventListener('pointermove', onDragMove, { passive: false });
+        window.addEventListener('pointerup', onDragEnd);
+        window.addEventListener('pointercancel', onDragEnd);
+      } else {
+        track.addEventListener('mousedown', onDragStart);
+        track.addEventListener('touchstart', onDragStart, { passive: false });
+        window.addEventListener('mousemove', onDragMove);
+        window.addEventListener('touchmove', onDragMove, { passive: false });
+        window.addEventListener('mouseup', onDragEnd);
+        window.addEventListener('touchend', onDragEnd);
+        window.addEventListener('touchcancel', onDragEnd);
+      }
 
       // Double-click track to reset current active tool
       track.addEventListener('dblclick', (e) => {
@@ -12468,7 +12489,9 @@ class SchedullyApp {
       const sheetModal = document.getElementById('export-ready-sheet-modal');
       const previewImg = document.getElementById('export-ready-preview-img');
       const btnShare = document.getElementById('btn-export-sheet-share');
+      const btnDownload = document.getElementById('btn-export-sheet-download');
       const btnCopy = document.getElementById('btn-export-sheet-copy');
+      const hintEl = document.getElementById('export-ready-hint');
       const secondaryRow = document.getElementById('export-sheet-secondary-row');
       if (!sheetModal || !blob) {
         window.timetableEngine?.downloadBlobDirect?.(blob, filename);
@@ -12492,14 +12515,26 @@ class SchedullyApp {
       const canShareFile = !!(window.timetableEngine?.canNativeFileShare?.(testFile));
       const canCopyImg = !!(navigator.clipboard && typeof window.ClipboardItem !== 'undefined');
 
+      // When native Share/Save to Photos is available (iOS / Android / macOS Safari), feature it as the hero button
+      // with Download File + Copy Image right below; on Desktop without file share, promote Download File to hero!
       if (btnShare) {
         btnShare.classList.toggle('hidden', !canShareFile);
+      }
+      if (btnDownload) {
+        if (!canShareFile) {
+          btnDownload.className = 'export-sheet-primary-btn w-full py-2.5 px-4 rounded-2xl text-xs font-extrabold flex items-center justify-center gap-2 cursor-pointer';
+        } else {
+          btnDownload.className = 'export-sheet-secondary-btn py-2 px-3 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1.5 cursor-pointer';
+        }
+      }
+      if (hintEl) {
+        hintEl.classList.toggle('hidden', !canShareFile);
       }
       if (btnCopy) {
         btnCopy.classList.toggle('hidden', !canCopyImg);
       }
       if (secondaryRow) {
-        secondaryRow.className = canCopyImg ? 'grid grid-cols-2 gap-2' : 'grid grid-cols-1 gap-2';
+        secondaryRow.className = (canShareFile && canCopyImg) ? 'grid grid-cols-2 gap-2' : 'grid grid-cols-1 gap-2';
       }
 
       sheetModal.classList.remove('hidden');
@@ -12557,16 +12592,23 @@ class SchedullyApp {
     const setExportProgress = (percent, title, desc) => {
       const modal = document.getElementById('export-progress-modal');
       const fill = document.getElementById('export-progress-fill');
+      const ringArc = document.getElementById('export-progress-ring-arc');
       const titleEl = document.getElementById('export-progress-title');
       const descEl = document.getElementById('export-progress-desc');
       const percentEl = document.getElementById('export-progress-percent');
+      const clampedPct = Math.min(100, Math.max(5, percent));
       if (modal && modal.classList.contains('hidden')) {
         modal.classList.remove('hidden');
       }
-      if (fill) fill.style.width = `${Math.min(100, Math.max(5, percent))}%`;
-      if (percentEl) percentEl.innerText = `${Math.round(percent)}%`;
+      if (fill) fill.style.width = `${clampedPct}%`;
+      if (ringArc) {
+        const circumference = 144.51; // 2 * PI * 23
+        const dashOffset = circumference - (clampedPct / 100) * circumference;
+        ringArc.style.strokeDashoffset = dashOffset.toFixed(2);
+      }
+      if (percentEl) percentEl.innerText = `${Math.round(clampedPct)}%`;
       if (titleEl && title) titleEl.innerText = title;
-      if (descEl && desc) descEl.innerText = desc;
+      if (descEl !== null && descEl !== undefined && desc !== undefined) descEl.innerText = desc;
     };
 
     const hideExportProgress = () => {
@@ -13119,7 +13161,7 @@ class SchedullyApp {
       }
     };
 
-    this.btnDownloadHD?.addEventListener('click', () => runWallpaperExport({}));
+    this.btnDownloadHD?.addEventListener('click', () => runWallpaperExport({ openShareSheet: true }));
 
     // Save As PDF Button — Pure clean wallpaper PDF export (Mobile & Desktop)
     this.btnSavePdf?.addEventListener('click', async () => {
@@ -13169,18 +13211,6 @@ class SchedullyApp {
     const mobileExportToggle = document.getElementById('btn-mobile-export-toggle');
     const mobileExportDropdown = document.getElementById('mobile-export-dropdown');
     const mobileExportChevron = document.getElementById('mobile-export-chevron');
-    const btnShareWallpaperMobile = document.getElementById('btn-share-wallpaper-mobile');
-
-    // Reveal "Share / Save to Photos" option automatically on iOS / Android / Web Share capable browsers
-    const syncShareOptionVisibility = () => {
-      if (!btnShareWallpaperMobile) return;
-      const env = window.timetableEngine?.getExportEnv?.() || {};
-      const supportsWebShare = typeof navigator.share === 'function';
-      const shouldShow = !!(env.isMobile || env.isIOS || env.isAndroid || supportsWebShare);
-      btnShareWallpaperMobile.classList.toggle('hidden', !shouldShow);
-      btnShareWallpaperMobile.classList.toggle('flex', shouldShow);
-    };
-    syncShareOptionVisibility();
 
     const closeMobileDropdown = () => {
       mobileExportDropdown?.classList.add('hidden');
@@ -13208,12 +13238,8 @@ class SchedullyApp {
       }
     });
 
-    // Proxy mobile buttons — desktop button click handlers
+    // Proxy mobile buttons — unified Download Image opens the Save / Share to Photos sheet directly!
     document.getElementById('btn-download-hd-mobile')?.addEventListener('click', () => {
-      closeMobileDropdown();
-      this.btnDownloadHD?.click();
-    });
-    document.getElementById('btn-share-wallpaper-mobile')?.addEventListener('click', () => {
       closeMobileDropdown();
       runWallpaperExport({ openShareSheet: true });
     });
@@ -15941,7 +15967,8 @@ class SchedullyApp {
       timetableContainer.style.transform = 'none';
       timetableContainer.style.marginTop = `${this.gridYPosVal || 0}px`;
       timetableContainer.style.marginLeft = `${this.gridXPosVal || 0}px`;
-      timetableContainer.style.transition = 'margin-top 0.15s ease, margin-left 0.15s ease, width 0.15s ease, background-color 0.3s ease, border-color 0.3s ease';
+      // Avoid 150ms CSS transitions on width/margin-top/margin-left which lag behind 60fps slider scrubbing and cause rubber-band jitter!
+      timetableContainer.style.transition = 'background-color 0.2s ease, border-color 0.2s ease';
       
       const effectiveTableR = (this.tableCornerStyle === 'sharp') ? 0 : (this.tableCornerRadiusVal !== undefined ? this.tableCornerRadiusVal : 18);
       
@@ -16609,8 +16636,13 @@ class SchedullyApp {
       });
     });
 
-    this.universalTimetableGrid.innerHTML = '';
-    this.universalTimetableGrid.appendChild(gridFragment);
+    // Atomic DOM swap (`replaceChildren`) eliminates the intermediate empty-grid flash caused by `innerHTML = ''`!
+    if (typeof this.universalTimetableGrid.replaceChildren === 'function') {
+      this.universalTimetableGrid.replaceChildren(gridFragment);
+    } else {
+      this.universalTimetableGrid.innerHTML = '';
+      this.universalTimetableGrid.appendChild(gridFragment);
+    }
 
     // Post-DOM Exact Single-Line & Wrapped-Line Auto-Fit Polish:
     // Note: `#main-phone-wrapper` is zoomed via CSS `transform: scale(zoomScale)`, so `getBoundingClientRect().width`
@@ -18453,23 +18485,41 @@ function initGlassSegmentedSliders() {
 
     if (width > 0) {
       thumb.style.opacity = '1';
+      const roundedLeft = Math.round(left * 10) / 10;
+      const roundedWidth = Math.round(width * 10) / 10;
+      // Skip redundant style writes if thumb position & width haven't moved (eliminates ResizeObserver jitter!)
+      if (thumb._lastLeft === roundedLeft && thumb._lastWidth === roundedWidth && !instant) {
+        return;
+      }
+      thumb._lastLeft = roundedLeft;
+      thumb._lastWidth = roundedWidth;
+
       if (instant) {
         thumb.style.transition = 'none';
-        thumb.style.transform = `translateX(${left}px) scale(1, 1)`;
-        thumb.style.width = `${width}px`;
+        thumb.style.transform = `translate3d(${roundedLeft}px, 0, 0)`;
+        thumb.style.width = `${roundedWidth}px`;
         requestAnimationFrame(() => {
           thumb.style.transition = '';
         });
       } else {
-        thumb.style.transition = 'transform 0.32s cubic-bezier(0.175, 0.885, 0.32, 1.275), width 0.26s cubic-bezier(0.25, 1, 0.35, 1)';
-        thumb.style.transform = `translateX(${left}px) scale(1, 1)`;
-        thumb.style.width = `${width}px`;
+        thumb.style.transition = 'transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), width 0.2s cubic-bezier(0.22, 1, 0.36, 1)';
+        thumb.style.transform = `translate3d(${roundedLeft}px, 0, 0)`;
+        thumb.style.width = `${roundedWidth}px`;
       }
     }
   };
 
-  const ro = (typeof ResizeObserver !== 'undefined') ? new ResizeObserver(() => {
-    window.syncGlassSliders();
+  let roSyncRaf = null;
+  const ro = (typeof ResizeObserver !== 'undefined') ? new ResizeObserver((entries) => {
+    if (roSyncRaf) return;
+    roSyncRaf = requestAnimationFrame(() => {
+      roSyncRaf = null;
+      entries.forEach(entry => {
+        if (entry.target && entry.target.offsetWidth > 0) {
+          updateGroupThumb(entry.target, true);
+        }
+      });
+    });
   }) : null;
 
   const setupGroup = (group) => {
@@ -18587,12 +18637,19 @@ function initGlassSegmentedSliders() {
     updateGroupThumb(group, true);
   };
 
-  window.syncGlassSliders = () => {
-    document.querySelectorAll(selector).forEach(group => {
-      if (!group._hasGlassSlider) {
-        setupGroup(group);
-      }
-      updateGroupThumb(group, false);
+  let syncSlidersRaf = null;
+  window.syncGlassSliders = (instant = true) => {
+    if (syncSlidersRaf) cancelAnimationFrame(syncSlidersRaf);
+    syncSlidersRaf = requestAnimationFrame(() => {
+      syncSlidersRaf = null;
+      document.querySelectorAll(selector).forEach(group => {
+        if (!group._hasGlassSlider) {
+          setupGroup(group);
+        }
+        if (group.offsetWidth > 0) {
+          updateGroupThumb(group, instant !== false);
+        }
+      });
     });
   };
 
