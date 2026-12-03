@@ -1676,6 +1676,16 @@ const DICT = {
     '(कस्टम/रैंडम रंगों के लिए बंद करें)', '(개별/랜덤 색상을 쓰려면 끄세요)', '（关闭后可自由设置独立课程颜色）', '（關閉後可自由設定獨立課程顏色）',
     '(Désactivez pour couleurs perso)', '(Desactiva para colores propios)', '(ปิดเพื่อใช้สีที่กำหนดเองหรือสุ่มสี)', '(أوقفها لاستخدام ألوان مخصصة أو عشوائية)'
   ],
+  smartTextFit: [
+    'Smart Text Fit', 'スマート文字フィット', 'Muat Teks Pintar', 'Muat Teks Pintar',
+    'स्मार्ट टेक्स्ट फ़िट', '스마트 텍스트 맞춤', '智能文字自适应', '智慧文字自適應',
+    'Ajustement intelligent', 'Ajuste inteligente', 'จัดข้อความพอดีอัตโนมัติ', 'ملاءمة النص الذكية'
+  ],
+  smartTextFitDesc: [
+    'Auto-wrap & scale long subjects', '長い科目名を自動で改行・縮小', 'Balut & skala teks panjang automatik', 'Bungkus & skala teks panjang otomatis',
+    'लंबे नामों को स्वतः मोड़ें व समायोजित करें', '긴 과목명을 자동 줄바꿈 및 크기 조절', '自动换行并缩放长课程名', '自動換行並縮放長課程名',
+    'Retour à la ligne et taille auto', 'Ajuste y salto de línea automático', 'ตัดบรรทัดและย่อชื่อวิชาที่ยาวอัตโนมัติ', 'التفاف وتصغير تلقائي للأسماء الطويلة'
+  ],
   getStarted: [
     'Get Started', 'はじめる', 'Mula Sekarang', 'Mulai Sekarang',
     'शुरू करें', '시작하기', '立即开始', '立即開始',

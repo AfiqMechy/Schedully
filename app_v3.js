@@ -182,6 +182,9 @@ class SchedullyApp {
     this.globalCourseLecturer = true;
     this.globalCourseGroup = true;
     this.globalAdaptiveColor = true;
+    this.smartTextFit = (localStorage.getItem('schedully_smart_text_fit') !== 'no');
+    this._textMeasureCtx = null;
+    this.deviceSetups = {};
     this.showTable = true;
     this.showLockUI = true;
     this.clockFormat = '12';
@@ -711,9 +714,237 @@ class SchedullyApp {
     this.phoneLockHeader.style.color = contrastFont;
   }
 
+  // ═══ PER-DEVICE INDEPENDENT AUTO-SAVE SETUP ENGINE (Phone / Tablet / Paper / Watch) ═══
+  // Automatically remembers and restores layout, dimensions, offsets, typography scales,
+  // corner roundness, opacity, screen aspect ratio, and zoom for each device independently!
+  getDefaultDeviceSetup(device = 'phone') {
+    const getOptimalPhoneZoom = () => {
+      if (typeof window === 'undefined') return 0.85;
+      if (window.innerWidth <= 640) return 0.95;
+      if (window.innerWidth <= 1280) return 0.85;
+      const availableH = window.innerHeight - 200;
+      return Math.min(0.85, Math.max(0.60, Math.round((availableH / 770) * 20) / 20));
+    };
+    const defaultZoomByDevice = {
+      phone: getOptimalPhoneZoom(),
+      tablet: (typeof window !== 'undefined' && window.innerWidth <= 1024) ? 0.65 : 0.80,
+      paper: (typeof window !== 'undefined' && window.innerWidth <= 1024) ? 0.70 : 0.85,
+      watch: 0.95
+    };
+    return {
+      gridWidthVal: 100,
+      gridHeightVal: device === 'tablet' ? 46 : (device === 'paper' ? 48 : 49),
+      gridXPosVal: 0,
+      gridYPosVal: 0,
+      fontScaleAll: 1.0,
+      fontScaleCards: 1.0,
+      fontScaleHeader: 1.0,
+      fontScaleTitle: 1.0,
+      fontScaleTrademark: 1.0,
+      fontSizeVal: 9,
+      tableCornerStyle: 'rounded',
+      tableCornerRadiusVal: 8,
+      cardCornerStyle: 'rounded',
+      cardCornerRadiusVal: 6,
+      screenRatio: 'auto',
+      zoomScale: defaultZoomByDevice[device] || 0.85,
+      showLockUI: true,
+      showTitle: true,
+      titlePlacement: 'merged',
+      titleCornerRadius: 14,
+      titleGapDistance: 8,
+      titleWidthSize: 100,
+      showTrademark: false,
+      trademarkLayoutMode: 'borderless',
+      trademarkCornerRadius: 14,
+      trademarkGapDistance: 8,
+      trademarkWidthSize: 100,
+      timetableOpacity: 100,
+      timetableOpacityAll: 100,
+      timetableOpacityGrid: 100,
+      timetableOpacityHeader: 100,
+      timetableOpacityCards: 100,
+      timetableOpacityTitle: 100,
+      timetableOpacityTrademark: 100
+    };
+  }
+
+  captureCurrentDeviceSetup(deviceKey = this.activeDevice) {
+    if (!deviceKey) return null;
+    if (!this.deviceSetups || typeof this.deviceSetups !== 'object') {
+      this.deviceSetups = {};
+    }
+    const snap = {
+      gridWidthVal: this.gridWidthVal !== undefined ? Number(this.gridWidthVal) : 100,
+      gridHeightVal: this.gridHeightVal !== undefined ? Number(this.gridHeightVal) : 49,
+      gridXPosVal: this.gridXPosVal !== undefined ? Number(this.gridXPosVal) : 0,
+      gridYPosVal: this.gridYPosVal !== undefined ? Number(this.gridYPosVal) : 0,
+      fontScaleAll: this.fontScaleAll !== undefined ? Number(this.fontScaleAll) : (this.gridFontScale || 1.0),
+      fontScaleCards: this.fontScaleCards !== undefined ? Number(this.fontScaleCards) : (this.fontScaleAll || 1.0),
+      fontScaleHeader: this.fontScaleHeader !== undefined ? Number(this.fontScaleHeader) : (this.fontScaleAll || 1.0),
+      fontScaleTitle: this.fontScaleTitle !== undefined ? Number(this.fontScaleTitle) : (this.fontScaleAll || 1.0),
+      fontScaleTrademark: this.fontScaleTrademark !== undefined ? Number(this.fontScaleTrademark) : (this.fontScaleAll || 1.0),
+      fontSizeVal: this.gridFontSizeVal || this.fontSizeVal || 9,
+      tableCornerStyle: this.tableCornerStyle || 'rounded',
+      tableCornerRadiusVal: this.tableCornerRadiusVal !== undefined ? Number(this.tableCornerRadiusVal) : 8,
+      cardCornerStyle: this.cardCornerStyle || 'rounded',
+      cardCornerRadiusVal: this.cardCornerRadiusVal !== undefined ? Number(this.cardCornerRadiusVal) : 6,
+      screenRatio: this.currentScreenRatio || 'auto',
+      zoomScale: this.zoomScale || 0.85,
+      showLockUI: this.showLockUI !== undefined ? !!this.showLockUI : true,
+      showTitle: this.showTitle !== undefined ? !!this.showTitle : true,
+      titlePlacement: this.titlePlacement || 'merged',
+      titleCornerRadius: this.titleCornerRadius !== undefined ? Number(this.titleCornerRadius) : 14,
+      titleGapDistance: this.titleGapDistance !== undefined ? Number(this.titleGapDistance) : 8,
+      titleWidthSize: this.titleWidthSize !== undefined ? Number(this.titleWidthSize) : 100,
+      showTrademark: !!this.showTrademark,
+      trademarkLayoutMode: this.trademarkLayoutMode || 'borderless',
+      trademarkCornerRadius: this.trademarkCornerRadius !== undefined ? Number(this.trademarkCornerRadius) : 14,
+      trademarkGapDistance: this.trademarkGapDistance !== undefined ? Number(this.trademarkGapDistance) : 8,
+      trademarkWidthSize: this.trademarkWidthSize !== undefined ? Number(this.trademarkWidthSize) : 100,
+      timetableOpacity: this.timetableOpacity !== undefined ? Number(this.timetableOpacity) : 100,
+      timetableOpacityAll: this.timetableOpacityAll !== undefined ? Number(this.timetableOpacityAll) : 100,
+      timetableOpacityGrid: this.timetableOpacityGrid !== undefined ? Number(this.timetableOpacityGrid) : 100,
+      timetableOpacityHeader: this.timetableOpacityHeader !== undefined ? Number(this.timetableOpacityHeader) : 100,
+      timetableOpacityCards: this.timetableOpacityCards !== undefined ? Number(this.timetableOpacityCards) : 100,
+      timetableOpacityTitle: this.timetableOpacityTitle !== undefined ? Number(this.timetableOpacityTitle) : 100,
+      timetableOpacityTrademark: this.timetableOpacityTrademark !== undefined ? Number(this.timetableOpacityTrademark) : 100
+    };
+    this.deviceSetups[deviceKey] = snap;
+    return snap;
+  }
+
+  applyDeviceSetup(deviceKey) {
+    if (!deviceKey) return;
+    if (!this.deviceSetups || typeof this.deviceSetups !== 'object') {
+      this.deviceSetups = {};
+    }
+    const saved = this.deviceSetups[deviceKey];
+    const cfg = saved ? { ...this.getDefaultDeviceSetup(deviceKey), ...saved } : this.getDefaultDeviceSetup(deviceKey);
+    if (!saved) {
+      this.deviceSetups[deviceKey] = { ...cfg };
+    }
+
+    // 1. Dimensions & X/Y Offsets
+    this.gridWidthVal = Number(cfg.gridWidthVal ?? 100);
+    this.gridHeightVal = Number(cfg.gridHeightVal ?? 49);
+    this.gridXPosVal = Number(cfg.gridXPosVal ?? 0);
+    this.gridYPosVal = Number(cfg.gridYPosVal ?? 0);
+    const gwEl = document.getElementById('grid-width-val');
+    const ghEl = document.getElementById('grid-height-val');
+    const gxEl = document.getElementById('grid-xpos-val');
+    const gyEl = document.getElementById('grid-ypos-val');
+    if (gwEl) gwEl.value = this.gridWidthVal;
+    if (ghEl) ghEl.value = this.gridHeightVal;
+    if (gxEl) gxEl.value = this.gridXPosVal;
+    if (gyEl) gyEl.value = this.gridYPosVal;
+    const timetableContainer = document.getElementById('lock-timetable-container');
+    if (timetableContainer) {
+      timetableContainer.style.width = `${this.gridWidthVal}%`;
+      timetableContainer.style.marginLeft = `${this.gridXPosVal}px`;
+      timetableContainer.style.marginTop = `${this.gridYPosVal}px`;
+    }
+
+    // 2. Font Scales
+    this.fontScaleAll = Number(cfg.fontScaleAll ?? 1.0);
+    this.gridFontScale = this.fontScaleAll;
+    this.fontScaleCards = Number(cfg.fontScaleCards ?? this.fontScaleAll);
+    this.fontScaleHeader = Number(cfg.fontScaleHeader ?? this.fontScaleAll);
+    this.fontScaleTitle = Number(cfg.fontScaleTitle ?? this.fontScaleAll);
+    this.fontScaleTrademark = Number(cfg.fontScaleTrademark ?? this.fontScaleAll);
+    this.gridFontSizeVal = Number(cfg.fontSizeVal ?? (Math.round(9 * this.fontScaleAll * 10) / 10));
+    this.fontSizeVal = this.gridFontSizeVal;
+
+    // 3. Corner Roundness
+    this.tableCornerStyle = cfg.tableCornerStyle || 'rounded';
+    this.tableCornerRadiusVal = Number(cfg.tableCornerRadiusVal ?? 8);
+    this.cardCornerStyle = cfg.cardCornerStyle || 'rounded';
+    this.cardCornerRadiusVal = Number(cfg.cardCornerRadiusVal ?? 6);
+    document.querySelectorAll('#toggle-table-corners .pill-btn').forEach(b => {
+      b.classList.toggle('active', b.getAttribute('data-val') === this.tableCornerStyle);
+    });
+    document.querySelectorAll('#toggle-card-corners .pill-btn').forEach(b => {
+      b.classList.toggle('active', b.getAttribute('data-val') === this.cardCornerStyle);
+    });
+    if (typeof this._applyTableRadius === 'function') {
+      this._applyTableRadius(this.tableCornerRadiusVal);
+    }
+
+    // 4. Screen Aspect Ratio & Zoom
+    this.currentScreenRatio = cfg.screenRatio || 'auto';
+    try { localStorage.setItem('schedully_screen_ratio', this.currentScreenRatio); } catch (_) {}
+    if (!isNaN(parseFloat(cfg.zoomScale))) {
+      this.zoomScale = Math.max(0.4, Math.min(1.5, parseFloat(cfg.zoomScale)));
+      try { localStorage.setItem('schedully_zoom_scale', String(this.zoomScale)); } catch (_) {}
+    }
+
+    // 5. Title & Trademark Geometry / Visibility
+    if (cfg.titlePlacement) this.titlePlacement = cfg.titlePlacement;
+    if (cfg.titleCornerRadius !== undefined) this.titleCornerRadius = Number(cfg.titleCornerRadius);
+    if (cfg.titleGapDistance !== undefined) this.titleGapDistance = Number(cfg.titleGapDistance);
+    if (cfg.titleWidthSize !== undefined) this.titleWidthSize = Number(cfg.titleWidthSize);
+    if (cfg.showTitle !== undefined && typeof this.setTitleVisibility === 'function') {
+      this.setTitleVisibility(!!cfg.showTitle, false);
+    }
+    if (cfg.trademarkLayoutMode) this.trademarkLayoutMode = cfg.trademarkLayoutMode;
+    if (cfg.trademarkCornerRadius !== undefined) this.trademarkCornerRadius = Number(cfg.trademarkCornerRadius);
+    if (cfg.trademarkGapDistance !== undefined) this.trademarkGapDistance = Number(cfg.trademarkGapDistance);
+    if (cfg.trademarkWidthSize !== undefined) this.trademarkWidthSize = Number(cfg.trademarkWidthSize);
+    if (cfg.showTrademark !== undefined && typeof this.setTrademarkVisibility === 'function') {
+      this.setTrademarkVisibility(!!cfg.showTrademark, false);
+    }
+
+    // 6. Scoped Timetable Opacities
+    if (cfg.timetableOpacityAll !== undefined && typeof this.setTimetableOpacityAll === 'function') {
+      this.setTimetableOpacityAll(Number(cfg.timetableOpacityAll), false);
+    }
+    if (cfg.timetableOpacityGrid !== undefined && typeof this.setTimetableOpacityGrid === 'function') {
+      this.setTimetableOpacityGrid(Number(cfg.timetableOpacityGrid), false);
+    }
+    if (cfg.timetableOpacityHeader !== undefined && typeof this.setTimetableOpacityHeader === 'function') {
+      this.setTimetableOpacityHeader(Number(cfg.timetableOpacityHeader), false);
+    }
+    if (cfg.timetableOpacityCards !== undefined && typeof this.setTimetableOpacityCards === 'function') {
+      this.setTimetableOpacityCards(Number(cfg.timetableOpacityCards), false);
+    }
+    if (cfg.timetableOpacityTitle !== undefined && typeof this.setTimetableOpacityTitle === 'function') {
+      this.setTimetableOpacityTitle(Number(cfg.timetableOpacityTitle), false);
+    }
+    if (cfg.timetableOpacityTrademark !== undefined && typeof this.setTimetableOpacityTrademark === 'function') {
+      this.setTimetableOpacityTrademark(Number(cfg.timetableOpacityTrademark), false);
+    }
+
+    // 7. Lock UI visibility
+    if (cfg.showLockUI !== undefined) {
+      this.showLockUI = !!cfg.showLockUI;
+      document.querySelectorAll('#toggle-lock-ui .pill-btn').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('data-val') === (this.showLockUI ? 'yes' : 'no'));
+      });
+      const header = document.getElementById('phone-lock-header');
+      if (header && deviceKey !== 'paper') {
+        header.classList.toggle('hide-lock-ui', !this.showLockUI);
+        header.style.visibility = this.showLockUI ? 'visible' : 'hidden';
+        header.style.opacity = this.showLockUI ? '1' : '0';
+      }
+    }
+  }
+
   switchDevice(device, save = true) {
     if (!device) return;
+    const prevDevice = this.activeDevice;
+    const isDeviceChanging = !!(prevDevice && prevDevice !== device);
+
+    // 1. Auto-save the outgoing device's exact layout setup BEFORE switching!
+    if (isDeviceChanging && this._hasHydratedInitialPreset) {
+      this.captureCurrentDeviceSetup(prevDevice);
+    }
+
     this.activeDevice = device;
+
+    // 2. Restore the target device's independent setup (or clean device-tailored defaults on first visit)
+    if (isDeviceChanging && this._hasHydratedInitialPreset) {
+      this.applyDeviceSetup(device);
+    }
 
     document.querySelectorAll('#device-type-toggles [data-device]').forEach(b => {
       b.classList.toggle('active', b.getAttribute('data-device') === device);
@@ -802,7 +1033,25 @@ class SchedullyApp {
       window.applyZoom(false);
     }
 
+    // Sync side sliders, precision steppers, and floating title/trademark pills to reflect restored device setup!
+    if (typeof this.syncLeftFxSlider === 'function') {
+      this.syncLeftFxSlider(false);
+    }
+    if (typeof this.syncRightSlider === 'function') {
+      this.syncRightSlider(false);
+    }
+    if (typeof this.syncFloatingEditorUI === 'function') {
+      this.syncFloatingEditorUI();
+    }
+    if (typeof this.syncTitleBarModeUI === 'function') {
+      this.syncTitleBarModeUI();
+    }
+    document.querySelectorAll('#screen-ratio-toggles .ratio-card-btn').forEach(b => {
+      b.classList.toggle('active', b.getAttribute('data-ratio') === (this.currentScreenRatio || 'auto'));
+    });
+
     if (save) {
+      this.captureCurrentDeviceSetup(device);
       try {
         localStorage.setItem('schedully_active_device', device);
       } catch (e) {}
@@ -2191,34 +2440,39 @@ class SchedullyApp {
           if (btnRoundSub) btnRoundSub.innerText = '1:1';
         }
       } else if (isTablet) {
-        // 🖥️ TABLET MODE RATIOS (iPad 4:3, Android Tablet 16:10 / 3:2, Widescreen 16:9)
-        let targetTabletW = 920;
-        let targetTabletH = 690; // Default iPad 4:3
+        // 🖥️ TABLET MODE RATIOS: Size outer chassis so INNER screen (`clientWidth` × `clientHeight`, inside 22px bezel)
+        // matches the selected ratio 1:1 (4:3, 16:10, 16:9, or Auto)!
+        const tabBorderX = 44; // 22px left + 22px right bezel
+        const tabBorderY = 44; // 22px top + 22px bottom bezel
+        const innerTabletW = 876; // 920px outer - 44px bezel
+        let innerTabletH = 657; // Exact 4:3 inner screen (876 * 3 / 4 = 657)
         let badgeLabel = 'iPad (4:3)';
 
         if (ratio === 'auto') {
           if (devScreen && devScreen.aspect <= 1.45) {
-            targetTabletH = Math.round(920 / devScreen.aspect);
+            innerTabletH = Math.round(innerTabletW / devScreen.aspect);
             badgeLabel = `${_t('auto', 'Auto')} (${devScreen.ratioFormatted})`;
           } else if (this.wallpaperAspect && this.wallpaperAspect >= 0.5 && this.wallpaperAspect <= 0.85) {
-            targetTabletH = Math.round(920 * this.wallpaperAspect);
-            targetTabletH = Math.max(518, Math.min(690, targetTabletH));
+            innerTabletH = Math.round(innerTabletW * this.wallpaperAspect);
+            innerTabletH = Math.max(493, Math.min(657, innerTabletH));
             badgeLabel = `${_t('auto', 'Auto')} (${(16 / (1 / this.wallpaperAspect)).toFixed(1)}:10)`;
           } else {
-            targetTabletH = 690;
+            innerTabletH = 657; // Exact 4:3 inner screen
             badgeLabel = `${_t('auto', 'Auto')} (4:3)`;
           }
         } else if (ratio === 'android' || ratio === 'xiaomi') {
-          targetTabletH = 575; // 16:10 ratio for Xiaomi Pad / Galaxy Tab
+          innerTabletH = 548; // Exact 16:10 inner screen (876 * 10 / 16 = 547.5)
           badgeLabel = 'Android Tab (16:10)';
         } else if (ratio === 'ios' || ratio === 'iphone') {
-          targetTabletH = 690; // 4:3 ratio for iPad Pro / iPad Air
+          innerTabletH = 657; // Exact 4:3 inner screen (876 * 3 / 4 = 657)
           badgeLabel = 'iPad (4:3)';
         } else if (ratio === 'standard') {
-          targetTabletH = 518; // 16:9 widescreen
+          innerTabletH = 493; // Exact 16:9 inner screen (876 * 9 / 16 = 492.75)
           badgeLabel = _t('widescreen169', '16:9 Widescreen');
         }
 
+        const targetTabletW = innerTabletW + tabBorderX;
+        const targetTabletH = innerTabletH + tabBorderY;
         document.documentElement.style.setProperty('--tablet-canvas-width', `${targetTabletW}px`);
         document.documentElement.style.setProperty('--tablet-canvas-height', `${targetTabletH}px`);
         if (badge) badge.innerText = badgeLabel;
@@ -2243,32 +2497,38 @@ class SchedullyApp {
           if (btnStd) btnStd.innerText = '16:9';
         }
       } else {
-        // 📱 SMARTPHONE MODE RATIOS (Sleek Authentic Phone Chassis Preview)
-        let targetHeight = 770; // Authentic sleek smartphone proportion
+        // 📱 SMARTPHONE MODE RATIOS: Size outer chassis (`border-box`) so INNER screen (`clientWidth` = 360px, inside 10px bezel)
+        // matches the selected aspect ratio 1:1 (20:9 -> 360×800, 19.5:9 -> 360×780, 18:9 -> 360×720)!
+        // This guarantees exporting the inner screen produces the exact mathematical ratio with ZERO extra bezel margins!
+        const phoneBorderX = 20; // 10px left + 10px right bezel
+        const phoneBorderY = 20; // 10px top + 10px bottom bezel
+        const innerPhoneW = 360; // 380px outer - 20px bezel
+        let innerPhoneH = 800; // Default 20:9 inner screen (360 * 20 / 9 = 800)
         let badgeLabel = _t('autoMatch', 'Auto (Match)');
 
         if (ratio === 'auto') {
           if (devScreen && devScreen.aspect > 1.4) {
-            targetHeight = Math.round(380 * devScreen.aspect);
+            innerPhoneH = Math.round(innerPhoneW * devScreen.aspect);
             badgeLabel = devScreen.ratioFormatted ? `${_t('auto', 'Auto')} (${devScreen.ratioFormatted})` : _t('autoMatch', 'Auto (Match)');
           } else if (this.wallpaperAspect && this.wallpaperAspect > 1.2) {
-            targetHeight = Math.round(380 * this.wallpaperAspect);
+            innerPhoneH = Math.round(innerPhoneW * this.wallpaperAspect);
             badgeLabel = `${_t('auto', 'Auto')} (${(this.wallpaperAspect * 9).toFixed(1)}:9)`;
           } else {
-            targetHeight = 844; // Exact 20:9
+            innerPhoneH = 800; // Exact 20:9 inner screen (360 × 800)
             badgeLabel = `${_t('auto', 'Auto')} (20:9)`;
           }
         } else if (ratio === 'android' || ratio === 'xiaomi') {
-          targetHeight = 844; // Exact 20:9 flagship chassis preview
+          innerPhoneH = 800; // Exact 20:9 inner screen (360 × 800)
           badgeLabel = 'Android (20:9)';
         } else if (ratio === 'ios' || ratio === 'iphone') {
-          targetHeight = 823; // Exact 19.5:9 iPhone chassis preview
+          innerPhoneH = 780; // Exact 19.5:9 inner screen (360 × 780)
           badgeLabel = 'iOS (19.5:9)';
         } else if (ratio === 'standard') {
-          targetHeight = 760; // Exact 18:9 Classic chassis preview
+          innerPhoneH = 720; // Exact 18:9 Classic inner screen (360 × 720)
           badgeLabel = `18:9 ${_t('classic', 'Classic')}`;
         }
 
+        const targetHeight = innerPhoneH + phoneBorderY;
         document.documentElement.style.setProperty('--phone-canvas-height', `${targetHeight}px`);
         if (badge) badge.innerText = badgeLabel;
 
@@ -5379,7 +5639,7 @@ class SchedullyApp {
         '#toggle-table-corners .pill-btn, #toggle-card-corners .pill-btn, #toggle-clock-type .pill-btn, ' +
         '#toggle-floating-clock-type .pill-btn, #toggle-axis-mode .pill-btn, #toggle-grid-borders .pill-btn, #toggle-font-shadow .pill-btn, ' +
         '#toggle-quick-time .pill-btn, #toggle-quick-type .pill-btn, #toggle-quick-room .pill-btn, ' +
-        '#toggle-quick-lecturer .pill-btn, #toggle-quick-group .pill-btn, #toggle-quick-adaptive .pill-btn, ' +
+        '#toggle-quick-lecturer .pill-btn, #toggle-quick-group .pill-btn, #toggle-quick-adaptive .pill-btn, #toggle-quick-smart-fit .pill-btn, ' +
         '#btn-randomize-theme, #btn-randomize-course-colors, #btn-randomize-schedule, ' +
         '#btn-placement-merged, #btn-placement-separated, #btn-placement-title-merged, #btn-placement-title-separated, ' +
         '#btn-placement-trademark-borderless, #btn-placement-trademark-border, ' +
@@ -5959,6 +6219,23 @@ class SchedullyApp {
         document.querySelectorAll('#toggle-quick-adaptive .pill-btn').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         this.globalAdaptiveColor = (btn.getAttribute('data-val') === 'yes');
+        this.renderTimetableGrid();
+        if (this.activeDevice === 'watch') this.renderWatchGlance();
+        this._stagePending();
+        window.syncGlassSliders?.();
+      });
+    });
+
+    // Quick Setting: Smart Text Fit (Multi-line Wrap + Auto-Fit Scaling) Toggle
+    document.querySelectorAll('#toggle-quick-smart-fit .pill-btn').forEach(b => {
+      b.classList.toggle('active', b.getAttribute('data-val') === (this.smartTextFit !== false ? 'yes' : 'no'));
+    });
+    document.querySelectorAll('#toggle-quick-smart-fit .pill-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#toggle-quick-smart-fit .pill-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        this.smartTextFit = (btn.getAttribute('data-val') === 'yes');
+        try { localStorage.setItem('schedully_smart_text_fit', this.smartTextFit ? 'yes' : 'no'); } catch (_) {}
         this.renderTimetableGrid();
         if (this.activeDevice === 'watch') this.renderWatchGlance();
         this._stagePending();
@@ -6805,18 +7082,21 @@ class SchedullyApp {
       const clientH = scrollArea.clientHeight;
 
       const dims = getBaseModelDimensions();
-      const visualW = dims.width * scale;
-      const visualH = dims.height * scale;
+      // Snap footprint container to integer pixels so CSS Grid centering (`place-items: safe center`)
+      // NEVER places #main-phone-wrapper on a 0.25px / 0.5px subpixel coordinate (which blurs antialiased glyphs)!
+      const visualW = Math.round(dims.width * scale);
+      const visualH = Math.round(dims.height * scale);
 
-      // Scaler footprint container defines exact scaled boundary for grid centering & panning
+      // Scaler footprint container defines exact integer boundary for grid centering & panning
       scalerContainer.style.transition = 'none';
-      scalerContainer.style.width = `${visualW.toFixed(2)}px`;
-      scalerContainer.style.height = `${visualH.toFixed(2)}px`;
+      scalerContainer.style.width = `${visualW}px`;
+      scalerContainer.style.height = `${visualH}px`;
       scalerContainer.style.margin = '0 auto';
       scalerContainer.style.display = 'block';
       scalerContainer.style.position = 'relative';
 
-      // Pure hardware-accelerated matrix transformation
+      // Pure 2D scale transformation (NO `translateZ(0)` at rest! `translateZ(0)` forces Chrome/Safari to cache
+      // a 1x bitmap texture and stretch/minify it instead of re-rasterizing crisp vector text at the target zoom!)
       wrapper.style.transition = 'none';
       wrapper.style.width = `${dims.width}px`;
       wrapper.style.height = `${dims.height}px`;
@@ -6824,7 +7104,7 @@ class SchedullyApp {
       wrapper.style.top = '0';
       wrapper.style.left = '0';
       wrapper.style.transformOrigin = '0 0';
-      wrapper.style.transform = `scale(${scale.toFixed(4)}) translateZ(0)`;
+      wrapper.style.transform = Math.abs(scale - 1) < 0.001 ? 'none' : `scale(${Number(scale.toFixed(4))})`;
       wrapper.style.flexShrink = '0';
 
       const phoneCanvas = document.getElementById('phone-canvas');
@@ -6904,6 +7184,24 @@ class SchedullyApp {
       }
     };
 
+    let zoomCrispSettleTimer = null;
+    const markZoomingActive = (active) => {
+      const wrapper = document.getElementById('main-phone-wrapper');
+      if (!wrapper) return;
+      if (zoomCrispSettleTimer) {
+        clearTimeout(zoomCrispSettleTimer);
+        zoomCrispSettleTimer = null;
+      }
+      if (active) {
+        wrapper.classList.add('is-zooming-active');
+      } else {
+        // Release GPU raster bitmap layer 80ms after zoom settles -> forces instant vector glyph re-rasterization!
+        zoomCrispSettleTimer = setTimeout(() => {
+          wrapper.classList.remove('is-zooming-active');
+        }, 80);
+      }
+    };
+
     const startZoomPhysics = (immediate = false, focalPoint = null) => {
       if (focalPoint) currentZoomFocal = focalPoint;
 
@@ -6915,11 +7213,13 @@ class SchedullyApp {
         renderedZoom = targetZoom;
         this.zoomScale = targetZoom;
         renderZoomFrame(renderedZoom, currentZoomFocal);
+        markZoomingActive(false);
         try { localStorage.setItem('schedully_zoom_scale', String(targetZoom)); } catch (e) {}
         currentZoomFocal = null;
         return;
       }
 
+      markZoomingActive(true);
       if (zoomRaf) return; // Physics loop is already active
 
       let lastTime = performance.now();
@@ -6930,13 +7230,14 @@ class SchedullyApp {
 
         const diff = targetZoom - renderedZoom;
 
-        // Threshold check for clean finish
+        // Threshold check for clean finish -> snap cleanly & trigger vector text re-rasterization
         if (Math.abs(diff) < 0.0008) {
           renderedZoom = targetZoom;
           this.zoomScale = targetZoom;
           renderZoomFrame(renderedZoom, currentZoomFocal);
           zoomRaf = null;
           currentZoomFocal = null;
+          markZoomingActive(false);
           try { localStorage.setItem('schedully_zoom_scale', String(targetZoom)); } catch (e) {}
           return;
         }
@@ -12297,54 +12598,49 @@ class SchedullyApp {
       await new Promise(r => setTimeout(r, 200));
       setExportProgress(35, titleText, _t('exportBuildCanvas', 'Building high-resolution staging canvas...'));
 
-      // Sample live canvas dimensions directly to guarantee 100% preview match
-      let nativeW = originalCanvas.offsetWidth || 380;
-      let nativeH = originalCanvas.offsetHeight || 844;
+      // Sample EXACT live INNER screen dimensions (`clientWidth` × `clientHeight`, EXCLUDING black hardware bezels!)
+      // Previously, export added `borderWidth` into `padding` AND sized by `offsetWidth`, inflating margins by 20px–44px!
+      // Using `clientWidth` × `clientHeight` with pure inner padding guarantees:
+      //   1. Exact 1:1 inner screen margins (zero extra spaciousness!)
+      //   2. Exact 1:1 card/column pixel widths (zero premature "..." truncation!)
+      //   3. Exact mathematical aspect ratio (e.g. 20:9 -> 360×800 -> 1080×2400, 19.5:9 -> 360×780 -> 1080×2340, 18:9 -> 360×720 -> 1080×2160)
       const ratio = this.currentScreenRatio || 'auto';
       const isWatch = originalCanvas.classList.contains('canvas-watch');
       const isTablet = originalCanvas.classList.contains('canvas-tablet');
       const isPaper = originalCanvas.classList.contains('canvas-paper');
 
+      let nativeW = originalCanvas.clientWidth || 360;
+      let nativeH = originalCanvas.clientHeight || 800;
+
       if (isTablet) {
         if (ratio === 'ios' || ratio === 'iphone') {
-          nativeW = 920; nativeH = 690; // Exact 4:3 (iPad Pro / Air)
+          nativeW = 876; nativeH = 657; // Exact 4:3 inner screen
         } else if (ratio === 'android' || ratio === 'xiaomi') {
-          nativeW = 920; nativeH = 575; // Exact 16:10 (Xiaomi Pad / Galaxy Tab)
+          nativeW = 876; nativeH = 548; // Exact 16:10 inner screen
         } else if (ratio === 'standard') {
-          nativeW = 920; nativeH = 518; // Exact 16:9 Widescreen
+          nativeW = 876; nativeH = 493; // Exact 16:9 inner screen
         } else {
-          nativeW = originalCanvas.offsetWidth || 920;
-          nativeH = originalCanvas.offsetHeight || 690;
+          nativeW = originalCanvas.clientWidth || 876;
+          nativeH = originalCanvas.clientHeight || 657;
         }
       } else if (isWatch) {
-        // Match exact live CSS dimensions in styles.css (lines 5021-5115) for 1:1 Watch export fidelity
-        if (originalCanvas.classList.contains('watch-shape-band') || ratio === 'android' || ratio === 'band') {
-          nativeW = originalCanvas.offsetWidth || 220;
-          nativeH = originalCanvas.offsetHeight || 418;
-        } else if (originalCanvas.classList.contains('watch-shape-capsule') || ratio === 'ios' || ratio === 'capsule') {
-          nativeW = originalCanvas.offsetWidth || 195;
-          nativeH = originalCanvas.offsetHeight || 440;
-        } else if (originalCanvas.classList.contains('watch-shape-round') || ratio === 'standard' || ratio === 'round') {
-          nativeW = originalCanvas.offsetWidth || 340;
-          nativeH = originalCanvas.offsetHeight || 340;
-        } else {
-          nativeW = originalCanvas.offsetWidth || 320;
-          nativeH = originalCanvas.offsetHeight || 390;
-        }
+        // Exact inner watch display area (excluding watch case bezel)
+        nativeW = originalCanvas.clientWidth || 300;
+        nativeH = originalCanvas.clientHeight || 370;
       } else if (isPaper) {
-        nativeW = 720;
-        nativeH = Math.max(480, originalCanvas.scrollHeight || 480);
+        nativeW = originalCanvas.clientWidth || 720;
+        nativeH = Math.max(480, originalCanvas.scrollHeight || originalCanvas.clientHeight || 480);
       } else {
-        // PHONE MODE: Mathematical 1:1 Aspect Ratio Export Engine
+        // PHONE MODE: Exact inner screen dimensions matching preview `clientWidth` × `clientHeight` 1:1
         if (ratio === 'android' || ratio === 'xiaomi') {
-          nativeW = 380; nativeH = 844; // Exact 20:9
+          nativeW = 360; nativeH = 800; // Exact 20:9 (3x -> 1080 × 2400)
         } else if (ratio === 'ios' || ratio === 'iphone') {
-          nativeW = 380; nativeH = 823; // Exact 19.5:9
+          nativeW = 360; nativeH = 780; // Exact 19.5:9 (3x -> 1080 × 2340)
         } else if (ratio === 'standard') {
-          nativeW = 380; nativeH = 760; // Exact 18:9
+          nativeW = 360; nativeH = 720; // Exact 18:9 (3x -> 1080 × 2160)
         } else {
-          nativeW = originalCanvas.offsetWidth || 380;
-          nativeH = originalCanvas.offsetHeight || 844;
+          nativeW = originalCanvas.clientWidth || 360;
+          nativeH = originalCanvas.clientHeight || 800;
         }
       }
 
@@ -12374,9 +12670,12 @@ class SchedullyApp {
         const val = liveRootCS.getPropertyValue(v).trim();
         if (val) cssVarSnapshot[v] = val;
       });
-      // Resolve exact timetable font string (strip quotes from CSS value)
-      const resolvedFont = (cssVarSnapshot['--timetable-font-family'] || cssVarSnapshot['--font-sans'] || '')
-        .replace(/["']/g, '').trim()
+      // Resolve exact timetable font family stack (KEEP quotes around multi-word fonts like 'Plus Jakarta Sans'!)
+      const liveFirstText = originalCanvas.querySelector('.exact-card-code, .exact-grid-cell-header, #lock-title-text');
+      const resolvedFont = (liveFirstText && window.getComputedStyle(liveFirstText).fontFamily)
+        || (liveGrid && window.getComputedStyle(liveGrid).fontFamily)
+        || cssVarSnapshot['--timetable-font-family']
+        || cssVarSnapshot['--font-sans']
         || window.getComputedStyle(originalCanvas).fontFamily
         || 'sans-serif';
       // Capture live grid column template to reproduce it 1:1 in the export
@@ -12403,12 +12702,19 @@ class SchedullyApp {
 
 
       const cs = window.getComputedStyle(originalCanvas);
-      const padTop = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.borderTopWidth) || 0);
-      const padBottom = (parseFloat(cs.paddingBottom) || 0) + (parseFloat(cs.borderBottomWidth) || 0);
-      const padLeft = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.borderLeftWidth) || 0);
-      const padRight = (parseFloat(cs.paddingRight) || 0) + (parseFloat(cs.borderRightWidth) || 0);
+      // Use ONLY inner screen padding (NEVER add hardware bezel borderWidth!) so exported margins match the screen inside the bezel 1:1!
+      const padTop = parseFloat(cs.paddingTop) || 0;
+      const padBottom = parseFloat(cs.paddingBottom) || 0;
+      const padLeft = parseFloat(cs.paddingLeft) || 0;
+      const padRight = parseFloat(cs.paddingRight) || 0;
+      // Measure exact Y-offset of #lock-timetable-container inside the live inner screen (accounts cleanly for hidden Dynamic Island + Clock)
+      const liveHeader = originalCanvas.querySelector('#phone-lock-header');
+      const liveCamDot = originalCanvas.querySelector('.phone-camera-dot');
+      const liveCamSpace = (liveCamDot && !isWatch && !isTablet && !isPaper)
+        ? ((liveCamDot.offsetHeight || 0) + (parseFloat(window.getComputedStyle(liveCamDot).marginTop) || 0) + (parseFloat(window.getComputedStyle(liveCamDot).marginBottom) || 0))
+        : 0;
 
-      // Remove device chassis border radius so exported wallpaper is a clean 100% full rectangle
+      // Remove device chassis border & radius so exported wallpaper is the exact inner screen rectangle
       clone.style.setProperty('border', 'none', 'important');
       clone.style.setProperty('border-width', '0px', 'important');
       clone.style.setProperty('border-radius', '0px', 'important');
@@ -12418,12 +12724,13 @@ class SchedullyApp {
       clone.style.setProperty('padding', `${padTop}px ${padRight}px ${padBottom}px ${padLeft}px`, 'important');
       clone.style.setProperty('overflow', 'hidden', 'important');
 
-      // Force clone to full native dimensions (overriding any mobile responsive screen squishing)
+      // Force clone to exact inner screen dimensions (overriding `.m3-phone-canvas.canvas-phone { width: 380px !important }`)
       clone.style.setProperty('width', `${nativeW}px`, 'important');
       clone.style.setProperty('min-width', `${nativeW}px`, 'important');
       clone.style.setProperty('max-width', `${nativeW}px`, 'important');
       clone.style.setProperty('height', `${nativeH}px`, 'important');
       clone.style.setProperty('min-height', `${nativeH}px`, 'important');
+      clone.style.setProperty('max-height', `${nativeH}px`, 'important');
 
       // Bake all snapshotted CSS variables directly onto the clone root element
       // so html2canvas never needs to cascade through a detached document shadow
@@ -12464,22 +12771,51 @@ class SchedullyApp {
         cloneGrid.style.setProperty('grid-template-columns', liveGridCols, 'important');
       }
 
-      // Apply resolved font-family directly onto every text element (including Watch Glance cards)
-      clone.querySelectorAll(
+      // Snapshot live computed typography & truncation state per text element so export NEVER adds "..." when preview had none!
+      const textSelector =
         '.exact-card-code, .exact-card-type, .exact-card-room, .exact-card-lecturer,' +
         '.exact-card-group, .exact-card-time, .exact-grid-cell-header, .exact-grid-cell-time,' +
         '.exact-grid-cell-time span, .lock-grid-title-bar, #lock-title-text, #lock-trademark-text,' +
-        '.watch-card-title, .watch-card-time-num, .watch-venue-badge, .watch-type-badge, .watch-submeta-item'
-      ).forEach(el => {
+        '.watch-card-title, .watch-card-time-num, .watch-venue-badge, .watch-type-badge, .watch-submeta-item';
+      const liveTextNodes = originalCanvas.querySelectorAll(textSelector);
+      const cloneTextNodes = clone.querySelectorAll(textSelector);
+
+      cloneTextNodes.forEach((el, idx) => {
+        const liveEl = liveTextNodes[idx];
+        const liveCS = liveEl ? window.getComputedStyle(liveEl) : null;
+        const isMultiLineWrap = liveCS && liveCS.whiteSpace === 'normal';
+        const wasTruncatedInPreview = (!isMultiLineWrap && liveEl)
+          ? ((liveEl.scrollWidth - liveEl.clientWidth) > 1.5)
+          : false;
+
         el.style.setProperty('font-family', resolvedFont, 'important');
+        if (liveCS) {
+          el.style.setProperty('font-weight', liveCS.fontWeight, 'important');
+          el.style.setProperty('font-size', liveCS.fontSize, 'important');
+          el.style.setProperty('letter-spacing', liveCS.letterSpacing, 'important');
+          el.style.setProperty('line-height', liveCS.lineHeight, 'important');
+          el.style.setProperty('white-space', liveCS.whiteSpace, 'important');
+          el.style.setProperty('word-break', liveCS.wordBreak, 'important');
+          el.style.setProperty('overflow-wrap', liveCS.overflowWrap, 'important');
+        }
+        el.dataset.wasTruncated = wasTruncatedInPreview ? '1' : '0';
+        el.dataset.isMultiLineWrap = isMultiLineWrap ? '1' : '0';
+        if (!wasTruncatedInPreview) {
+          // Preview showed the FULL subject/detail without "..."! Prevent html2canvas glyph-width inflation from inserting fake "..." or clipping rightmost 1px!
+          el.style.setProperty('text-overflow', 'clip', 'important');
+          el.style.setProperty('overflow', 'visible', 'important');
+        }
       });
 
-      // On Phone/Tablet lockscreens, hide clock/date widget (since the real OS lockscreen draws its own clock),
-      // while on Smartwatch Glance faces keep the watch header visible and hide interactive day/page pills!
+      // On Phone/Tablet lockscreens, hide clock/date widget while preserving exact vertical screen position (including Dynamic Island offset)
       const lockHeader = clone.querySelector('#phone-lock-header');
       if (lockHeader && !isWatch) {
         lockHeader.style.setProperty('visibility', 'hidden', 'important');
         lockHeader.style.setProperty('opacity', '0', 'important');
+        if (liveCamSpace > 0 && liveHeader) {
+          const origHeaderTop = parseFloat(window.getComputedStyle(liveHeader).marginTop) || 0;
+          lockHeader.style.setProperty('margin-top', `${origHeaderTop + liveCamSpace}px`, 'important');
+        }
       }
       if (isWatch) {
         clone.querySelectorAll('#watch-nav-bar, #watch-day-selector, #watch-page-selector').forEach(el => {
@@ -12614,22 +12950,33 @@ class SchedullyApp {
               const c = clonedDoc.querySelector('#phone-canvas');
               if (c) {
                 c.style.setProperty('transform', 'none', 'important');
+                c.style.setProperty('border', 'none', 'important');
+                c.style.setProperty('border-width', '0px', 'important');
                 c.style.setProperty('border-radius', '0px', 'important');
+                c.style.setProperty('width', `${nativeW}px`, 'important');
+                c.style.setProperty('min-width', `${nativeW}px`, 'important');
+                c.style.setProperty('max-width', `${nativeW}px`, 'important');
+                c.style.setProperty('height', `${nativeH}px`, 'important');
+                c.style.setProperty('min-height', `${nativeH}px`, 'important');
+                c.style.setProperty('max-height', `${nativeH}px`, 'important');
+                c.style.setProperty('padding', `${padTop}px ${padRight}px ${padBottom}px ${padLeft}px`, 'important');
                 Object.entries(cssVarSnapshot).forEach(([k, v]) => c.style.setProperty(k, v, 'important'));
               }
 
-              // 3. Bake resolved font-family and glyph rendering onto all text elements
+              // 3. Preserve exact live font-weight, letter-spacing & truncation fidelity (NEVER reset letter-spacing to 'normal'!)
               clonedDoc.querySelectorAll(
                 '.exact-card-code, .exact-card-type, .exact-card-room, .exact-card-lecturer,' +
                 '.exact-card-group, .exact-card-time, .exact-grid-cell-header, .exact-grid-cell-time,' +
-                '.exact-grid-cell-time span, .lock-grid-title-bar, #lock-title-text, #lock-trademark-text'
+                '.exact-grid-cell-time span, .lock-grid-title-bar, #lock-title-text, #lock-trademark-text,' +
+                '.watch-card-title, .watch-card-time-num, .watch-venue-badge, .watch-type-badge, .watch-submeta-item'
               ).forEach(el => {
                 el.style.setProperty('font-family', resolvedFont, 'important');
                 el.style.setProperty('-webkit-font-smoothing', 'antialiased', 'important');
                 el.style.setProperty('text-rendering', 'geometricPrecision', 'important');
-                el.style.setProperty('line-height', '1.35', 'important');
-                el.style.setProperty('overflow', 'visible', 'important');
-                el.style.setProperty('letter-spacing', 'normal', 'important');
+                if (el.dataset.wasTruncated === '0') {
+                  el.style.setProperty('text-overflow', 'clip', 'important');
+                  el.style.setProperty('overflow', 'visible', 'important');
+                }
               });
 
               // 4. Restore exact flex layout on cards to match live preview
@@ -12913,7 +13260,16 @@ class SchedullyApp {
   applyPresetSettings(settings) {
     if (!settings || typeof settings !== 'object') return;
 
+    const prevHydratedFlag = this._hasHydratedInitialPreset;
+    this._hasHydratedInitialPreset = false;
+
     try {
+      // 0. Restore Per-Device Independent Setups Map (Phone / Tablet / Paper / Watch)
+      if (settings.deviceSetups && typeof settings.deviceSetups === 'object') {
+        this.deviceSetups = JSON.parse(JSON.stringify(settings.deviceSetups));
+      } else {
+        this.deviceSetups = {};
+      }
       // 1. Table & Card Corners & Radius
       if (settings.tableCornerStyle || settings.cardCornerStyle) {
         this.tableCornerStyle = settings.tableCornerStyle || settings.cardCornerStyle || 'rounded';
@@ -13338,6 +13694,16 @@ class SchedullyApp {
           });
         }
       }
+      if (settings.smartTextFit !== undefined) {
+        this.smartTextFit = !!settings.smartTextFit;
+        try { localStorage.setItem('schedully_smart_text_fit', this.smartTextFit ? 'yes' : 'no'); } catch (e) {}
+        const toggleSmartFit = document.getElementById('toggle-quick-smart-fit');
+        if (toggleSmartFit) {
+          toggleSmartFit.querySelectorAll('.pill-btn').forEach(b => {
+            b.classList.toggle('active', b.getAttribute('data-val') === (this.smartTextFit ? 'yes' : 'no'));
+          });
+        }
+      }
 
       // 13b. Font Shadows, Grid Borders, Side Sliders, Sounds & Haptics
       if (settings.fontShadow !== undefined) {
@@ -13454,6 +13820,8 @@ class SchedullyApp {
         this.syncDaysAndTimeControlsUI();
       }
 
+      // Sync active device's independent setup snapshot after applying preset settings
+      this.captureCurrentDeviceSetup(this.activeDevice || 'phone');
       this.renderTimetableGrid();
       if (typeof this.syncLeftFxSlider === 'function') {
         this.syncLeftFxSlider(false);
@@ -13466,6 +13834,8 @@ class SchedullyApp {
       }
     } catch (e) {
       console.warn("Could not apply preset settings:", e);
+    } finally {
+      this._hasHydratedInitialPreset = prevHydratedFlag !== undefined ? prevHydratedFlag : true;
     }
   }
 
@@ -13547,6 +13917,11 @@ class SchedullyApp {
       const savedDevice = localStorage.getItem('schedully_active_device');
       if (savedDevice) {
         this.switchDevice(savedDevice, false);
+        if (this.deviceSetups && this.deviceSetups[savedDevice]) {
+          this.applyDeviceSetup(savedDevice);
+          if (typeof this.updateCanvasScreenRatio === 'function') this.updateCanvasScreenRatio();
+          this.renderTimetableGrid();
+        }
       }
       const storedZoom = parseFloat(localStorage.getItem('schedully_zoom_scale'));
       if (!isNaN(storedZoom) && storedZoom >= 0.3 && storedZoom <= 2.0) {
@@ -13555,7 +13930,11 @@ class SchedullyApp {
           this.applyCanvasZoom(false);
         }
       }
-    } catch (e) {}
+      this._hasHydratedInitialPreset = true;
+      this.captureCurrentDeviceSetup(this.activeDevice || 'phone');
+    } catch (e) {
+      this._hasHydratedInitialPreset = true;
+    }
     this.updatePresetSelectDropdown();
   }
 
@@ -14598,6 +14977,7 @@ class SchedullyApp {
   }
 
   getPresetSettings() {
+    this.captureCurrentDeviceSetup(this.activeDevice || 'phone');
     return {
       tableCornerStyle: this.tableCornerStyle || 'rounded',
       tableCornerRadiusVal: this.tableCornerRadiusVal !== undefined ? this.tableCornerRadiusVal : 18,
@@ -14673,6 +15053,8 @@ class SchedullyApp {
       globalCourseLecturer: this.globalCourseLecturer !== undefined ? this.globalCourseLecturer : true,
       globalCourseGroup: this.globalCourseGroup !== undefined ? this.globalCourseGroup : true,
       globalAdaptiveColor: this.globalAdaptiveColor !== undefined ? this.globalAdaptiveColor : true,
+      smartTextFit: this.smartTextFit !== undefined ? this.smartTextFit : true,
+      deviceSetups: this.deviceSetups ? JSON.parse(JSON.stringify(this.deviceSetups)) : {},
 
       // Additional UI & Audio/Haptic preferences
       fontShadow: localStorage.getItem('schedully_font_shadow') === 'yes',
@@ -14714,6 +15096,13 @@ class SchedullyApp {
             if ((!this.classes || this.classes.length === 0) && Array.isArray(this.presets[active].classes) && this.presets[active].classes.length > 0) {
               this.classes = this.presets[active].classes;
               restoredAnything = true;
+            }
+            if (this.presets[active].settings?.deviceSetups && (!this.deviceSetups || Object.keys(this.deviceSetups).length <= 1)) {
+              this.deviceSetups = JSON.parse(JSON.stringify(this.presets[active].settings.deviceSetups));
+              if (this.deviceSetups[this.activeDevice]) {
+                this.applyDeviceSetup(this.activeDevice);
+                restoredAnything = true;
+              }
             }
             const vaultWp = this.presets[active].wallpaper || bundle.wallpaper;
             if (vaultWp && !this.currentWallpaperData) {
@@ -15637,22 +16026,163 @@ class SchedullyApp {
 
     const baseDetailFont = Math.max(3.5, 9.5 * effectiveCardScale);
     const baseCodeFont = Math.max(4.0, 11 * effectiveCardScale);
-    const lineFactor = 1.35;
+    const useSmartFit = (this.smartTextFit !== false);
+    const lineFactor = useSmartFit ? 1.18 : 1.3;
+
+    // Resolve exact column content width + Offscreen Canvas Text Measurement Engine
+    // so Smart Text Fit knows BEFORE layout whether a word fits on 1 line, wraps onto 2-3 lines,
+    // or needs gentle proportional font auto-shrinking to avoid "..." truncation!
+    const phoneEl = this.phoneCanvas || document.getElementById('phone-canvas');
+    let canvasInnerW = 328;
+    if (phoneEl && phoneEl.clientWidth > 0) {
+      const pcs = window.getComputedStyle(phoneEl);
+      const padH = (parseFloat(pcs.paddingLeft) || 0) + (parseFloat(pcs.paddingRight) || 0);
+      canvasInnerW = Math.max(160, phoneEl.clientWidth - padH);
+    } else if (this.activeDevice === 'tablet') {
+      canvasInnerW = 812;
+    } else if (this.activeDevice === 'paper') {
+      canvasInnerW = 656;
+    } else if (this.activeDevice === 'watch') {
+      canvasInnerW = 276;
+    }
+    const tableActualW = canvasInnerW * ((this.gridWidthVal || 100) / 100);
+    const approxColWidthPx = Math.max(24, (tableActualW - timeColWidthPx) / Math.max(1, days.length));
+
+    const resolvedCardFont = (() => {
+      try {
+        const gridEl = this.universalTimetableGrid || document.getElementById('universal-timetable-grid');
+        if (gridEl) {
+          const gf = window.getComputedStyle(gridEl).fontFamily;
+          if (gf && !gf.includes('var(')) return gf;
+        }
+        const raw = window.getComputedStyle(document.documentElement).getPropertyValue('--timetable-font-family').trim();
+        if (raw && !raw.includes('var(')) return raw;
+      } catch (_) {}
+      return "'Plus Jakarta Sans', 'Inter', system-ui, sans-serif";
+    })();
+
+    const measureTextPx = (textStr, fontSizePx, fontWeight = 800, fontStyle = 'normal') => {
+      const s = String(textStr || '');
+      if (!s) return 0;
+      try {
+        if (!this._textMeasureCtx) {
+          const mc = document.createElement('canvas');
+          this._textMeasureCtx = mc.getContext('2d');
+        }
+        if (this._textMeasureCtx) {
+          this._textMeasureCtx.font = `${fontStyle} ${fontWeight} ${fontSizePx}px ${resolvedCardFont}`;
+          // 1.04x safety margin accounts for geometric sans-serif wide capitals & subpixel rounding
+          return this._textMeasureCtx.measureText(s).width * 1.04;
+        }
+      } catch (_) {}
+      return s.length * fontSizePx * 0.62;
+    };
+
+    // Smart Line-Wrap & Single-Token Fit Estimator:
+    // - Multi-word subjects (e.g. "DATA STRUCTURES & ALGORITHMS") wrap ONLY at natural word/hyphen boundaries,
+    //   auto-scaling the font down until the longest word fits cleanly on its own line (NEVER orphan-splitting "STRUCTURE / S"!).
+    // - Single unbroken words wider than the column (e.g. "MICROPROCESSORS", "ALGORITHMS") auto-shrink smoothly
+    //   down to a crisp readable floor so the entire word stays on 1 clean line!
+    const computeSmartFieldFit = (rawText, targetFontPx, availWidthPx, weight = 800, style = 'normal', maxWrapLines = 2, minFloorRatio = 0.48, absMinPx = 4.6) => {
+      const str = String(rawText || '').trim();
+      if (!str || !useSmartFit) {
+        return { fontSize: targetFontPx, lines: 1, allowWrap: false };
+      }
+      // Subtract 1.5px subpixel safety margin inside card border/padding
+      const safeW = Math.max(16, availWidthPx - 1.5);
+      const tokens = str.split(/\s+/).filter(Boolean);
+      const hasMultipleWords = tokens.length > 1;
+      const subTokens = str.split(/[\s\-/•]+/).filter(Boolean);
+      const canWrapCleanly = (maxWrapLines > 1) && (hasMultipleWords || subTokens.length > 1);
+
+      // Step 1: Scale font down if needed so the longest individual word/token NEVER splits mid-word!
+      const checkTokens = canWrapCleanly ? subTokens : [str];
+      let longestTokenW = 0;
+      for (let i = 0; i < checkTokens.length; i++) {
+        const tw = measureTextPx(checkTokens[i], targetFontPx, weight, style);
+        if (tw > longestTokenW) longestTokenW = tw;
+      }
+
+      let fittedFont = targetFontPx;
+      const minAllowedFont = Math.max(absMinPx, targetFontPx * minFloorRatio);
+      if (longestTokenW > safeW && longestTokenW > 0) {
+        const tokenScale = safeW / (longestTokenW * 1.04);
+        fittedFont = Math.max(minAllowedFont, Math.floor(targetFontPx * tokenScale * 10) / 10);
+      }
+
+      // Step 2: Count how many wrapped lines this string occupies at `fittedFont`
+      const fullW = measureTextPx(str, fittedFont, weight, style);
+      if (fullW <= safeW) {
+        return { fontSize: fittedFont, lines: 1, allowWrap: canWrapCleanly };
+      }
+
+      if (!canWrapCleanly) {
+        // Single unbroken word: only wrap if it is an ultra-long 18+ char compound string that still overflows at minAllowedFont
+        const allowEmergencyWrap = (maxWrapLines >= 2 && str.length >= 18 && fullW > safeW * 1.28);
+        return {
+          fontSize: fittedFont,
+          lines: allowEmergencyWrap ? Math.min(maxWrapLines, Math.ceil(fullW / safeW)) : 1,
+          allowWrap: allowEmergencyWrap
+        };
+      }
+
+      // Greedy word-wrap simulation matching browser normal flow
+      let wrappedLines = 1;
+      let currentLineW = 0;
+      const spaceW = measureTextPx(' ', fittedFont, weight, style);
+      for (let i = 0; i < tokens.length; i++) {
+        const wordW = measureTextPx(tokens[i], fittedFont, weight, style);
+        if (currentLineW === 0) {
+          currentLineW = wordW;
+        } else if ((currentLineW + spaceW + wordW) <= safeW) {
+          currentLineW += spaceW + wordW;
+        } else {
+          wrappedLines++;
+          currentLineW = wordW;
+        }
+      }
+
+      // If wrapped lines exceed maxWrapLines, gently nudge font down so it fits within maxWrapLines
+      if (wrappedLines > maxWrapLines) {
+        const wrapScale = Math.max(minAllowedFont / Math.max(0.1, fittedFont), (safeW * maxWrapLines) / Math.max(1, fullW * 1.1));
+        fittedFont = Math.max(minAllowedFont, Math.floor(fittedFont * wrapScale * 10) / 10);
+        wrappedLines = maxWrapLines;
+      }
+
+      return { fontSize: fittedFont, lines: Math.min(maxWrapLines, wrappedLines), allowWrap: true };
+    };
 
     // Smart Row Height Elongation: Calculate maximum required row height so 1-hour courses
-    // and multi-line course details expand dynamically with font scaling without text clipping.
+    // and multi-line wrapped course titles/details expand cleanly without text clipping!
     let maxContentRowH = 0;
     if (Array.isArray(this.classes) && this.classes.length > 0) {
       this.classes.forEach(c => {
         if (!c) return;
-        let lCount = 1;
-        if (this.globalCourseType && c.type) lCount++;
-        if (this.globalCourseRoom && c.room) lCount++;
-        if (this.globalCourseLecturer && c.lecturer) lCount++;
-        if (this.globalCourseGroup && c.group) lCount++;
+        const cardInnerAvailW = Math.max(18, approxColWidthPx - 6);
+        const codeEst = useSmartFit
+          ? computeSmartFieldFit(c.code, baseCodeFont, cardInnerAvailW, 900, 'normal', 2, 0.48, 4.6)
+          : { fontSize: baseCodeFont, lines: 1 };
+
+        let detailLineUnits = 0;
+        if (this.globalCourseType && c.type) {
+          const f = useSmartFit ? computeSmartFieldFit(c.type, baseDetailFont, cardInnerAvailW, 700, 'italic', 2, 0.50, 4.4) : { lines: 1 };
+          detailLineUnits += f.lines;
+        }
+        if (this.globalCourseRoom && c.room) {
+          const f = useSmartFit ? computeSmartFieldFit(c.room, baseDetailFont, cardInnerAvailW, 700, 'normal', 2, 0.50, 4.4) : { lines: 1 };
+          detailLineUnits += f.lines;
+        }
+        if (this.globalCourseLecturer && c.lecturer) {
+          const f = useSmartFit ? computeSmartFieldFit(c.lecturer, baseDetailFont, cardInnerAvailW, 700, 'normal', 2, 0.50, 4.4) : { lines: 1 };
+          detailLineUnits += f.lines;
+        }
+        if (this.globalCourseGroup && c.group) {
+          const f = useSmartFit ? computeSmartFieldFit(c.group, baseDetailFont, cardInnerAvailW, 700, 'normal', 1, 0.50, 4.4) : { lines: 1 };
+          detailLineUnits += f.lines;
+        }
         const shouldShowT = (c.displayTime !== undefined) ? (c.displayTime !== false && c.displayTime !== 'no') : this.globalCardTimes;
         const cTimeMode = c.timeFormat || this.cardTimeDisplayType || 'start';
-        if (shouldShowT) lCount += (cTimeMode === 'both' ? 2 : 1);
+        if (shouldShowT) detailLineUnits += (cTimeMode === 'both' ? 2 : 1);
 
         let durHours = 1;
         if (!this.axisMode || this.axisMode !== 'period') {
@@ -15668,7 +16198,7 @@ class SchedullyApp {
         }
 
         const verticalPad = 6;
-        const neededCardHeight = (baseCodeFont * lineFactor) + (Math.max(0, lCount - 1) * baseDetailFont * lineFactor) + verticalPad;
+        const neededCardHeight = (codeEst.fontSize * codeEst.lines * lineFactor) + (detailLineUnits * baseDetailFont * lineFactor) + verticalPad;
         const reqRowH = Math.ceil(neededCardHeight / Math.max(0.5, durHours));
         if (reqRowH > maxContentRowH) {
           maxContentRowH = reqRowH;
@@ -15837,35 +16367,6 @@ class SchedullyApp {
             : this.globalCardTimes;
           const courseTimeMode = matched.timeFormat || this.cardTimeDisplayType || 'start';
 
-          // Count active text lines per card
-          let lineCount = 1;
-          const isShortCard = (cardHeightPx < 22);
-          if (!isShortCard) {
-            if (this.globalCourseType && matched.type) lineCount++;
-            if (this.globalCourseRoom && matched.room) lineCount++;
-            if (this.globalCourseLecturer && matched.lecturer) lineCount++;
-            if (this.globalCourseGroup && matched.group) lineCount++;
-            if (shouldShowTime) lineCount += (courseTimeMode === 'both' ? 2 : 1);
-          }
-
-          const baseDetailFont = Math.max(3.5, 9.5 * effectiveCardScale);
-          const baseCodeFont = Math.max(4.0, 11 * effectiveCardScale);
-
-          let codeFontSize = baseCodeFont;
-          let detailFontSize = baseDetailFont;
-
-          if (!isShortCard && lineCount > 1) {
-            const verticalPadding = (cardHeightPx < 28) ? 1 : 2;
-            const availableHeight = Math.max(6, cardHeightPx - verticalPadding);
-            const lineFactor = 1.35;
-            const estimatedTotalHeight = (codeFontSize * lineFactor) + ((lineCount - 1) * detailFontSize * lineFactor);
-            if (estimatedTotalHeight > availableHeight) {
-              const reductionRatio = Math.max(0.65, availableHeight / estimatedTotalHeight);
-              codeFontSize = Math.max(3.2, Math.round(codeFontSize * reductionRatio * 10) / 10);
-              detailFontSize = Math.max(2.8, Math.round(detailFontSize * reductionRatio * 10) / 10);
-            }
-          }
-
           let timeDisplayText = formatStart;
           if (courseTimeMode === 'both') {
             timeDisplayText = `${formatStart} - ${formatEnd}`;
@@ -15873,19 +16374,112 @@ class SchedullyApp {
             timeDisplayText = formatEnd;
           }
 
+          // Exact inner width available for this card (accounting for side-by-side clashes in the same cell)
+          const cardHorizPad = (cardHeightPx < 28) ? 4 : 6;
+          const cardAvailWidthPx = Math.max(16, (approxColWidthPx * (widthPercent / 100)) - cardHorizPad);
+          const isShortCard = (cardHeightPx < 22);
+          const maxCodeLines = isShortCard ? 1 : (cardHeightPx >= 68 ? 3 : 2);
+          const maxDetailLines = isShortCard ? 1 : (cardHeightPx >= 42 ? 2 : 1);
+
+          // Fit each field horizontally & vertically using Smart Text Wrap + Auto-Fit Scaling
+          const codeFit = computeSmartFieldFit(matched.code, baseCodeFont, cardAvailWidthPx, 900, 'normal', maxCodeLines, 0.36, 4.0);
+          const typeFit = (!isShortCard && this.globalCourseType && matched.type)
+            ? computeSmartFieldFit(matched.type, baseDetailFont, cardAvailWidthPx, 700, 'italic', maxDetailLines, 0.44, 4.0)
+            : null;
+          const roomFit = (!isShortCard && this.globalCourseRoom && matched.room)
+            ? computeSmartFieldFit(matched.room, baseDetailFont, cardAvailWidthPx, 700, 'normal', maxDetailLines, 0.44, 4.0)
+            : null;
+          const lecturerFit = (!isShortCard && this.globalCourseLecturer && matched.lecturer)
+            ? computeSmartFieldFit(matched.lecturer, baseDetailFont, cardAvailWidthPx, 700, 'normal', maxDetailLines, 0.44, 4.0)
+            : null;
+          const groupFit = (!isShortCard && this.globalCourseGroup && matched.group)
+            ? computeSmartFieldFit(matched.group, baseDetailFont, cardAvailWidthPx, 700, 'normal', 1, 0.44, 4.0)
+            : null;
+          const timeMaxLines = (!isShortCard && courseTimeMode === 'both' && cardHeightPx >= 36) ? 2 : 1;
+          const timeFit = (!isShortCard && shouldShowTime)
+            ? computeSmartFieldFit(timeDisplayText, baseDetailFont, cardAvailWidthPx, 700, 'normal', timeMaxLines, 0.46, 4.0)
+            : null;
+
+          let codeFontSize = codeFit.fontSize;
+          let typeFontSize = typeFit ? typeFit.fontSize : baseDetailFont;
+          let roomFontSize = roomFit ? roomFit.fontSize : baseDetailFont;
+          let lecturerFontSize = lecturerFit ? lecturerFit.fontSize : baseDetailFont;
+          let groupFontSize = groupFit ? groupFit.fontSize : baseDetailFont;
+          let timeFontSizeCard = timeFit ? timeFit.fontSize : baseDetailFont;
+
+          // Final vertical budget check across all wrapped lines so nothing clips at the bottom of the card
+          const activeLineHeight = useSmartFit ? 1.18 : 1.3;
+          if (!isShortCard) {
+            const verticalPadding = (cardHeightPx < 28) ? 2 : 4;
+            const availableHeight = Math.max(8, cardHeightPx - verticalPadding);
+            let totalItemBlocks = 1;
+            let estimatedTotalHeight = codeFontSize * codeFit.lines * activeLineHeight;
+            if (typeFit) { estimatedTotalHeight += typeFontSize * typeFit.lines * activeLineHeight; totalItemBlocks++; }
+            if (roomFit) { estimatedTotalHeight += roomFontSize * roomFit.lines * activeLineHeight; totalItemBlocks++; }
+            if (lecturerFit) { estimatedTotalHeight += lecturerFontSize * lecturerFit.lines * activeLineHeight; totalItemBlocks++; }
+            if (groupFit) { estimatedTotalHeight += groupFontSize * groupFit.lines * activeLineHeight; totalItemBlocks++; }
+            if (timeFit) { estimatedTotalHeight += timeFontSizeCard * timeFit.lines * activeLineHeight; totalItemBlocks++; }
+            estimatedTotalHeight += Math.max(0, totalItemBlocks - 1) * 1;
+
+            if (estimatedTotalHeight > availableHeight && estimatedTotalHeight > 0) {
+              const vRatio = Math.max(0.62, availableHeight / estimatedTotalHeight);
+              codeFontSize = Math.max(3.6, Math.round(codeFontSize * vRatio * 10) / 10);
+              typeFontSize = Math.max(3.0, Math.round(typeFontSize * vRatio * 10) / 10);
+              roomFontSize = Math.max(3.0, Math.round(roomFontSize * vRatio * 10) / 10);
+              lecturerFontSize = Math.max(3.0, Math.round(lecturerFontSize * vRatio * 10) / 10);
+              groupFontSize = Math.max(3.0, Math.round(groupFontSize * vRatio * 10) / 10);
+              timeFontSizeCard = Math.max(3.0, Math.round(timeFontSizeCard * vRatio * 10) / 10);
+            }
+          }
+
+          // Pre-bake exact word-wrapped lines for multi-word fields (`white-space: nowrap` per line!)
+          // so `html2canvas` 4K export ALWAYS breaks at the EXACT same word boundaries as the live preview
+          // without ever orphan-splitting letters like `STRUCTURE / S`!
+          const formatSmartLinesHTML = (rawStr, fitObj, availW, weight = 800, style = 'normal') => {
+            const safeEsc = (t) => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            const cleanStr = String(rawStr ?? '').trim();
+            if (!useSmartFit || !fitObj || !fitObj.allowWrap || !cleanStr.includes(' ')) {
+              return safeEsc(cleanStr);
+            }
+            const words = cleanStr.split(/\s+/).filter(Boolean);
+            if (words.length <= 1) return safeEsc(cleanStr);
+            const fs = fitObj.fontSize;
+            const maxLineW = Math.max(16, availW - 1);
+            const spacePx = measureTextPx(' ', fs, weight, style);
+            const lines = [];
+            let curLine = words[0];
+            let curW = measureTextPx(words[0], fs, weight, style);
+            for (let wi = 1; wi < words.length; wi++) {
+              const ww = measureTextPx(words[wi], fs, weight, style);
+              if ((curW + spacePx + ww) <= maxLineW) {
+                curLine += ' ' + words[wi];
+                curW += spacePx + ww;
+              } else {
+                lines.push(curLine);
+                curLine = words[wi];
+                curW = ww;
+              }
+            }
+            if (curLine) lines.push(curLine);
+            if (lines.length <= 1) return safeEsc(cleanStr);
+            return lines.map(ln => `<span class="exact-smart-line" style="display:block;white-space:nowrap;">${safeEsc(ln)}</span>`).join('');
+          };
+
+          const wrapClass = (fitObj) => (useSmartFit && fitObj && !fitObj.allowWrap) ? ' exact-card-line-single' : '';
+
           const cardContentHTML = isShortCard ? `
-            <div class="exact-card-code" style="font-size: ${codeFontSize}px; font-weight: 800; line-height: 1.35; color: inherit;">${matched.code}</div>
+            <div class="exact-card-code${wrapClass(codeFit)}" style="font-size: ${codeFontSize}px; font-weight: 800; line-height: ${activeLineHeight}; color: inherit;">${formatSmartLinesHTML(matched.code, { ...codeFit, fontSize: codeFontSize }, cardAvailWidthPx, 900, 'normal')}</div>
           ` : `
-            <div class="exact-card-code" style="font-size: ${codeFontSize}px; font-weight: 800; line-height: 1.35; color: inherit;">${matched.code}</div>
-            ${this.globalCourseType && matched.type ? `<div class="exact-card-type" style="font-size: ${detailFontSize}px; font-style: italic; font-weight: 600; line-height: 1.35; opacity: 1; color: inherit;">${matched.type}</div>` : ''}
-            ${this.globalCourseRoom && matched.room ? `<div class="exact-card-room" style="font-size: ${detailFontSize}px; font-weight: 600; line-height: 1.35; opacity: 1; color: inherit;">${matched.room}</div>` : ''}
-            ${this.globalCourseLecturer && matched.lecturer ? `<div class="exact-card-lecturer" style="font-size: ${detailFontSize}px; font-weight: 600; line-height: 1.35; opacity: 1; color: inherit;">${matched.lecturer}</div>` : ''}
-            ${this.globalCourseGroup && matched.group ? `<div class="exact-card-group" style="font-size: ${detailFontSize}px; font-weight: 600; line-height: 1.35; opacity: 1; color: inherit;">${matched.group}</div>` : ''}
-            ${shouldShowTime ? `<div class="exact-card-time" style="font-size: ${detailFontSize}px; font-weight: 600; line-height: 1.35; opacity: 1; color: inherit;">${timeDisplayText}</div>` : ''}
+            <div class="exact-card-code${wrapClass(codeFit)}" style="font-size: ${codeFontSize}px; font-weight: 800; line-height: ${activeLineHeight}; color: inherit;">${formatSmartLinesHTML(matched.code, { ...codeFit, fontSize: codeFontSize }, cardAvailWidthPx, 900, 'normal')}</div>
+            ${typeFit ? `<div class="exact-card-type${wrapClass(typeFit)}" style="font-size: ${typeFontSize}px; font-style: italic; font-weight: 600; line-height: ${activeLineHeight}; opacity: 1; color: inherit;">${formatSmartLinesHTML(matched.type, { ...typeFit, fontSize: typeFontSize }, cardAvailWidthPx, 700, 'italic')}</div>` : ''}
+            ${roomFit ? `<div class="exact-card-room${wrapClass(roomFit)}" style="font-size: ${roomFontSize}px; font-weight: 600; line-height: ${activeLineHeight}; opacity: 1; color: inherit;">${formatSmartLinesHTML(matched.room, { ...roomFit, fontSize: roomFontSize }, cardAvailWidthPx, 700, 'normal')}</div>` : ''}
+            ${lecturerFit ? `<div class="exact-card-lecturer${wrapClass(lecturerFit)}" style="font-size: ${lecturerFontSize}px; font-weight: 600; line-height: ${activeLineHeight}; opacity: 1; color: inherit;">${formatSmartLinesHTML(matched.lecturer, { ...lecturerFit, fontSize: lecturerFontSize }, cardAvailWidthPx, 700, 'normal')}</div>` : ''}
+            ${groupFit ? `<div class="exact-card-group${wrapClass(groupFit)}" style="font-size: ${groupFontSize}px; font-weight: 600; line-height: ${activeLineHeight}; opacity: 1; color: inherit;">${formatSmartLinesHTML(matched.group, { ...groupFit, fontSize: groupFontSize }, cardAvailWidthPx, 700, 'normal')}</div>` : ''}
+            ${timeFit ? `<div class="exact-card-time${wrapClass(timeFit)}" style="font-size: ${timeFontSizeCard}px; font-weight: 600; line-height: ${activeLineHeight}; opacity: 1; color: inherit;">${formatSmartLinesHTML(timeDisplayText, { ...timeFit, fontSize: timeFontSizeCard }, cardAvailWidthPx, 700, 'normal')}</div>` : ''}
           `;
 
           const cardElement = document.createElement('div');
-          cardElement.className = 'exact-course-card';
+          cardElement.className = `exact-course-card${useSmartFit ? ' smart-text-fit' : ''}`;
           cardElement.title = `${matched.title} (${matched.type || ''} - ${matched.room || ''})`;
           cardElement.style.setProperty('--card-index', cardRenderIdx++);
           cardElement.style.cssText = `
@@ -16017,6 +16611,41 @@ class SchedullyApp {
 
     this.universalTimetableGrid.innerHTML = '';
     this.universalTimetableGrid.appendChild(gridFragment);
+
+    // Post-DOM Exact Single-Line & Wrapped-Line Auto-Fit Polish:
+    // Note: `#main-phone-wrapper` is zoomed via CSS `transform: scale(zoomScale)`, so `getBoundingClientRect().width`
+    // is scaled down while `clientWidth` / `scrollWidth` are unscaled layout pixels! Using pure `scrollWidth` vs `clientWidth`
+    // guarantees accurate measurement at ANY canvas zoom level (60%, 85%, 125%)!
+    if (useSmartFit) {
+      this.universalTimetableGrid.querySelectorAll('.exact-course-card.smart-text-fit .exact-card-line-single').forEach(el => {
+        const cw = el.clientWidth;
+        const sw = el.scrollWidth;
+        if (cw > 10 && sw > cw - 2) {
+          const curFs = parseFloat(el.style.fontSize) || 8;
+          const exactRatio = (cw - 3) / Math.max(1, sw);
+          const nextFs = Math.max(3.8, Math.floor(curFs * exactRatio * 20) / 20);
+          el.style.fontSize = `${nextFs}px`;
+        }
+      });
+      this.universalTimetableGrid.querySelectorAll('.exact-course-card.smart-text-fit').forEach(cardEl => {
+        cardEl.querySelectorAll('.exact-card-code, .exact-card-type, .exact-card-room, .exact-card-lecturer, .exact-card-group, .exact-card-time').forEach(fieldEl => {
+          const smartLines = fieldEl.querySelectorAll('.exact-smart-line');
+          if (smartLines.length === 0) return;
+          const cw = fieldEl.clientWidth;
+          if (cw <= 10) return;
+          let maxLineSw = 0;
+          smartLines.forEach(sp => {
+            if (sp.scrollWidth > maxLineSw) maxLineSw = sp.scrollWidth;
+          });
+          if (maxLineSw > cw - 2.5) {
+            const curFs = parseFloat(fieldEl.style.fontSize) || 8;
+            const exactRatio = (cw - 4) / Math.max(1, maxLineSw);
+            const nextFs = Math.max(3.8, Math.floor(curFs * exactRatio * 20) / 20);
+            fieldEl.style.fontSize = `${nextFs}px`;
+          }
+        });
+      });
+    }
 
     if (this.lockTitleText) {
       this.lockTitleText.style.fontSize = `${Math.max(7, Math.round(13 * effectiveTitleScale * 10) / 10)}px`;

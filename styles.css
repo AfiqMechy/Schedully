@@ -148,14 +148,20 @@ body.dark-mode, .theme-dark {
   contain: layout style;
 }
 
-/* Phone canvas preview & Scaler: GPU promoted for silky zoom & render */
+/* Phone canvas preview & Scaler: NEVER promote permanently with will-change/translate3d!
+   Permanent GPU layer promotion caches a 1x bitmap texture BEFORE scale() is applied, making scaled fonts blurry!
+   Browser vector-rasterizes text natively at exact zoomed resolution when will-change is 'auto' at rest. */
 #canvas-scaler-container,
 #main-phone-wrapper,
 #phone-canvas,
-#phone-wallpaper-layer,
 #lock-timetable-container,
 .m3-lock-timetable-container {
-  will-change: transform, opacity;
+  will-change: auto;
+  transform: none;
+}
+
+#phone-wallpaper-layer {
+  will-change: opacity;
   -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
   transform: translate3d(0, 0, 0);
@@ -827,14 +833,14 @@ body.dark-mode .mobile-export-divider,
   height: 654.5px; /* 770px * 0.85 */
 }
 
-/* Wrapper contains canvas & physical side buttons scaled seamlessly as one hardware unit */
+/* Wrapper contains canvas & physical side buttons scaled seamlessly as one hardware unit (pure 2D scale -> crisp vector glyphs) */
 #main-phone-wrapper {
   position: absolute !important;
   top: 0 !important;
   left: 0 !important;
   width: 380px;
   height: 770px;
-  transform: scale(0.85) translateZ(0);
+  transform: scale(0.85);
   transform-origin: 0 0 !important;
   max-width: none !important;
   flex-shrink: 0 !important;
@@ -4708,11 +4714,14 @@ body.dark-mode .period-preset-chip.active,
 
 .canvas-scaler-container {
   transition: width 0.45s cubic-bezier(0.16, 1, 0.3, 1), height 0.45s cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: width, height;
+  will-change: auto;
 }
 
 #main-phone-wrapper {
-  will-change: transform;
+  will-change: auto;
+}
+#main-phone-wrapper.is-zooming-active {
+  will-change: transform !important;
 }
 
 /* ═══════════════════════════════════════════════════════════════
@@ -4910,11 +4919,8 @@ body.dark-mode .period-preset-chip.active,
   display: flex;
   flex-direction: column;
   transform-origin: 0 0 !important;
-  will-change: transform, width, height, border-radius;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), 
-              box-shadow 0.25s ease, 
+  will-change: auto;
+  transition: box-shadow 0.25s ease, 
               border-color 0.25s ease, 
               background 0.25s ease;
 }
@@ -6768,7 +6774,7 @@ body.dark-mode .exact-grid-cell-slot,
   font-weight: 800;
   font-family: inherit;
   font-size: 10px;
-  line-height: 1.3 !important;
+  line-height: 1.25 !important;
   margin: 0 !important;
   padding: 0 !important;
   display: block !important;
@@ -6780,7 +6786,7 @@ body.dark-mode .exact-grid-cell-slot,
 }
 .exact-card-type {
   font-size: 7.5px;
-  line-height: 1.3 !important;
+  line-height: 1.25 !important;
   opacity: 0.85;
   font-weight: 600;
   font-style: italic;
@@ -6796,7 +6802,7 @@ body.dark-mode .exact-grid-cell-slot,
 }
 .exact-card-room {
   font-size: 7.5px;
-  line-height: 1.3 !important;
+  line-height: 1.25 !important;
   opacity: 0.85;
   font-weight: 500;
   font-family: inherit;
@@ -6811,7 +6817,7 @@ body.dark-mode .exact-grid-cell-slot,
 }
 .exact-card-lecturer {
   font-size: 7.5px;
-  line-height: 1.3 !important;
+  line-height: 1.25 !important;
   opacity: 0.85;
   font-weight: 600;
   font-family: inherit;
@@ -6826,7 +6832,7 @@ body.dark-mode .exact-grid-cell-slot,
 }
 .exact-card-group {
   font-size: 7.5px;
-  line-height: 1.3 !important;
+  line-height: 1.25 !important;
   opacity: 0.85;
   font-weight: 600;
   font-family: inherit;
@@ -6841,7 +6847,7 @@ body.dark-mode .exact-grid-cell-slot,
 }
 .exact-card-time {
   font-size: 8px;
-  line-height: 1.3 !important;
+  line-height: 1.25 !important;
   opacity: 0.9;
   font-weight: 600;
   font-family: inherit;
@@ -6853,6 +6859,34 @@ body.dark-mode .exact-grid-cell-slot,
   text-overflow: ellipsis !important;
   max-width: 100% !important;
   box-sizing: border-box !important;
+}
+
+/* ═══ SMART MULTI-LINE TEXT WRAP + AUTO-FIT SCALING ENGINE ═══
+   Uses pure CSS flow (`white-space: normal` + natural word boundaries, zero `-webkit-line-clamp`
+   or CSS transforms) so both live preview and `html2canvas` 4K export render identically! */
+.exact-course-card.smart-text-fit {
+  gap: 1px !important;
+}
+
+.exact-course-card.smart-text-fit .exact-card-code,
+.exact-course-card.smart-text-fit .exact-card-type,
+.exact-course-card.smart-text-fit .exact-card-room,
+.exact-course-card.smart-text-fit .exact-card-lecturer,
+.exact-course-card.smart-text-fit .exact-card-group,
+.exact-course-card.smart-text-fit .exact-card-time {
+  width: 100% !important;
+  max-width: 100% !important;
+  white-space: normal !important;
+  word-break: normal !important;
+  overflow-wrap: break-word !important;
+  text-overflow: clip !important;
+  overflow: hidden !important;
+  line-height: 1.18 !important;
+}
+
+.exact-course-card.smart-text-fit .exact-card-line-single {
+  white-space: nowrap !important;
+  text-overflow: ellipsis !important;
 }
 
 .phone-nav-bar {
@@ -8631,7 +8665,7 @@ body.dark-mode #wallpaper-controls-bar {
   border-color: rgba(255, 255, 255, 0.12) !important;
 }
 
-/* Zero Border-Radius Clean Export Staging Area */
+/* Zero Border-Radius & Zero Bezel Bleed Clean Export Staging Area */
 .export-staging-container,
 .export-staging-container .m3-phone-canvas,
 .export-staging-container #phone-canvas,
@@ -8641,7 +8675,14 @@ body.dark-mode #wallpaper-controls-bar {
 .export-staging-container .canvas-paper .phone-wallpaper-layer {
   border-radius: 0px !important;
   border: none !important;
+  border-width: 0px !important;
   box-shadow: none !important;
+}
+
+.export-staging-container .m3-phone-canvas::before,
+.export-staging-container #phone-canvas::before {
+  display: none !important;
+  content: none !important;
 }
 
 .btn-resync-wallpaper {
@@ -9791,19 +9832,17 @@ body.dark-mode .expandable-content::before {
   }
 }
 
-/* 6. Canvas Smooth Device Morph Animation & HD Sharp Rendering */
+/* 6. Canvas Smooth Device Morph Animation & HD Sharp Vector Text Rendering */
 #phone-canvas {
-  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
-              box-shadow 0.25s ease,
+  transition: box-shadow 0.25s ease,
               border-color 0.25s ease;
-  will-change: transform;
+  will-change: auto !important;
   contain: none !important;
   overflow: hidden !important;
   background-clip: padding-box;
   -webkit-font-smoothing: antialiased !important;
   -moz-osx-font-smoothing: grayscale !important;
-  text-rendering: optimizeLegibility !important;
-  image-rendering: -webkit-optimize-contrast !important;
+  text-rendering: geometricPrecision !important;
 }
 
 /* ═══════════════════════════════════════════════════════════════
@@ -13878,9 +13917,8 @@ body.theme-style-default.dark-mode #tour-popover-card,
     transform: translateZ(0);
   }
 
-  /* 4. Rendering Isolation & Layout Containment */
+  /* 4. Rendering Isolation & Layout Containment (exclude .exact-course-card so scaled card text stays vector-crisp) */
   .sidebar-accordion-section,
-  .exact-course-card,
   .class-card-item {
     contain: content !important;
   }
@@ -13893,15 +13931,15 @@ body.theme-style-default.dark-mode #tour-popover-card,
     display: none !important;
   }
 
-  /* 6. Hardware-accelerate active sliding indicator & canvas wrapper on low-end mobile */
+  /* 6. Hardware-accelerate active sliding indicator on mobile (keep phone wrapper unpromoted at rest for crisp text!) */
   .glass-slider-thumb {
     will-change: transform, width !important;
     /* NOTE: do NOT set transform here — JS sets translateX() inline and !important would override it */
   }
 
-  #main-phone-wrapper,
+  #main-phone-wrapper:not(.is-zooming-active),
   #phone-canvas {
-    will-change: transform !important;
+    will-change: auto !important;
   }
 }
 
@@ -21442,13 +21480,12 @@ body.theme-style-glass .dark .floating-days-hero-icon {
     padding-right: max(48px, calc(env(safe-area-inset-right, 0px) + 48px)) !important;
   }
 
-  /* ⚡ Mobile Glass Smoothness Optimization: Reduce GPU fillrate overhead & jank */
+  /* ⚡ Mobile Glass Smoothness Optimization: Reduce GPU fillrate overhead & jank (exclude timetable container so fonts never blur!) */
   .top-action-pill,
   #bottom-floating-pill-bar,
   #floating-right-actions-column button,
   #floating-undo-redo-row button,
   #floating-palette-circle-island,
-  .m3-lock-timetable-container,
   .m3-parsing-toast-banner,
   .m3-floating-preset-island {
     -webkit-backdrop-filter: blur(12px) saturate(140%) !important;
@@ -24478,10 +24515,13 @@ body.theme-style-glass .dark #fab-speed-dial-menu {
     transition-duration: 0.08s !important;
   }
 
-  #main-phone-wrapper {
-    will-change: transform;
-    backface-visibility: hidden;
-    -webkit-backface-visibility: hidden;
+  #main-phone-wrapper:not(.is-zooming-active) {
+    will-change: auto !important;
+    backface-visibility: visible !important;
+    -webkit-backface-visibility: visible !important;
+  }
+  #main-phone-wrapper.is-zooming-active {
+    will-change: transform !important;
   }
 
   /* Remove GPU-heavy filter:grayscale() repaint on idle side sliders -> pure 120fps compositor opacity */
