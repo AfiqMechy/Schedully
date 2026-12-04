@@ -1,9 +1,9 @@
-const CACHE_NAME = 'schedully-cache-v839';
+const CACHE_NAME = 'schedully-cache-v840';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
-  '/styles.css?v=20261127_v839',
-  '/app_v3.js?v=20261127_v839',
+  '/styles.css?v=20261127_v840',
+  '/app_v3.js?v=20261127_v840',
   '/firebase-config.js?v=20261127_v829',
   '/ocr_parser.js?v=20261127_v827',
   '/ics_csv_parser_v3.js?v=20261127_v825',

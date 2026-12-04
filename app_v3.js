@@ -7080,19 +7080,118 @@ class SchedullyApp {
     window.centerCanvasModel = centerCanvasModel;
 
     // ═══════════════════════════════════════════════════════════════
-    // IPHONE CAMERA-GRADE FLUID CONTINUOUS OPTICAL ZOOM ENGINE
-    // Exponential Spring Damping + Proportional Viewport Anchoring
+    // IPHONE / ANDROID ZERO-FLICKER COMPOSITOR ZOOM ENGINE
+    // - During active pinch / slider scrub (`commitLayout = false`):
+    //   NEVER mutates `#canvas-scaler-container` width/height or `scrollTop`/`scrollLeft`!
+    //   Instead, applies a pure GPU `translate3d(...) scale(...)` relative to a frozen footprint
+    //   -> ZERO CSS Grid reflows, ZERO tile invalidations, ZERO mobile WebKit/Blink flickering!
+    // - Once the gesture settles (`commitLayout = true`):
+    //   Commits the integer footprint (`visualW` × `visualH`) in a single atomic frame!
     // ═══════════════════════════════════════════════════════════════
     let renderedZoom = this.zoomScale || 0.85;
     let targetZoom = renderedZoom;
     let zoomRaf = null;
     let currentZoomFocal = null;
+    let frozenFootprintScale = null;
+    let frozenBaseDims = null;
+    let frozenLastTx = 0;
+    let frozenLastTy = 0;
+    let zoomSaveDebounceTimer = null;
 
-    const renderZoomFrame = (scale, focalPoint = null) => {
+    const scheduleZoomPersist = () => {
+      if (zoomSaveDebounceTimer) clearTimeout(zoomSaveDebounceTimer);
+      zoomSaveDebounceTimer = setTimeout(() => {
+        zoomSaveDebounceTimer = null;
+        try { localStorage.setItem('schedully_zoom_scale', String(this.zoomScale)); } catch (_) {}
+        if (typeof this._stagePending === 'function') {
+          this._stagePending(false);
+        }
+      }, 280);
+    };
+
+    const syncZoomSliderUI = (scale) => {
+      const displayPercent = Math.round(scale * 100);
+      const minZ = 0.4;
+      const maxZ = 1.5;
+      const ratio = Math.max(0, Math.min(1, (scale - minZ) / (maxZ - minZ)));
+      const pct = Math.round(ratio * 100);
+
+      const hiddenTools = this.sliderLayout?.hidden || [];
+      if (hiddenTools.includes('zoom')) return;
+
+      const leftTools = (this.sliderLayout?.left || []).filter(id => !hiddenTools.includes(id));
+      const rightTools = (this.sliderLayout?.right || []).filter(id => !hiddenTools.includes(id));
+
+      if (leftTools.includes('zoom') && leftActiveTool === 'zoom') {
+        const leftSliderFill = document.getElementById('side-fx-fill');
+        const leftSliderLabel = document.getElementById('fx-label-text');
+        const leftTrack = document.getElementById('side-fx-track');
+        if (leftSliderFill) {
+          leftSliderFill.style.transition = 'none';
+          leftSliderFill.style.setProperty('height', `${pct}%`, 'important');
+        }
+        if (leftSliderLabel && leftSliderLabel.textContent !== `${displayPercent}%`) {
+          leftSliderLabel.textContent = `${displayPercent}%`;
+        }
+        if (leftTrack) leftTrack.setAttribute('aria-valuenow', pct);
+      } else if (rightTools.includes('zoom') && rightActiveTool === 'zoom') {
+        const rightSliderFill = document.getElementById('side-right-fill');
+        const rightSliderLabel = document.getElementById('right-slider-label-text');
+        const rightTrack = document.getElementById('side-right-track');
+        if (rightSliderFill) {
+          rightSliderFill.style.transition = 'none';
+          rightSliderFill.style.setProperty('height', `${pct}%`, 'important');
+        }
+        if (rightSliderLabel && rightSliderLabel.textContent !== `${displayPercent}%`) {
+          rightSliderLabel.textContent = `${displayPercent}%`;
+        }
+        if (rightTrack) rightTrack.setAttribute('aria-valuenow', pct);
+      }
+    };
+
+    const renderZoomFrame = (scale, focalPoint = null, commitLayout = true) => {
       const scrollArea = document.getElementById('canvas-scroll-area');
       const scalerContainer = document.getElementById('canvas-scaler-container');
       const wrapper = document.getElementById('main-phone-wrapper');
       if (!scalerContainer || !wrapper || !scrollArea) return;
+
+      // FAST COMPOSITOR PATH (Active pinch / slider drag / spring glide -> ZERO layout reflow!):
+      // Keep `#canvas-scaler-container` at its frozen `frozenFootprintScale` dimensions and visually center-scale
+      // `#main-phone-wrapper` purely via GPU transform!
+      if (!commitLayout) {
+        if (frozenFootprintScale === null || !frozenBaseDims) {
+          frozenBaseDims = getBaseModelDimensions();
+          const curW = parseFloat(scalerContainer.style.width) || Math.round(frozenBaseDims.width * renderedZoom);
+          frozenFootprintScale = curW / Math.max(1, frozenBaseDims.width);
+        }
+        const dims = frozenBaseDims;
+        const frozenW = Math.round(dims.width * frozenFootprintScale);
+        const frozenH = Math.round(dims.height * frozenFootprintScale);
+        const curVisualW = dims.width * scale;
+        const curVisualH = dims.height * scale;
+        const rawTx = (frozenW - curVisualW) / 2;
+        const rawTy = (frozenH - curVisualH) / 2;
+        frozenLastTx = rawTx;
+        frozenLastTy = rawTy;
+        const tx = rawTx.toFixed(2);
+        const ty = rawTy.toFixed(2);
+
+        wrapper.style.transition = 'none';
+        wrapper.style.transformOrigin = '0 0';
+        wrapper.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${Number(scale.toFixed(4))})`;
+        syncZoomSliderUI(scale);
+        return;
+      }
+
+      // ATOMIC SETTLE PATH (`commitLayout = true`): commit exact integer footprint once gesture finishes!
+      // Capture exact viewport coordinates BEFORE mutating `.canvas-scaler-container` so we preserve
+      // sub-pixel visual continuity (0px jump when transitioning from GPU `translate3d` to layout footprint!).
+      const hadFrozenGesture = frozenFootprintScale !== null;
+      const preWrapperRect = hadFrozenGesture ? wrapper.getBoundingClientRect() : null;
+      frozenFootprintScale = null;
+      frozenBaseDims = null;
+      frozenLastTx = 0;
+      frozenLastTy = 0;
 
       const prevScrollW = scrollArea.scrollWidth;
       const prevScrollH = scrollArea.scrollHeight;
@@ -7102,12 +7201,9 @@ class SchedullyApp {
       const clientH = scrollArea.clientHeight;
 
       const dims = getBaseModelDimensions();
-      // Snap footprint container to integer pixels so CSS Grid centering (`place-items: safe center`)
-      // NEVER places #main-phone-wrapper on a 0.25px / 0.5px subpixel coordinate (which blurs antialiased glyphs)!
       const visualW = Math.round(dims.width * scale);
       const visualH = Math.round(dims.height * scale);
 
-      // Scaler footprint container defines exact integer boundary for grid centering & panning
       scalerContainer.style.transition = 'none';
       scalerContainer.style.width = `${visualW}px`;
       scalerContainer.style.height = `${visualH}px`;
@@ -7115,8 +7211,7 @@ class SchedullyApp {
       scalerContainer.style.display = 'block';
       scalerContainer.style.position = 'relative';
 
-      // Pure 2D scale transformation (NO `translateZ(0)` at rest! `translateZ(0)` forces Chrome/Safari to cache
-      // a 1x bitmap texture and stretch/minify it instead of re-rasterizing crisp vector text at the target zoom!)
+      // Pure 2D scale at rest so Chrome & Safari re-rasterize crisp vector text at the settled zoom!
       wrapper.style.transition = 'none';
       wrapper.style.width = `${dims.width}px`;
       wrapper.style.height = `${dims.height}px`;
@@ -7132,76 +7227,55 @@ class SchedullyApp {
         phoneCanvas.style.transform = 'none';
       }
 
-      // Maintain Viewport Focal Point (or relative position) instead of snapping to center
       const newScrollW = scrollArea.scrollWidth;
       const newScrollH = scrollArea.scrollHeight;
 
-      if (newScrollH > clientH && prevScrollH > clientH) {
-        if (focalPoint && focalPoint.y !== undefined) {
-          const ratioY = (prevScrollT + focalPoint.y) / prevScrollH;
-          scrollArea.scrollTop = Math.round(ratioY * newScrollH - focalPoint.y);
-        } else {
-          const maxPrevT = Math.max(1, prevScrollH - clientH);
-          const scrollProgressY = Math.max(0, Math.min(1, prevScrollT / maxPrevT));
-          const maxNewT = Math.max(0, newScrollH - clientH);
-          scrollArea.scrollTop = Math.round(scrollProgressY * maxNewT);
+      if (preWrapperRect) {
+        // Exact visual delta compensation: align post-settle wrapper rect with pre-settle GPU rect where scrollable!
+        const postWrapperRect = wrapper.getBoundingClientRect();
+        const driftX = postWrapperRect.left - preWrapperRect.left;
+        const driftY = postWrapperRect.top - preWrapperRect.top;
+        if (newScrollW > clientW && Math.abs(driftX) >= 0.5) {
+          scrollArea.scrollLeft = Math.max(0, Math.min(newScrollW - clientW, Math.round(prevScrollL + driftX)));
+        } else if (newScrollW > clientW && prevScrollW <= clientW) {
+          scrollArea.scrollLeft = Math.round((newScrollW - clientW) / 2);
+        }
+        if (newScrollH > clientH && Math.abs(driftY) >= 0.5) {
+          scrollArea.scrollTop = Math.max(0, Math.min(newScrollH - clientH, Math.round(prevScrollT + driftY)));
+        } else if (newScrollH > clientH && prevScrollH <= clientH) {
+          scrollArea.scrollTop = Math.round((newScrollH - clientH) / 2);
+        }
+      } else {
+        if (newScrollH > clientH && prevScrollH > clientH) {
+          if (focalPoint && focalPoint.y !== undefined) {
+            const ratioY = (prevScrollT + focalPoint.y) / prevScrollH;
+            scrollArea.scrollTop = Math.round(ratioY * newScrollH - focalPoint.y);
+          } else {
+            const maxPrevT = Math.max(1, prevScrollH - clientH);
+            const scrollProgressY = Math.max(0, Math.min(1, prevScrollT / maxPrevT));
+            const maxNewT = Math.max(0, newScrollH - clientH);
+            scrollArea.scrollTop = Math.round(scrollProgressY * maxNewT);
+          }
+        } else if (newScrollH > clientH) {
+          scrollArea.scrollTop = Math.round((newScrollH - clientH) / 2);
+        }
+
+        if (newScrollW > clientW && prevScrollW > clientW) {
+          if (focalPoint && focalPoint.x !== undefined) {
+            const ratioX = (prevScrollL + focalPoint.x) / prevScrollW;
+            scrollArea.scrollLeft = Math.round(ratioX * newScrollW - focalPoint.x);
+          } else {
+            const maxPrevL = Math.max(1, prevScrollW - clientW);
+            const scrollProgressX = Math.max(0, Math.min(1, prevScrollL / maxPrevL));
+            const maxNewL = Math.max(0, newScrollW - clientW);
+            scrollArea.scrollLeft = Math.round(scrollProgressX * maxNewL);
+          }
+        } else if (newScrollW > clientW) {
+          scrollArea.scrollLeft = Math.round((newScrollW - clientW) / 2);
         }
       }
 
-      if (newScrollW > clientW && prevScrollW > clientW) {
-        if (focalPoint && focalPoint.x !== undefined) {
-          const ratioX = (prevScrollL + focalPoint.x) / prevScrollW;
-          scrollArea.scrollLeft = Math.round(ratioX * newScrollW - focalPoint.x);
-        } else {
-          const maxPrevL = Math.max(1, prevScrollW - clientW);
-          const scrollProgressX = Math.max(0, Math.min(1, prevScrollL / maxPrevL));
-          const maxNewL = Math.max(0, newScrollW - clientW);
-          scrollArea.scrollLeft = Math.round(scrollProgressX * maxNewL);
-        }
-      }
-
-      const displayPercent = Math.round(scale * 100);
-      const minZ = 0.4;
-      const maxZ = 1.5;
-      const ratio = Math.max(0, Math.min(1, (scale - minZ) / (maxZ - minZ)));
-      const pct = Math.round(ratio * 100);
-
-      // Sync slider visuals ONLY if zoom is visible and actively selected on its respective slider
-      const hiddenTools = this.sliderLayout?.hidden || [];
-      if (!hiddenTools.includes('zoom')) {
-        const leftTools = (this.sliderLayout?.left || []).filter(id => !hiddenTools.includes(id));
-        const rightTools = (this.sliderLayout?.right || []).filter(id => !hiddenTools.includes(id));
-        
-        if (leftTools.includes('zoom') && leftActiveTool === 'zoom') {
-          const leftSliderFill = document.getElementById('side-fx-fill');
-          const leftSliderLabel = document.getElementById('fx-label-text');
-          const leftTrack = document.getElementById('side-fx-track');
-          if (leftSliderFill) {
-            leftSliderFill.style.transition = 'none';
-            leftSliderFill.style.setProperty('height', `${pct}%`, 'important');
-          }
-          if (leftSliderLabel) {
-            leftSliderLabel.innerText = `${displayPercent}%`;
-          }
-          if (leftTrack) {
-            leftTrack.setAttribute('aria-valuenow', pct);
-          }
-        } else if (rightTools.includes('zoom') && rightActiveTool === 'zoom') {
-          const rightSliderFill = document.getElementById('side-right-fill');
-          const rightSliderLabel = document.getElementById('right-slider-label-text');
-          const rightTrack = document.getElementById('side-right-track');
-          if (rightSliderFill) {
-            rightSliderFill.style.transition = 'none';
-            rightSliderFill.style.setProperty('height', `${pct}%`, 'important');
-          }
-          if (rightSliderLabel) {
-            rightSliderLabel.innerText = `${displayPercent}%`;
-          }
-          if (rightTrack) {
-            rightTrack.setAttribute('aria-valuenow', pct);
-          }
-        }
-      }
+      syncZoomSliderUI(scale);
     };
 
     let zoomCrispSettleTimer = null;
@@ -7214,15 +7288,20 @@ class SchedullyApp {
       }
       if (active) {
         wrapper.classList.add('is-zooming-active');
+        document.body.classList.add('canvas-zooming-active');
       } else {
-        // Release GPU raster bitmap layer 80ms after zoom settles -> forces instant vector glyph re-rasterization!
+        // Wait 180ms after ALL pinch/slider frames stop before committing layout footprint & releasing GPU layer!
         zoomCrispSettleTimer = setTimeout(() => {
+          zoomCrispSettleTimer = null;
+          renderZoomFrame(renderedZoom, currentZoomFocal, true);
+          currentZoomFocal = null;
           wrapper.classList.remove('is-zooming-active');
-        }, 80);
+          document.body.classList.remove('canvas-zooming-active');
+        }, 180);
       }
     };
 
-    const startZoomPhysics = (immediate = false, focalPoint = null) => {
+    const startZoomPhysics = (immediate = false, focalPoint = null, isLiveGesture = false) => {
       if (focalPoint) currentZoomFocal = focalPoint;
 
       if (immediate) {
@@ -7232,10 +7311,21 @@ class SchedullyApp {
         }
         renderedZoom = targetZoom;
         this.zoomScale = targetZoom;
-        renderZoomFrame(renderedZoom, currentZoomFocal);
-        markZoomingActive(false);
-        try { localStorage.setItem('schedully_zoom_scale', String(targetZoom)); } catch (e) {}
-        currentZoomFocal = null;
+        if (isLiveGesture) {
+          // Active touch pinch or slider drag: pure GPU transform, NO layout mutation, NO per-frame storage write!
+          markZoomingActive(true);
+          renderZoomFrame(renderedZoom, currentZoomFocal, false);
+          markZoomingActive(false); // Arms 180ms idle settle timer cleanly
+        } else {
+          // Programmatic boot / device switch: commit footprint synchronously on first paint
+          if (zoomCrispSettleTimer) {
+            clearTimeout(zoomCrispSettleTimer);
+            zoomCrispSettleTimer = null;
+          }
+          wrapperCleanupImmediate();
+          renderZoomFrame(renderedZoom, currentZoomFocal, true);
+          currentZoomFocal = null;
+        }
         return;
       }
 
@@ -7250,22 +7340,21 @@ class SchedullyApp {
 
         const diff = targetZoom - renderedZoom;
 
-        // Threshold check for clean finish -> snap cleanly & trigger vector text re-rasterization
-        if (Math.abs(diff) < 0.0008) {
+        // Threshold check for clean finish -> settle cleanly via 180ms timer
+        if (Math.abs(diff) < 0.0012) {
           renderedZoom = targetZoom;
           this.zoomScale = targetZoom;
-          renderZoomFrame(renderedZoom, currentZoomFocal);
+          renderZoomFrame(renderedZoom, currentZoomFocal, false);
           zoomRaf = null;
-          currentZoomFocal = null;
           markZoomingActive(false);
-          try { localStorage.setItem('schedully_zoom_scale', String(targetZoom)); } catch (e) {}
+          scheduleZoomPersist();
           return;
         }
 
-        // Apple Camera-grade exponential spring curve (buttery smooth camera glide)
-        const lambda = 11.5; // camera zoom response speed
+        // Apple Camera-grade exponential spring curve (zero-reflow GPU transform per frame!)
+        const lambda = 13.5;
         renderedZoom += diff * (1 - Math.exp(-lambda * dt));
-        renderZoomFrame(renderedZoom, currentZoomFocal);
+        renderZoomFrame(renderedZoom, currentZoomFocal, false);
 
         zoomRaf = requestAnimationFrame(physicsTick);
       };
@@ -7273,13 +7362,19 @@ class SchedullyApp {
       zoomRaf = requestAnimationFrame(physicsTick);
     };
 
-    const applyZoom = (smooth = true, focalPoint = null) => {
+    const wrapperCleanupImmediate = () => {
+      const wrapper = document.getElementById('main-phone-wrapper');
+      wrapper?.classList.remove('is-zooming-active');
+      document.body.classList.remove('canvas-zooming-active');
+    };
+
+    const applyZoom = (smooth = true, focalPoint = null, isLiveGesture = false) => {
       let optimalScale = this.zoomScale;
       if (optimalScale === undefined || optimalScale === null || isNaN(optimalScale)) {
         optimalScale = 0.85;
       }
       targetZoom = Math.max(0.4, Math.min(1.5, optimalScale));
-      startZoomPhysics(!smooth, focalPoint);
+      startZoomPhysics(!smooth, focalPoint, isLiveGesture);
     };
 
     this.applyCanvasZoom = applyZoom;
@@ -7367,12 +7462,12 @@ class SchedullyApp {
           const maxZ = 1.5;
           const target = Math.round((minZ + ratio * (maxZ - minZ)) * 100) / 100;
           
-          if (Math.abs(target - targetZoom) >= 0.005) {
+          if (Math.abs(target - targetZoom) >= 0.004) {
             targetZoom = Math.max(0.4, Math.min(1.5, target));
             this.zoomScale = targetZoom;
             if (window.haptics) window.haptics.trigger('slider');
-            applyZoom(smooth);
-            this._stagePending(true);
+            applyZoom(false, null, true);
+            scheduleZoomPersist();
           }
         };
 
@@ -7386,13 +7481,13 @@ class SchedullyApp {
             rightSlider.classList.add('active-drag');
           }
           if (window.soundFX) window.soundFX.play('zoom');
-          updateZoomFromPointer(e, true);
+          updateZoomFromPointer(e, false);
           if (e.cancelable) e.preventDefault();
         };
 
         const onDragMove = (e) => {
           if (!isDragging) return;
-          updateZoomFromPointer(e, true);
+          updateZoomFromPointer(e, false);
           if (e.cancelable) e.preventDefault();
         };
 
@@ -7403,26 +7498,27 @@ class SchedullyApp {
             if (sideZoomContainer) sideZoomContainer.classList.remove('active-drag');
             const rightSlider = document.getElementById('side-right-slider-container');
             if (rightSlider) rightSlider.classList.remove('active-drag');
-            applyZoom(true);
+            markZoomingActive(false);
+            scheduleZoomPersist();
             showZoomBadgeTemporarily(1200);
           }
         };
 
-        // Pointer, Mouse, and Touch Start
-        sideZoomTrack.addEventListener('pointerdown', onDragStart);
-        sideZoomTrack.addEventListener('mousedown', onDragStart);
-        sideZoomTrack.addEventListener('touchstart', onDragStart, { passive: false });
-
-        // Window-level tracking so drag continues smoothly anywhere on the page
-        window.addEventListener('pointermove', onDragMove, { passive: false });
-        window.addEventListener('mousemove', onDragMove);
-        window.addEventListener('touchmove', onDragMove, { passive: false });
-
-        window.addEventListener('pointerup', onDragEnd);
-        window.addEventListener('mouseup', onDragEnd);
-        window.addEventListener('touchend', onDragEnd);
-        window.addEventListener('pointercancel', onDragEnd);
-        window.addEventListener('touchcancel', onDragEnd);
+        // Deduplicated Pointer vs Mouse/Touch listeners (prevents firing twice per frame on mobile!)
+        if (window.PointerEvent) {
+          sideZoomTrack.addEventListener('pointerdown', onDragStart, { passive: false });
+          window.addEventListener('pointermove', onDragMove, { passive: false });
+          window.addEventListener('pointerup', onDragEnd);
+          window.addEventListener('pointercancel', onDragEnd);
+        } else {
+          sideZoomTrack.addEventListener('mousedown', onDragStart);
+          sideZoomTrack.addEventListener('touchstart', onDragStart, { passive: false });
+          window.addEventListener('mousemove', onDragMove);
+          window.addEventListener('touchmove', onDragMove, { passive: false });
+          window.addEventListener('mouseup', onDragEnd);
+          window.addEventListener('touchend', onDragEnd);
+          window.addEventListener('touchcancel', onDragEnd);
+        }
 
         // Double click track to reset zoom to default 85%
         sideZoomTrack.addEventListener('dblclick', (e) => {
@@ -7450,13 +7546,17 @@ class SchedullyApp {
       }
 
       // ═══════════════════════════════════════════════════════════════
-      // MULTI-TOUCH PINCH-TO-ZOOM FINGER GESTURES (PINCH IN / PINCH OUT)
-      // Natural 2-finger zoom on canvas, tablet, phone, and touch screens
+      // MULTI-TOUCH PINCH-TO-ZOOM FINGER GESTURES (iOS & ANDROID 120FPS)
+      // Single RAF-Coalesced Touch Pipeline + Zero Layout Reflow During Gesture
       // ═══════════════════════════════════════════════════════════════
       const canvasScrollArea = document.getElementById('canvas-scroll-area');
       let isPinching = false;
       let initialPinchDist = 0;
       let initialPinchZoom = 0.85;
+      let pinchAreaRect = null;
+      let pinchMoveRaf = null;
+      let pendingPinchScale = null;
+      let pendingPinchFocal = null;
 
       const calcTouchDist = (t1, t2) => {
         const dx = t1.clientX - t2.clientX;
@@ -7468,18 +7568,18 @@ class SchedullyApp {
         if (e.touches && e.touches.length === 2) {
           isPinching = true;
           initialPinchDist = calcTouchDist(e.touches[0], e.touches[1]);
-          initialPinchZoom = targetZoom || this.zoomScale || 0.85;
+          initialPinchZoom = renderedZoom || targetZoom || this.zoomScale || 0.85;
+          pinchAreaRect = canvasScrollArea ? canvasScrollArea.getBoundingClientRect() : null;
+          markZoomingActive(true);
 
           const hiddenTools = this.sliderLayout?.hidden || [];
           if (!hiddenTools.includes('zoom')) {
             const leftTools = (this.sliderLayout?.left || []).filter(id => !hiddenTools.includes(id));
             const rightTools = (this.sliderLayout?.right || []).filter(id => !hiddenTools.includes(id));
             if (leftTools.includes('zoom') && leftActiveTool === 'zoom') {
-              const leftSlider = document.getElementById('side-fx-slider-container');
-              if (leftSlider) leftSlider.classList.add('active-drag');
+              document.getElementById('side-fx-slider-container')?.classList.add('active-drag');
             } else if (rightTools.includes('zoom') && rightActiveTool === 'zoom') {
-              const rightSlider = document.getElementById('side-right-slider-container');
-              if (rightSlider) rightSlider.classList.add('active-drag');
+              document.getElementById('side-right-slider-container')?.classList.add('active-drag');
             }
           }
 
@@ -7490,53 +7590,65 @@ class SchedullyApp {
 
       const handlePinchMove = (e) => {
         if (isPinching && e.touches && e.touches.length === 2) {
+          if (e.cancelable) e.preventDefault();
           const currentDist = calcTouchDist(e.touches[0], e.touches[1]);
           if (initialPinchDist > 5) {
             const scaleRatio = currentDist / initialPinchDist;
-            let newScale = initialPinchZoom * scaleRatio;
-            newScale = Math.max(0.4, Math.min(1.5, Math.round(newScale * 100) / 100));
+            // Keep smooth 3-decimal continuous precision during pinch (no 1% stair-stepping!)
+            const newScale = Math.max(0.4, Math.min(1.5, Math.round(initialPinchZoom * scaleRatio * 1000) / 1000));
+            const rect = pinchAreaRect || (canvasScrollArea ? canvasScrollArea.getBoundingClientRect() : null);
+            pendingPinchFocal = rect ? {
+              x: (e.touches[0].clientX + e.touches[1].clientX) / 2 - rect.left,
+              y: (e.touches[0].clientY + e.touches[1].clientY) / 2 - rect.top
+            } : null;
+            pendingPinchScale = newScale;
 
-            if (Math.abs(newScale - targetZoom) >= 0.005) {
-              targetZoom = newScale;
-              this.zoomScale = newScale;
-              const rect = canvasScrollArea ? canvasScrollArea.getBoundingClientRect() : null;
-              const focal = rect ? {
-                x: (e.touches[0].clientX + e.touches[1].clientX) / 2 - rect.left,
-                y: (e.touches[0].clientY + e.touches[1].clientY) / 2 - rect.top
-              } : null;
-              startZoomPhysics(true, focal); // Instant 120FPS subpixel response during gesture
-              showZoomBadgeTemporarily(1000);
-              if (window.haptics && (newScale === 0.4 || newScale === 1.5)) {
-                window.haptics.trigger('boundary');
-              }
+            if (!pinchMoveRaf) {
+              pinchMoveRaf = requestAnimationFrame(() => {
+                pinchMoveRaf = null;
+                if (pendingPinchScale == null) return;
+                const s = pendingPinchScale;
+                pendingPinchScale = null;
+                if (Math.abs(s - renderedZoom) >= 0.0015) {
+                  targetZoom = s;
+                  renderedZoom = s;
+                  this.zoomScale = Math.round(s * 100) / 100;
+                  renderZoomFrame(s, pendingPinchFocal, false);
+                  if (window.haptics && (s === 0.4 || s === 1.5)) {
+                    window.haptics.trigger('boundary');
+                  }
+                }
+              });
             }
           }
-          if (e.cancelable) e.preventDefault();
         }
       };
 
       const handlePinchEnd = (e) => {
-        if (isPinching) {
-          if (!e.touches || e.touches.length < 2) {
-            isPinching = false;
-            const leftSlider = document.getElementById('side-fx-slider-container');
-            if (leftSlider) leftSlider.classList.remove('active-drag');
-            const rightSlider = document.getElementById('side-right-slider-container');
-            if (rightSlider) rightSlider.classList.remove('active-drag');
-
-            startZoomPhysics(false);
-            showZoomBadgeTemporarily(1400);
-            this._stagePending(true);
+        if (isPinching && (!e.touches || e.touches.length < 2)) {
+          isPinching = false;
+          pinchAreaRect = null;
+          if (pinchMoveRaf) {
+            cancelAnimationFrame(pinchMoveRaf);
+            pinchMoveRaf = null;
           }
+          if (pendingPinchScale != null) {
+            targetZoom = pendingPinchScale;
+            renderedZoom = pendingPinchScale;
+            this.zoomScale = Math.round(pendingPinchScale * 100) / 100;
+            renderZoomFrame(pendingPinchScale, pendingPinchFocal, false);
+            pendingPinchScale = null;
+          }
+          document.getElementById('side-fx-slider-container')?.classList.remove('active-drag');
+          document.getElementById('side-right-slider-container')?.classList.remove('active-drag');
+
+          markZoomingActive(false); // Settles footprint cleanly once after 180ms!
+          showZoomBadgeTemporarily(1400);
+          scheduleZoomPersist();
         }
       };
 
       if (canvasScrollArea) {
-        canvasScrollArea.addEventListener('touchstart', handlePinchStart, { passive: false });
-        canvasScrollArea.addEventListener('touchmove', handlePinchMove, { passive: false });
-        canvasScrollArea.addEventListener('touchend', handlePinchEnd, { passive: false });
-        canvasScrollArea.addEventListener('touchcancel', handlePinchEnd, { passive: false });
-
         // Trackpad Pinch Gesture & Ctrl + Mouse Wheel Zoom
         canvasScrollArea.addEventListener('wheel', (e) => {
           if (e.ctrlKey || e.metaKey) {
@@ -7544,11 +7656,11 @@ class SchedullyApp {
             const rect = canvasScrollArea.getBoundingClientRect();
             const focal = { x: e.clientX - rect.left, y: e.clientY - rect.top };
             const delta = -e.deltaY * 0.004;
-            targetZoom = Math.min(1.5, Math.max(0.4, Math.round((targetZoom + delta) * 100) / 100));
-            this.zoomScale = targetZoom;
+            targetZoom = Math.min(1.5, Math.max(0.4, Math.round((targetZoom + delta) * 1000) / 1000));
+            this.zoomScale = Math.round(targetZoom * 100) / 100;
             startZoomPhysics(false, focal);
             showZoomBadgeTemporarily(1000);
-            this._stagePending(true);
+            scheduleZoomPersist();
           }
         }, { passive: false });
       }
@@ -7560,6 +7672,7 @@ class SchedullyApp {
         }, { passive: false });
       });
 
+      // Single unified window touch pipeline (removed duplicate `canvasScrollArea` touch listeners that fired every pinch frame TWICE!)
       window.addEventListener('touchstart', (e) => {
         if (e.touches && e.touches.length === 2 && e.target && e.target.closest('#canvas-scroll-area, #main-phone-wrapper, #phone-canvas, .canvas-scaler-container')) {
           handlePinchStart(e);
@@ -8113,12 +8226,12 @@ class SchedullyApp {
 
       if (toolId === 'zoom') {
         const minZ = 0.4, maxZ = 1.5;
-        const newZ = Math.round((minZ + r * (maxZ - minZ)) * 100) / 100;
-        if (Math.abs(newZ - targetZoom) >= 0.005) {
+        const newZ = Math.round((minZ + r * (maxZ - minZ)) * 1000) / 1000;
+        if (Math.abs(newZ - targetZoom) >= 0.002) {
           targetZoom = newZ;
-          this.zoomScale = targetZoom;
-          applyZoom(smooth);
-          this._stagePending(true);
+          this.zoomScale = Math.round(newZ * 100) / 100;
+          applyZoom(smooth, null, !smooth);
+          scheduleZoomPersist();
         }
       } else if (toolId === 'radius') {
         const minR = 0, maxR = 28;
@@ -8796,6 +8909,11 @@ class SchedullyApp {
           }
           activePointerId = null;
           container.classList.remove('active-drag');
+          const endTool = side === 'left' ? leftActiveTool : rightActiveTool;
+          if (endTool === 'zoom') {
+            markZoomingActive(false);
+            scheduleZoomPersist();
+          }
           updateSideSliderUI(side, true);
           showSideBadgeTemporarily(side, 1200);
         }

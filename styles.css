@@ -4713,7 +4713,7 @@ body.dark-mode .period-preset-chip.active,
 }
 
 .canvas-scaler-container {
-  transition: width 0.45s cubic-bezier(0.16, 1, 0.3, 1), height 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: none !important;
   will-change: auto;
 }
 
@@ -13906,15 +13906,19 @@ body.theme-style-default.dark-mode #tour-popover-card,
     -webkit-backdrop-filter: none !important;
   }
 
-  /* 3. Smooth Hardware-Accelerated Scrolling */
+  /* 3. Smooth Hardware-Accelerated Scrolling (NEVER put translateZ(0) on #canvas-scroll-area: causes iOS WebKit & Android Blink tile-clipping flicker during pinch-zoom!) */
   #left-sidebar,
   #right-sidebar,
-  #canvas-scroll-area,
   .sidebar-content,
   .mobile-export-dropdown {
     -webkit-overflow-scrolling: touch !important;
     overscroll-behavior: contain !important;
     transform: translateZ(0);
+  }
+  #canvas-scroll-area {
+    -webkit-overflow-scrolling: touch !important;
+    overscroll-behavior: contain !important;
+    transform: none !important;
   }
 
   /* 4. Rendering Isolation & Layout Containment (exclude .exact-course-card so scaled card text stays vector-crisp) */
@@ -21050,10 +21054,6 @@ body.theme-style-glass .dark .floating-days-hero-icon {
 /* ═══════════════════════════════════════════════════════════════
    HIGH-PERFORMANCE GPU HARDWARE ACCELERATION & FLUID ANIMATION
    ═══════════════════════════════════════════════════════════════ */
-#canvas-scaler-container,
-#main-phone-wrapper,
-#phone-canvas,
-.m3-phone-canvas,
 .floating-circle-island,
 .top-action-pill,
 .floating-font-card,
@@ -21071,6 +21071,13 @@ body.theme-style-glass .dark .floating-days-hero-icon {
 #profile-settings-menu {
   -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+#canvas-scaler-container,
+#main-phone-wrapper,
+#phone-canvas,
+.m3-phone-canvas {
   -webkit-font-smoothing: antialiased;
 }
 
@@ -24569,6 +24576,32 @@ body.theme-style-glass .dark #fab-speed-dial-menu {
   }
   #main-phone-wrapper.is-zooming-active {
     will-change: transform !important;
+    backface-visibility: visible !important;
+    -webkit-backface-visibility: visible !important;
+    transition: none !important;
+  }
+
+  /* Android & iOS Zero-Flicker Active Zoom Compositor Mode:
+     - Freeze transitions inside the preview canvas while scaling at 60–120fps
+     - Suppress expensive live backdrop-filter re-sampling over the moving canvas on touch/mobile screens */
+  body.canvas-zooming-active #phone-canvas,
+  body.canvas-zooming-active #phone-canvas *,
+  body.canvas-zooming-active .canvas-scaler-container {
+    transition: none !important;
+  }
+
+  @media (max-width: 1024px), (hover: none) and (pointer: coarse) {
+    body.canvas-zooming-active #lock-timetable-container,
+    body.canvas-zooming-active .m3-lock-timetable-container,
+    body.canvas-zooming-active #unified-io-pill-bar,
+    body.canvas-zooming-active #bottom-floating-pill-bar,
+    body.canvas-zooming-active .top-action-pill,
+    body.canvas-zooming-active #floating-palette-circle-island,
+    body.canvas-zooming-active #floating-right-actions-column button,
+    body.canvas-zooming-active #floating-undo-redo-row button {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
   }
 
   /* Remove GPU-heavy filter:grayscale() repaint on idle side sliders -> pure 120fps compositor opacity */
