@@ -8221,6 +8221,20 @@ class SchedullyApp {
       if (precisionGroup) precisionGroup.classList.toggle('hidden', !isPrecision);
     };
 
+    let sideSliderPersistTimer = null;
+    const scheduleSideSliderPersist = (updatePip = false) => {
+      if (sideSliderPersistTimer) clearTimeout(sideSliderPersistTimer);
+      sideSliderPersistTimer = setTimeout(() => {
+        sideSliderPersistTimer = null;
+        if (updatePip && typeof this.updateMobilePip === 'function') {
+          this.updateMobilePip();
+        }
+        if (typeof this._stagePending === 'function') {
+          this._stagePending(true);
+        }
+      }, 220);
+    };
+
     const applyToolValueByRatio = (toolId, ratio, smooth = true) => {
       const r = Math.max(0, Math.min(1, ratio));
 
@@ -8237,6 +8251,7 @@ class SchedullyApp {
         const minR = 0, maxR = 28;
         const newR = Math.round(minR + r * (maxR - minR));
         let changed = false;
+        let cardsChanged = false;
 
         if (activeRadiusScope === 'both') {
           if (newR !== this.tableCornerRadiusVal || newR !== this.cardCornerRadiusVal) {
@@ -8246,6 +8261,7 @@ class SchedullyApp {
             this.cardCornerStyle = newR === 0 ? 'sharp' : 'rounded';
             this._applyTableRadius(newR);
             changed = true;
+            cardsChanged = true;
           }
         } else if (activeRadiusScope === 'table') {
           if (newR !== this.tableCornerRadiusVal) {
@@ -8259,12 +8275,18 @@ class SchedullyApp {
             this.cardCornerRadiusVal = newR;
             this.cardCornerStyle = newR === 0 ? 'sharp' : 'rounded';
             changed = true;
+            cardsChanged = true;
           }
         }
 
         if (changed) {
-          this.renderTimetableGrid();
-          this._stagePending(true);
+          if (cardsChanged) {
+            const cardRadStr = `${this.cardCornerStyle === 'sharp' ? 0 : newR}px`;
+            document.querySelectorAll('#universal-timetable-grid .exact-course-card').forEach(card => {
+              card.style.borderRadius = cardRadStr;
+            });
+          }
+          scheduleSideSliderPersist(false);
         }
       } else if (toolId === 'font') {
         let minF = 0.4, maxF = 1.6;
@@ -8272,6 +8294,12 @@ class SchedullyApp {
         else if (activeFontScope === 'title' || activeFontScope === 'trademark') { minF = 0.5; maxF = 2.0; }
 
         const newF = Math.round((minF + r * (maxF - minF)) * 100) / 100;
+        const prevVal = activeFontScope === 'all' ? this.fontScaleAll
+          : activeFontScope === 'cards' ? this.fontScaleCards
+          : activeFontScope === 'header' ? this.fontScaleHeader
+          : activeFontScope === 'title' ? this.fontScaleTitle
+          : this.fontScaleTrademark;
+        if (prevVal === newF) return;
 
         if (activeFontScope === 'all') {
           this.fontScaleAll = newF;
@@ -8296,22 +8324,37 @@ class SchedullyApp {
         if (this.activeDevice === 'watch' && typeof this.renderWatchGlance === 'function') {
           this.renderWatchGlance();
         }
-        this._stagePending(true);
+        scheduleSideSliderPersist(false);
       } else if (toolId === 'layout') {
         if (activeLayoutSubMode === 'width') {
           const val = Math.round(50 + r * 80);
+          if (val === this.gridWidthVal) return;
           this.setTimetableWidthScale(val, false);
+          scheduleSideSliderPersist(false);
         } else if (activeLayoutSubMode === 'height') {
           const val = Math.round(20 + r * 120);
+          if (val === this.gridHeightVal) return;
           this.setTimetableHeightScale(val, false);
+          scheduleSideSliderPersist(false);
         } else if (activeLayoutSubMode === 'posx') {
           const val = Math.round(-150 + r * 300);
-          this.setTimetableOffsetX(val, false);
+          if (val === this.gridXPosVal) return;
+          this.gridXPosVal = val;
+          const gridXPosValEl = document.getElementById('grid-xpos-val');
+          if (gridXPosValEl) gridXPosValEl.value = val;
+          const timetableContainer = document.getElementById('lock-timetable-container');
+          if (timetableContainer) timetableContainer.style.marginLeft = `${val}px`;
+          scheduleSideSliderPersist(true);
         } else if (activeLayoutSubMode === 'posy') {
           const val = Math.round(-300 + r * 1250);
-          this.setTimetableOffsetY(val, false);
+          if (val === this.gridYPosVal) return;
+          this.gridYPosVal = val;
+          const gridYPosValEl = document.getElementById('grid-ypos-val');
+          if (gridYPosValEl) gridYPosValEl.value = val;
+          const timetableContainer = document.getElementById('lock-timetable-container');
+          if (timetableContainer) timetableContainer.style.marginTop = `${val}px`;
+          scheduleSideSliderPersist(true);
         }
-        this._stagePending(true);
       } else if (toolId === 'opacity') {
         let minO = 10, maxO = 100;
         if (activeOpacityScope === 'grid' || activeOpacityScope === 'header' || activeOpacityScope === 'title' || activeOpacityScope === 'trademark') {
@@ -8319,28 +8362,36 @@ class SchedullyApp {
         }
         const val = Math.round(minO + r * (maxO - minO));
         if (activeOpacityScope === 'all') {
+          if (val === this.timetableOpacityAll) return;
           this.setTimetableOpacityAll(val, false);
         } else if (activeOpacityScope === 'grid') {
+          if (val === this.timetableOpacityGrid) return;
           this.setTimetableOpacityGrid(val, false);
         } else if (activeOpacityScope === 'header') {
+          if (val === this.timetableOpacityHeader) return;
           this.setTimetableOpacityHeader(val, false);
         } else if (activeOpacityScope === 'cards') {
+          if (val === this.timetableOpacityCards) return;
           this.setTimetableOpacityCards(val, false);
         } else if (activeOpacityScope === 'title') {
+          if (val === this.timetableOpacityTitle) return;
           this.setTimetableOpacityTitle(val, false);
         } else if (activeOpacityScope === 'trademark') {
+          if (val === this.timetableOpacityTrademark) return;
           this.setTimetableOpacityTrademark(val, false);
         }
-        this._stagePending(true);
+        scheduleSideSliderPersist(false);
       } else if (toolId === 'blur') {
         if (activeBlurSubMode === 'dim') {
           const val = Math.round(r * 100);
+          if (val === this.bgDimmingVal) return;
           this.setWallpaperDimming(val, false);
         } else {
           const val = Math.round(r * 40);
+          if (val === this.bgBlurIntensity && (val > 0) === !!this.bgBlurEnabled) return;
           this.setWallpaperBlur(val, val > 0, false);
         }
-        this._stagePending(true);
+        scheduleSideSliderPersist(false);
       }
     };
 
@@ -19008,9 +19059,6 @@ function initLiquidGlassPresets() {
     if (typeof window.syncGlassSliders === 'function') {
       window.syncGlassSliders();
     }
-    if (window.schedullyApp && typeof window.schedullyApp.renderTimetableGrid === 'function') {
-      window.schedullyApp.renderTimetableGrid();
-    }
   };
 
   // Wire up sidebar preset button clicks
@@ -19045,9 +19093,21 @@ function initThemeStyleEngine() {
   const floatingStyleLabel = document.getElementById('floating-active-theme-style-label');
   const glassPresetsSection = document.getElementById('liquid-glass-presets-section');
 
-  const applyThemeStyle = (style) => {
+  const applyThemeStyle = (style, isInitialBoot = false) => {
     const isDefault = style !== 'glass';
     const effectiveStyle = isDefault ? 'default' : 'glass';
+    const prevWasGlass = document.body.classList.contains('theme-style-glass');
+    const styleChanged = (effectiveStyle === 'glass') !== prevWasGlass;
+
+    // Suppress multi-property transition flashes during Default <-> Glass switch
+    if (styleChanged && !isInitialBoot) {
+      document.body.classList.add('theme-switching-instant');
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          document.body.classList.remove('theme-switching-instant');
+        });
+      });
+    }
     
     if (isDefault) {
       document.body.classList.add('theme-style-default');
@@ -19075,9 +19135,8 @@ function initThemeStyleEngine() {
       localStorage.setItem('schedully_theme_style', effectiveStyle);
     } catch (e) {}
 
-    if (window.schedullyApp && typeof window.schedullyApp.renderTimetableGrid === 'function') {
-      window.schedullyApp.renderTimetableGrid();
-    }
+    // Note: `#phone-canvas` timetable rendering does not depend on Default vs Glass UI chrome,
+    // so skip redundant full-grid DOM rebuilds on style switch (zero canvas flash!).
     if (typeof window.syncGlassSliders === 'function') {
       window.syncGlassSliders();
     }
@@ -19094,7 +19153,7 @@ function initThemeStyleEngine() {
   // Restore saved theme style on load (Strictly default to 'default')
   try {
     const savedStyle = localStorage.getItem('schedully_theme_style') || 'default';
-    applyThemeStyle(savedStyle);
+    applyThemeStyle(savedStyle, true);
   } catch (e) {}
 }
 

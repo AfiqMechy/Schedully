@@ -9863,18 +9863,14 @@ a,
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Promote core rendering tree to dedicated GPU layers */
-#timetable-content,
+/* Promote core rendering tree to dedicated GPU layers (NEVER apply perspective/translate3d to .exact-grid-cell-course inside #phone-canvas — keep preview DOM pure 2D for sharp vector text!) */
 #left-sidebar,
-.class-card-item,
-.exact-grid-cell-course,
 .mobile-icon-dock-wrapper,
 .dock-panel-content {
   -webkit-transform: translate3d(0, 0, 0);
   transform: translate3d(0, 0, 0);
   -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
-  perspective: 1000px;
 }
 
 /* Mobile & Tablet Specific GPU Fill-Rate Optimizations */
@@ -9904,9 +9900,9 @@ a,
     overflow-y: auto !important;
   }
 
-  /* Simplify complex multi-layer shadows on mobile chips */
-  .shadow-2xl,
-  .shadow-\[0_10px_35px_rgba\(0\,0\,0\,0\.06\)\] {
+  /* Simplify complex multi-layer shadows on mobile chips (exclude Liquid Glass containers so Glass inset refraction highlights stay rich!) */
+  body.theme-style-default .shadow-2xl,
+  body.theme-style-default .shadow-\[0_10px_35px_rgba\(0\,0\,0\,0\.06\)\] {
     box-shadow: 0 4px 14px rgba(0, 0, 0, 0.07) !important;
   }
 }
@@ -13885,23 +13881,19 @@ body.theme-style-default.dark-mode #tour-popover-card,
    MOBILE & SMARTPHONE ULTRA-SMOOTH 60FPS PERFORMANCE PROFILE
    ═══════════════════════════════════════════════════════════════ */
 @media (max-width: 1024px) {
-  /* 1. Optimize Mobile Backdrops & Filter Radii for GPU efficiency on low-end chips */
-  .liquid-glass,
-  .m3-lock-timetable-container,
-  .mobile-export-dropdown,
-  .modal-card {
-    backdrop-filter: blur(6px) !important;
-    -webkit-backdrop-filter: blur(6px) !important;
+  /* 1. Optimize Default-Theme Mobile Backdrops without downgrading Liquid Glass (`body.theme-style-glass`)! */
+  body.theme-style-default .liquid-glass,
+  .m3-lock-timetable-container {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
   }
 
-  /* 2. Sub-elements and small buttons don't need heavy independent blur layers on mobile */
+  /* 2. Sub-elements inside containers don't need nested blur layers on mobile (preserves outer Liquid Glass bar blur!) */
   .pill-btn,
   .capsule-btn,
   .dock-icon-circle,
   .card-expand-header,
-  .exact-course-card,
-  #bottom-floating-pill-bar,
-  #header-desktop-bar {
+  .exact-course-card {
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
   }
@@ -21487,19 +21479,43 @@ body.theme-style-glass .dark .floating-days-hero-icon {
     padding-right: max(48px, calc(env(safe-area-inset-right, 0px) + 48px)) !important;
   }
 
-  /* ⚡ Mobile Glass Smoothness Optimization: Reduce GPU fillrate overhead & jank (exclude timetable container so fonts never blur!) */
-  .top-action-pill,
-  #bottom-floating-pill-bar,
-  #floating-right-actions-column button,
-  #floating-undo-redo-row button,
-  #floating-palette-circle-island,
-  .m3-parsing-toast-banner,
-  .m3-floating-preset-island {
-    -webkit-backdrop-filter: blur(12px) saturate(140%) !important;
-    backdrop-filter: blur(12px) saturate(140%) !important;
+  /* ⚡ Mobile Smoothness Optimization:
+     - Default Theme (`body.theme-style-default`): 100% solid Material 3 surfaces (ZERO backdrop-filter GPU sampling!)
+     - Liquid Glass Theme (`body.theme-style-glass`): authentic frosted optical blur ONLY on outer floating glass shells (no redundant child button blurs!) */
+  body.theme-style-default .unified-io-pill,
+  body.theme-style-default .top-action-pill,
+  body.theme-style-default #bottom-floating-pill-bar,
+  body.theme-style-default #floating-undo-redo-row,
+  body.theme-style-default .floating-circle-island,
+  body.theme-style-default #floating-settings-circle-island,
+  body.theme-style-default .m3-expressive-pill,
+  body.theme-style-default #left-sidebar,
+  body.theme-style-default #right-sidebar {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
+  body.theme-style-glass .unified-io-pill,
+  body.theme-style-glass .top-action-pill:not(#btn-expand-left-floating):not(#btn-expand-right-floating),
+  body.theme-style-glass #bottom-floating-pill-bar,
+  body.theme-style-glass #floating-undo-redo-row,
+  body.theme-style-glass .floating-circle-island:not(#floating-add-course-circle-island),
+  body.theme-style-glass #floating-settings-circle-island,
+  body.theme-style-glass .m3-expressive-pill {
+    -webkit-backdrop-filter: blur(var(--glass-blur, 18px)) saturate(var(--glass-preset-saturate, 185%)) contrast(104%) !important;
+    backdrop-filter: blur(var(--glass-blur, 18px)) saturate(var(--glass-preset-saturate, 185%)) contrast(104%) !important;
     transform: translateZ(0);
-    will-change: transform;
     contain: layout paint;
+  }
+
+  /* Avoid nested child backdrop-filters inside already-frosted Liquid Glass shells (eliminates WebKit nested-blur drop & halves GPU passes!) */
+  body.theme-style-glass .m3-zoom-track,
+  body.theme-style-glass .m3-fx-track,
+  body.theme-style-glass .m3-zoom-action-btn,
+  body.theme-style-glass #floating-right-actions-column button,
+  body.theme-style-glass #floating-undo-redo-row button {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
   }
 }
 
@@ -24583,28 +24599,33 @@ body.theme-style-glass .dark #fab-speed-dial-menu {
 
   /* Android & iOS Zero-Flicker Active Zoom Compositor Mode:
      - Freeze transitions inside the preview canvas while scaling at 60–120fps
-     - Suppress expensive live backdrop-filter re-sampling over the moving canvas on touch/mobile screens */
+     - NEVER strip backdrop-filter from `body.theme-style-glass` UI pills during zoom (doing so made Glass UI suddenly turn raw-transparent while zooming!) */
   body.canvas-zooming-active #phone-canvas,
   body.canvas-zooming-active #phone-canvas *,
   body.canvas-zooming-active .canvas-scaler-container {
     transition: none !important;
   }
 
-  @media (max-width: 1024px), (hover: none) and (pointer: coarse) {
-    body.canvas-zooming-active #lock-timetable-container,
-    body.canvas-zooming-active .m3-lock-timetable-container,
-    body.canvas-zooming-active #unified-io-pill-bar,
-    body.canvas-zooming-active #bottom-floating-pill-bar,
-    body.canvas-zooming-active .top-action-pill,
-    body.canvas-zooming-active #floating-palette-circle-island,
-    body.canvas-zooming-active #floating-right-actions-column button,
-    body.canvas-zooming-active #floating-undo-redo-row button {
-      backdrop-filter: none !important;
-      -webkit-backdrop-filter: none !important;
-    }
+  /* Isolate fixed floating UI chrome on its own compositor plane so canvas scaling underneath never triggers main-thread UI repaints */
+  #center-action-container,
+  #left-action-container,
+  #right-action-container,
+  #floating-controls-container {
+    transform: translateZ(0);
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
   }
 
-  /* Remove GPU-heavy filter:grayscale() repaint on idle side sliders -> pure 120fps compositor opacity */
+  /* Remove GPU-heavy filter:grayscale() repaint on idle side sliders & inactive mode buttons -> pure 120fps compositor opacity */
+  .m3-fx-mode-btn,
+  .m3-scope-btn,
+  body.theme-style-glass .m3-fx-mode-btn,
+  body.theme-style-glass.dark-mode .m3-fx-mode-btn,
+  body.theme-style-glass.theme-dark .m3-fx-mode-btn,
+  body.theme-style-glass .dark .m3-fx-mode-btn {
+    filter: none !important;
+  }
+
   #side-fx-slider-container.side-slider-idle,
   #side-right-slider-container.side-slider-idle,
   .m3-expressive-fx-container.side-slider-idle,
@@ -24615,17 +24636,45 @@ body.theme-style-glass .dark #fab-speed-dial-menu {
     transition: opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1) !important;
   }
 
-  /* Mobile GPU Compositor Budget & Readable Glass Sidebars on Smartphones */
+  /* Mobile GPU Compositor Budget & Authentic Liquid Glass Sidebars on Smartphones */
   @media (max-width: 1280px) {
-    body.dark-mode #left-sidebar:not(.sidebar-collapsed-left),
-    body.dark-mode #right-sidebar:not(.sidebar-collapsed-right),
-    .theme-dark #left-sidebar:not(.sidebar-collapsed-left),
-    .theme-dark #right-sidebar:not(.sidebar-collapsed-right) {
-      background: rgba(15, 23, 42, 0.94) !important;
+    body.theme-style-default:not(.dark-mode):not(.theme-dark) #left-sidebar:not(.sidebar-collapsed-left),
+    body.theme-style-default:not(.dark-mode):not(.theme-dark) #right-sidebar:not(.sidebar-collapsed-right) {
+      background: #FFFFFF !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
     }
-    body.theme-style-glass:not(.dark-mode) #left-sidebar:not(.sidebar-collapsed-left),
-    body.theme-style-glass:not(.dark-mode) #right-sidebar:not(.sidebar-collapsed-right) {
-      background: rgba(255, 255, 255, 0.92) !important;
+    body.theme-style-default.dark-mode #left-sidebar:not(.sidebar-collapsed-left),
+    body.theme-style-default.dark-mode #right-sidebar:not(.sidebar-collapsed-right),
+    body.theme-style-default.theme-dark #left-sidebar:not(.sidebar-collapsed-left),
+    body.theme-style-default.theme-dark #right-sidebar:not(.sidebar-collapsed-right) {
+      background: #1E293B !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+    body.theme-style-glass:not(.dark-mode):not(.theme-dark) #left-sidebar:not(.sidebar-collapsed-left),
+    body.theme-style-glass:not(.dark-mode):not(.theme-dark) #right-sidebar:not(.sidebar-collapsed-right) {
+      background: linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.72) 0%,
+        rgba(255, 255, 255, 0.44) 50%,
+        rgba(241, 245, 249, 0.58) 100%
+      ) !important;
+      backdrop-filter: blur(var(--glass-blur, 18px)) saturate(var(--glass-preset-saturate, 180%)) !important;
+      -webkit-backdrop-filter: blur(var(--glass-blur, 18px)) saturate(var(--glass-preset-saturate, 180%)) !important;
+    }
+    body.theme-style-glass.dark-mode #left-sidebar:not(.sidebar-collapsed-left),
+    body.theme-style-glass.dark-mode #right-sidebar:not(.sidebar-collapsed-right),
+    body.theme-style-glass.theme-dark #left-sidebar:not(.sidebar-collapsed-left),
+    body.theme-style-glass.theme-dark #right-sidebar:not(.sidebar-collapsed-right) {
+      background: linear-gradient(
+        135deg,
+        rgba(30, 41, 59, 0.72) 0%,
+        rgba(15, 23, 42, 0.54) 50%,
+        rgba(15, 23, 42, 0.68) 100%
+      ) !important;
+      backdrop-filter: blur(var(--glass-blur, 18px)) saturate(var(--glass-preset-saturate, 180%)) !important;
+      -webkit-backdrop-filter: blur(var(--glass-blur, 18px)) saturate(var(--glass-preset-saturate, 180%)) !important;
     }
   }
 
@@ -24637,11 +24686,9 @@ body.theme-style-glass .dark #fab-speed-dial-menu {
   @media (max-width: 768px) {
     body.theme-style-glass #floating-add-course-card,
     body.theme-style-glass #fab-speed-dial-menu,
-    body.theme-style-glass .mobile-export-dropdown,
-    body.theme-style-glass #left-sidebar:not(.sidebar-collapsed-left),
-    body.theme-style-glass #right-sidebar:not(.sidebar-collapsed-right) {
-      backdrop-filter: blur(14px) saturate(155%) !important;
-      -webkit-backdrop-filter: blur(14px) saturate(155%) !important;
+    body.theme-style-glass .mobile-export-dropdown {
+      backdrop-filter: blur(var(--glass-blur, 18px)) saturate(var(--glass-preset-saturate, 185%)) !important;
+      -webkit-backdrop-filter: blur(var(--glass-blur, 18px)) saturate(var(--glass-preset-saturate, 185%)) !important;
     }
   }
 
