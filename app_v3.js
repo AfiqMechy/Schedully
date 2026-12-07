@@ -7102,9 +7102,12 @@ class SchedullyApp {
       if (zoomSaveDebounceTimer) clearTimeout(zoomSaveDebounceTimer);
       zoomSaveDebounceTimer = setTimeout(() => {
         zoomSaveDebounceTimer = null;
-        try { localStorage.setItem('schedully_zoom_scale', String(this.zoomScale)); } catch (_) {}
-        if (typeof this._stagePending === 'function') {
-          this._stagePending(false);
+        // Zoom is a pure local viewport navigation preference (never trigger heavy full-preset JSON.stringify,
+        // IndexedDB vault writes, or Firebase RTDB cloud auto-saves on every zoom gesture!).
+        const safeZoom = Math.max(0.4, Math.min(1.5, Number(this.zoomScale || 0.85)));
+        try { localStorage.setItem('schedully_zoom_scale', String(safeZoom)); } catch (_) {}
+        if (this.deviceSetups && this.activeDevice && this.deviceSetups[this.activeDevice]) {
+          this.deviceSetups[this.activeDevice].zoomScale = safeZoom;
         }
       }, 280);
     };
@@ -7290,13 +7293,18 @@ class SchedullyApp {
         wrapper.classList.add('is-zooming-active');
         document.body.classList.add('canvas-zooming-active');
       } else {
-        // Wait 180ms after ALL pinch/slider frames stop before committing layout footprint & releasing GPU layer!
+        // Wait 180ms after ALL pinch/slider frames stop, then commit layout footprint inside one clean RAF frame
+        // and release the GPU layer on the following frame so iOS/Android never flash during layer handoff!
         zoomCrispSettleTimer = setTimeout(() => {
           zoomCrispSettleTimer = null;
-          renderZoomFrame(renderedZoom, currentZoomFocal, true);
-          currentZoomFocal = null;
-          wrapper.classList.remove('is-zooming-active');
-          document.body.classList.remove('canvas-zooming-active');
+          requestAnimationFrame(() => {
+            renderZoomFrame(renderedZoom, currentZoomFocal, true);
+            currentZoomFocal = null;
+            requestAnimationFrame(() => {
+              wrapper.classList.remove('is-zooming-active');
+              document.body.classList.remove('canvas-zooming-active');
+            });
+          });
         }, 180);
       }
     };
@@ -7423,7 +7431,7 @@ class SchedullyApp {
             if (window.soundFX) window.soundFX.play('zoom');
             applyZoom(true);
             showZoomBadgeTemporarily();
-            this._stagePending(true);
+            scheduleZoomPersist();
           }
         });
       }
@@ -7436,7 +7444,7 @@ class SchedullyApp {
             if (window.soundFX) window.soundFX.play('zoom');
             applyZoom(true);
             showZoomBadgeTemporarily();
-            this._stagePending(true);
+            scheduleZoomPersist();
           }
         });
       }
@@ -7528,7 +7536,7 @@ class SchedullyApp {
           if (window.soundFX) window.soundFX.play('zoom');
           applyZoom(true);
           showZoomBadgeTemporarily();
-          this._stagePending(true);
+          scheduleZoomPersist();
         });
 
         // Mouse wheel over slider to zoom smoothly
@@ -7540,7 +7548,7 @@ class SchedullyApp {
             this.zoomScale = targetZoom;
             applyZoom(true);
             showZoomBadgeTemporarily();
-            this._stagePending(true);
+            scheduleZoomPersist();
           }, { passive: false });
         }
       }
@@ -8462,7 +8470,11 @@ class SchedullyApp {
           this.setWallpaperBlur(0, false, false);
         }
       }
-      this._stagePending(true);
+      if (toolId === 'zoom') {
+        scheduleZoomPersist();
+      } else {
+        this._stagePending(true);
+      }
     };
 
     const stepToolDelta = (toolId, delta) => {
@@ -8568,7 +8580,11 @@ class SchedullyApp {
           this.setWallpaperBlur(next, next > 0, false);
         }
       }
-      this._stagePending(true);
+      if (toolId === 'zoom') {
+        scheduleZoomPersist();
+      } else {
+        this._stagePending(true);
+      }
     };
 
     let leftScopesExpanded = true;
